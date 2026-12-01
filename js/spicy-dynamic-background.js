@@ -1,5 +1,10 @@
 import { getSpicyLyricsSetting } from './spicy-lyrics-settings.js';
 import Kawarp from '@kawarp/core';
+import { LiveTrackMotion, MotionClock, PLAYING_RATE, frameLoudnessDb } from './spicy-background-motion.js';
+
+// Tracks whose envelope is kept, so a replay or a seek back reads what was already heard.
+const ANALYSIS_CACHE_SIZE = 8;
+const SILENT_DB = -80;
 
 const KAWARP_OPTIONS = {
     warpIntensity: 1,
@@ -12,10 +17,10 @@ const KAWARP_OPTIONS = {
     scale: 1,
 };
 
-const PLAYING_SPEED = 0.35;
-const BEAT_THRESHOLD = 0.75;
-const BEAT_SPEED = 0.55;
-const BEAT_SCALE = 1.008;
+// Upstream (dynamicBackground.ts): the page background in the main window, fullscreen included, is
+// blurred one pass less than the small hosts while the music drives it, so the movement shows.
+const PAGE_BLUR_PASSES = 7;
+
 const ANALYSIS_INTERVAL = 100;
 // Upstream NpvCanvasBackground: Canvas loops are 9:16, and smoothing eases hard cuts.
 const VIDEO_OPTIONS = { sampleWidth: 72, sampleHeight: 128, smoothing: 100 };
@@ -25,7 +30,8 @@ function isAnimatedSource(source) {
 }
 
 export class SpicyDynamicBackground {
-    constructor({ root, canvas, foreground = null, removeOnDispose = false }) {
+    constructor({ root, canvas, foreground = null, removeOnDispose = false, pageBackground = false }) {
+        this.pageBackground = pageBackground;
         this.root = root;
         this.canvas = canvas;
         this.foreground = foreground;
@@ -51,6 +57,9 @@ export class SpicyDynamicBackground {
         this.lastAnalysisTime = 0;
         this.lastMotionOptions = {};
         this.timeDomainData = null;
+        this.motionClock = new MotionClock();
+        this.analyses = new Map();
+        this.lastMotionStep = 0;
         this.active = true;
         this.keepAnimating = false;
         this.resizeTimer = null;
@@ -67,6 +76,9 @@ export class SpicyDynamicBackground {
     ensureKawarp() {
         if (!this.kawarp) {
             this.kawarp = new Kawarp(this.canvas, KAWARP_OPTIONS);
+            if (this.pageBackground && getSpicyLyricsSetting('reactiveBackground') === 'true') {
+                this.kawarp.blurPasses = PAGE_BLUR_PASSES;
+            }
             this.resizeKawarp();
         }
         return this.kawarp;
@@ -205,7 +217,9 @@ export class SpicyDynamicBackground {
             return;
         }
 
-        this.applyMotionOptions(PLAYING_SPEED, 1, force);
+        // Resuming keeps the rate the clock had reached, so the next step doesn't flip it.
+        const clock = this.motionClock;
+        this.applyMotionOptions(clock.play > 0 ? clock.rate : PLAYING_RATE, clock.play > 0 ? clock.scale : 1, force);
         if (this.keepAnimating && this.root.classList.contains('has-kawarp-background')) this.kawarp.start?.();
         this.scheduleForeground();
         if (this.playbackElement && !this.playbackElement.paused) this.scheduleAudioReaction();
@@ -231,25 +245,45 @@ export class SpicyDynamicBackground {
 
             if (time - this.lastAnalysisTime >= ANALYSIS_INTERVAL) {
                 const analyser = getSpicyLyricsSetting('reactiveBackground') === 'true' ? this.getAnalyser?.() : null;
-                if (analyser?.frequencyBinCount && typeof analyser.getByteTimeDomainData === 'function') {
+                const element = this.playbackElement;
+                let track = null;
+                if (analyser?.frequencyBinCount && typeof analyser.getByteTimeDomainData === 'function' && element) {
                     if (this.timeDomainData?.length !== analyser.frequencyBinCount) {
                         this.timeDomainData = new Uint8Array(analyser.frequencyBinCount);
                     }
                     analyser.getByteTimeDomainData(this.timeDomainData);
-                    let peak = 0;
-                    for (const sample of this.timeDomainData) {
-                        peak = Math.max(peak, Math.abs(sample - 128) / 128);
-                        if (peak > BEAT_THRESHOLD) break;
-                    }
-                    const beat = peak > BEAT_THRESHOLD;
-                    this.applyMotionOptions(beat ? BEAT_SPEED : PLAYING_SPEED, beat ? BEAT_SCALE : 1);
-                } else {
-                    this.applyMotionOptions(PLAYING_SPEED, 1);
+                    track = this.analysisFor(element);
+                    const loudness = frameLoudnessDb(this.timeDomainData);
+                    // A flat buffer is a suspended or unconnected analyser, not music: it would skew the envelope.
+                    if (loudness > SILENT_DB) track.record(element.currentTime, loudness);
+                    if (!track.ready) track = null;
                 }
+                const dt = this.lastMotionStep ? (time - this.lastMotionStep) / 1000 : 0;
+                this.lastMotionStep = time;
+                this.motionClock.step({
+                    dt,
+                    position: element?.currentTime ?? 0,
+                    playing: true,
+                    reducedMotion: false,
+                    track,
+                });
+                this.applyMotionOptions(this.motionClock.rate, this.motionClock.scale);
                 this.lastAnalysisTime = time;
             }
             this.scheduleAudioReaction();
         });
+    }
+
+    // The envelope of the playing track, kept per source so a replay starts with the whole of it.
+    analysisFor(element) {
+        const key = element.currentSrc || element.src || 'track';
+        let analysis = this.analyses.get(key);
+        if (!analysis) {
+            analysis = new LiveTrackMotion();
+            this.analyses.set(key, analysis);
+            if (this.analyses.size > ANALYSIS_CACHE_SIZE) this.analyses.delete(this.analyses.keys().next().value);
+        }
+        return analysis;
     }
 
     setActive(active) {
@@ -390,7 +424,7 @@ export class SpicyDynamicBackground {
 
 export function mountSpicyDynamicBackground(
     target,
-    { className = 'spicy-lyrics-external-bg', foregroundClassName } = {}
+    { className = 'spicy-lyrics-external-bg', foregroundClassName, pageBackground = false } = {}
 ) {
     const existing = Array.from(target.children).find((child) => child.hasAttribute('data-spicy-background'));
     if (existing?.spicyDynamicBackground) return existing.spicyDynamicBackground;
@@ -417,6 +451,7 @@ export function mountSpicyDynamicBackground(
         canvas,
         foreground,
         removeOnDispose: true,
+        pageBackground,
     });
     root.spicyDynamicBackground = controller;
     return controller;

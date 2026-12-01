@@ -1010,7 +1010,7 @@
     z-index: 1;
 }
 
-.now-playing-bar .quality-badge {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge {
     --quality-badge-color: var(--muted-foreground);
 
     position: relative;
@@ -1045,8 +1045,8 @@
         transform 180ms ease;
 }
 
-.now-playing-bar .quality-badge:hover,
-.now-playing-bar .quality-badge:focus-visible {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge:hover,
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge:focus-visible {
     color: var(--foreground);
     border-color: rgb(var(--highlight-rgb), 0.62);
     box-shadow: 0 0 10px rgb(var(--highlight-rgb), 0.15);
@@ -1054,7 +1054,7 @@
     outline: none;
 }
 
-.now-playing-bar .quality-badge.is-lossless-active {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge.is-lossless-active {
     --quality-badge-color: rgb(var(--highlight-rgb));
 
     color: rgb(var(--highlight-rgb));
@@ -1062,7 +1062,7 @@
     box-shadow: 0 0 10px rgb(var(--highlight-rgb), 0.34);
 }
 
-.now-playing-bar .quality-badge.dia-text-reveal {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge.dia-text-reveal {
     opacity: 1;
     background-image: linear-gradient(
         90deg,
@@ -2447,10 +2447,10 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     }
 
     .now-playing-bar .player-controls .buttons .play-pause-btn {
-        width: 42px;
-        height: 42px;
-        min-width: 42px;
-        min-height: 42px;
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        min-height: 46px;
     }
 
     .player-floating-panel {
@@ -2787,7 +2787,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
         transition-duration: 0ms !important;
     }
 
-    .now-playing-bar .quality-badge.dia-text-reveal {
+    :is(.now-playing-bar, #fullscreen-track-title) .quality-badge.dia-text-reveal {
         opacity: 1;
     }
 }
@@ -3337,14 +3337,14 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 /* ---- Now-playing badge: Sana and Hi-Res get a small signature ---- */
-.now-playing-bar .quality-badge[data-quality-profile='SANA'] {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge[data-quality-profile='SANA'] {
     --quality-badge-color: #ff6b73;
 
     border-color: rgb(255 65 75 / 0.5);
     box-shadow: 0 0 10px rgb(255 65 75 / 0.22);
 }
 
-.now-playing-bar .quality-badge[data-quality-profile='SANA']::before {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge[data-quality-profile='SANA']::before {
     content: '';
     display: inline-block;
     width: 4px;
@@ -3355,7 +3355,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     animation: badge-sana-blink 1.4s steps(2, end) infinite;
 }
 
-.now-playing-bar .quality-badge[data-quality-profile='HI_RES_LOSSLESS'] {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge[data-quality-profile='HI_RES_LOSSLESS'] {
     --quality-badge-color: #f4bf54;
 
     color: #f4bf54;
@@ -3365,7 +3365,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 /* One gold glint crosses the badge when Hi-Res becomes active. */
-.now-playing-bar .quality-badge[data-quality-profile='HI_RES_LOSSLESS']::after {
+:is(.now-playing-bar, #fullscreen-track-title) .quality-badge[data-quality-profile='HI_RES_LOSSLESS']::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -3390,13 +3390,13 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 @media (prefers-reduced-motion: reduce) {
     .quality-radio-option.is-vinyl::before,
     .quality-radio-option.is-cd .quality-tier-icon::after,
-    .now-playing-bar .quality-badge::after,
+    :is(.now-playing-bar, #fullscreen-track-title) .quality-badge::after,
     .quality-radio-option.is-vinyl::after,
     .quality-radio-option.is-just-selected .quality-tier-icon,
     .quality-radio-option.is-just-selected .quality-tier-icon svg,
     .quality-radio-option.is-just-selected .quality-tier-icon svg *,
     .quality-popover.is-vinyl-magic .quality-selection-indicator,
-    .now-playing-bar .quality-badge::before {
+    :is(.now-playing-bar, #fullscreen-track-title) .quality-badge::before {
         animation: none !important;
     }
 }

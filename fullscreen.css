@@ -89,20 +89,42 @@
     height: 100%;
 }
 
+/* Copied from Spicy Lyrics (spicy-dynamic-bg.css, release 6.5.10): the page background is the canvas
+   alone at saturate(2.5) brightness(0.65), with no shade over it, and the refined look fades a new
+   canvas in while it settles from a 1.035 scale. */
 #fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg .spicy-dynamic-bg {
-    filter: saturate(2.5) brightness(0.58);
+    filter: saturate(2.5) brightness(0.65);
     opacity: 0;
-    transition: opacity 600ms var(--fsp-ease);
+    transform-origin: center center;
 }
 
 #fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg.has-kawarp-background .spicy-dynamic-bg {
     opacity: 1;
+    animation:
+        fsp-bg-layer-fade-in 900ms cubic-bezier(0.45, 0, 0.25, 1) both,
+        fsp-bg-layer-settle 1400ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 #fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg .spicy-dynamic-bg-shade {
-    background:
-        linear-gradient(180deg, rgb(4 6 9 / 0.14), rgb(4 6 9 / 0.5)),
-        radial-gradient(circle at 68% 18%, rgb(255 255 255 / 0.07), transparent 34%);
+    display: none;
+}
+
+@keyframes fsp-bg-layer-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fsp-bg-layer-settle {
+    from {
+        scale: 1.035;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg.has-kawarp-background .spicy-dynamic-bg {
+        animation: fsp-bg-layer-fade-in 600ms ease both;
+    }
 }
 
 /* Canvas backdrop: an 80px render of the frame stretched over the page. Kawarp sits below it in
@@ -308,161 +330,74 @@
     transform: translate(-50%, -50%);
 }
 
-/* ---- Toolbar --------------------------------------------------------------------------------- */
+/* ---- Geometry ------------------------------------------------------------------------------------
+   Spicy Lyrics' Cinema View numbers (ContentBox.css, PlayerBelowCover.css, CanvasImmersive.css):
+   the player column is as wide as the cover, --fsp-w = min(30vw, 52vh) × 1.1, set off the screen
+   edge by min(max(24px, 4.2vw), the room left), and everything inside it is sized in cqw of that
+   column so the stack keeps its proportions at any size. The lyrics start just before the middle of
+   the screen and stop a third of the outer gap short of the edge. */
 
-#fullscreen-cover-overlay .fsp-toolbar {
-    position: absolute;
-    top: var(--fsp-safe-top);
-    left: var(--fsp-safe-x);
-    z-index: 5;
-    display: flex;
-    gap: 0.5em;
-    align-items: center;
-    transition:
-        opacity 420ms var(--fsp-ease),
-        translate 520ms var(--fsp-ease);
+#fullscreen-cover-overlay.fsp {
+    --fsp-w: min(
+        calc(min(30vw, 52vh) * 1.15 * var(--fsp-cover-scale) * var(--fsp-scale)),
+        calc((100vh - 1.5rem) / 1.47)
+    );
+    --fsp-room: max(0px, calc(50vw - var(--fsp-w) * 1.25));
+    --fsp-edge: max(var(--fsp-edge-min, 12px), min(max(24px, 4.2vw), var(--fsp-room)));
+    --fsp-lyrics-inner: calc(50% - var(--fsp-w) * 0.075);
+    --fsp-lyrics-outer: calc(var(--fsp-room) * 0.35);
+
+    /* The frost behind the view controls and the lyrics / queue switch (GroupedViewControls.css). */
+    --fsp-frost-bg: rgb(255 255 255 / 0.08);
+    --fsp-frost-filter: blur(24px) contrast(0.6) brightness(0.8) saturate(1.8);
+    --fsp-frost-shadow:
+        0 12px 28px -12px rgb(8 10 18 / 0.45),
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    --fsp-knockout: rgb(255 255 255 / 0.82);
+    --fsp-show-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
-
-#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-toolbar {
-    right: var(--fsp-safe-x);
-    left: auto;
-    flex-direction: row-reverse;
-}
-
-#fullscreen-cover-overlay .fsp-tool {
-    display: grid;
-    place-items: center;
-    width: 2.75em;
-    height: 2.75em;
-    padding: 0;
-    border: 1px solid var(--fsp-hairline);
-    border-radius: 999px;
-    color: rgb(255 255 255 / 0.86);
-    background: rgb(255 255 255 / 0.05);
-    backdrop-filter: blur(14px) saturate(1.4);
-    cursor: pointer;
-    transition:
-        background-color 160ms ease,
-        color 160ms ease,
-        border-color 160ms ease,
-        scale 220ms var(--fsp-ease);
-}
-
-#fullscreen-cover-overlay .fsp-tool[hidden] {
-    display: none;
-}
-
-#fullscreen-cover-overlay .fsp-tool svg {
-    width: 1.2em;
-    height: 1.2em;
-}
-
-#fullscreen-cover-overlay .fsp-tool:active {
-    scale: 0.92;
-}
-
-#fullscreen-cover-overlay .fsp-tool.active,
-#fullscreen-cover-overlay .fsp-tool[aria-expanded='true'],
-#fullscreen-cover-overlay .fsp-tool[aria-pressed='true'] {
-    color: #111;
-    border-color: transparent;
-    background: rgb(255 255 255 / 0.92);
-}
-
-/* Grouped: one capsule, the buttons sit inside it. */
-#fullscreen-cover-overlay.fsp-grouped-tools .fsp-toolbar {
-    gap: 0.15em;
-    padding: 0.3em;
-    border: 1px solid var(--fsp-hairline);
-    border-radius: 999px;
-    background: rgb(20 22 28 / 0.36);
-    backdrop-filter: blur(18px) saturate(1.5);
-}
-
-#fullscreen-cover-overlay.fsp-grouped-tools .fsp-tool {
-    width: 2.5em;
-    height: 2.5em;
-    border-color: transparent;
-    background: transparent;
-    backdrop-filter: none;
-}
-
-#fullscreen-cover-overlay.fsp-grouped-tools .fsp-tool:is(.active, [aria-expanded='true'], [aria-pressed='true']) {
-    background: rgb(255 255 255 / 0.92);
-}
-
-#fullscreen-cover-overlay .fsp-clock {
-    position: absolute;
-    top: var(--fsp-safe-top);
-    right: var(--fsp-safe-x);
-    z-index: 4;
-    display: block;
-    font-size: 1.9em;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    color: rgb(255 255 255 / 0.82);
-    text-shadow: 0 1px 18px rgb(0 0 0 / 0.35);
-    pointer-events: none;
-}
-
-#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-clock {
-    right: auto;
-    left: var(--fsp-safe-x);
-}
-
-#fullscreen-cover-overlay.fsp-no-clock .fsp-clock {
-    display: none;
-}
-
-/* ---- Layout grid ----------------------------------------------------------------------------- */
 
 #fullscreen-cover-overlay .fsp-layout {
-    --fsp-column: calc(min(30vw, 50vh) * var(--fsp-cover-scale));
-    --fsp-dock-width: max(var(--fsp-column), 26em);
-
     position: absolute;
-    inset: calc(var(--fsp-safe-top) + 3.5em) var(--fsp-safe-x) var(--fsp-safe-bottom);
-    display: grid;
-    grid-template-areas: 'media lyrics';
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-    column-gap: clamp(1.5rem, 4vw, 5rem);
-    transition:
-        grid-template-columns 520ms var(--fsp-ease-in-out),
-        column-gap 520ms var(--fsp-ease-in-out);
+    inset: 0;
 }
 
-#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-layout {
-    grid-template-areas: 'lyrics media';
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-}
-
-#fullscreen-cover-overlay.lyrics-hidden .fsp-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
-    column-gap: 0;
-}
-
-#fullscreen-cover-overlay[data-fsp-side='right'].lyrics-hidden .fsp-layout {
-    grid-template-columns: minmax(0, 0fr) minmax(0, 1fr);
-}
-
-/* ---- Media column: cover and dock -------------------------------------------------------------- */
-
+/* The column. Its `left` slides when the sides swap or the lyrics close (the NowBar's 0.4 s). */
 #fullscreen-cover-overlay .fsp-media {
-    grid-area: media;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-    min-height: 0;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--fsp-edge);
+    z-index: 3;
+    width: var(--fsp-w);
+    container-type: inline-size;
+    transition: left 0.4s ease;
 }
 
-/* The cover fills the space above the dock; the dock rests on the bottom edge. */
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-media {
+    left: calc(100% - var(--fsp-w) - var(--fsp-edge));
+}
+
+#fullscreen-cover-overlay.lyrics-hidden .fsp-media {
+    left: calc(50% - var(--fsp-w) / 2);
+}
+
+#fullscreen-cover-overlay.fsp-swapping .fsp-media {
+    transition: none;
+}
+
+#fullscreen-cover-overlay .fsp-stack {
+    position: absolute;
+    right: 0;
+    left: 0;
+}
+
+/* ---- Cover ------------------------------------------------------------------------------------- */
+
 #fullscreen-cover-overlay .fsp-art {
     position: relative;
     display: grid;
-    flex: 1 1 auto;
     place-items: center;
     width: 100%;
     min-height: 0;
@@ -473,24 +408,23 @@
 
 #fullscreen-cover-overlay .fsp-art-surface {
     position: relative;
-    width: min(var(--fsp-column), 100%);
+    width: 100%;
     max-height: 100%;
     aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 0.35em;
+    border-radius: 1.2cqw;
     background: rgb(255 255 255 / 0.06);
     box-shadow:
-        0 0.2em 0.6em rgb(0 0 0 / 0.18),
-        0 1.6em 4.5em rgb(0 0 0 / 0.42);
+        0 0.6cqw 1.8cqw rgb(0 0 0 / 0.18),
+        0 4cqw 11cqw rgb(0 0 0 / 0.42);
     transform-style: preserve-3d;
     transition:
         border-radius 420ms var(--fsp-ease),
-        box-shadow 420ms var(--fsp-ease),
-        width 520ms var(--fsp-ease);
+        box-shadow 420ms var(--fsp-ease);
 }
 
 #fullscreen-cover-overlay .fsp-art.is-rounded .fsp-art-surface {
-    border-radius: 1em;
+    border-radius: 3cqw;
 }
 
 #fullscreen-cover-overlay .fsp-art-media {
@@ -516,9 +450,7 @@
 /* 3D tilt: the TIDAL spring in js/spring-tilt.js writes the transform and the glare. */
 #fullscreen-cover-overlay .fsp-art[data-cover-style='tilt'] .fsp-art-surface {
     will-change: transform;
-    transition:
-        border-radius 420ms var(--fsp-ease),
-        width 520ms var(--fsp-ease);
+    transition: border-radius 420ms var(--fsp-ease);
 }
 
 #fullscreen-cover-overlay .fsp-art[data-cover-style='tilt'] .fsp-art-glare {
@@ -531,7 +463,7 @@
     border-radius: 50%;
     mask-image: radial-gradient(circle at center, transparent 0 7.2%, #000 calc(7.2% + 0.5px));
     box-shadow: none;
-    filter: drop-shadow(0 1.4em 3em rgb(0 0 0 / 0.45));
+    filter: drop-shadow(0 4cqw 9cqw rgb(0 0 0 / 0.45));
 }
 
 #fullscreen-cover-overlay .fsp-art[data-cover-style='cd'] .fsp-art-disc {
@@ -567,95 +499,272 @@
     }
 }
 
-/* The cover dissolves into the Canvas stage instead of sitting on top of it. */
-#fullscreen-cover-overlay.fsp-canvas-active .fsp-art {
-    opacity: 0;
-    scale: 1.04;
-    pointer-events: none;
-}
-
 #fullscreen-cover-overlay.fsp-no-cover .fsp-art {
     display: none;
 }
 
-/* ---- Dock ------------------------------------------------------------------------------------- */
+/* ---- View controls: one frosted capsule ------------------------------------------------------
+   Asleep (.fsp-idle) it is gone, awake it rests at 0.65, and with the pointer over the player
+   column (.fsp-controls-full) it is fully up, as in Spicy Lyrics' Fullscreen.ts. Showing takes
+   0.55 s, hiding a touch longer so it fades rather than vanishes. */
+
+#fullscreen-cover-overlay .fsp-toolbar {
+    --fsp-tool-size: max(36px, 6.4cqw);
+    --fsp-tool-pad: calc(var(--fsp-tool-size) * 0.11);
+
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    gap: calc(var(--fsp-tool-size) * 0.2);
+    padding: var(--fsp-tool-pad);
+    border-radius: 100rem;
+    background: var(--fsp-frost-bg);
+    backdrop-filter: var(--fsp-frost-filter);
+    box-shadow: var(--fsp-frost-shadow);
+    opacity: 0.65;
+    transition:
+        opacity 0.55s var(--fsp-show-ease),
+        translate 0.55s var(--fsp-show-ease);
+}
+
+#fullscreen-cover-overlay.fsp-controls-full .fsp-toolbar {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay.fsp-idle .fsp-toolbar {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.65s;
+}
+
+#fullscreen-cover-overlay .fsp-tool {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--fsp-tool-size);
+    height: var(--fsp-tool-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: rgb(255 255 255 / 0.92);
+    background: transparent;
+    cursor: pointer;
+    transition:
+        scale 0.14s var(--fsp-show-ease),
+        color 0.24s var(--fsp-show-ease),
+        background-color 0.2s ease;
+}
+
+#fullscreen-cover-overlay .fsp-tool[hidden],
+#fullscreen-cover-overlay.fsp-no-popup #fs-lyrics-popup {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-tool svg {
+    position: relative;
+    z-index: 1;
+    width: auto;
+    height: 60%;
+}
+
+#fullscreen-cover-overlay .fsp-tool:active {
+    scale: 0.95;
+}
+
+/* "On" is a white disc behind the glyph, grown in from 80 % (Spicy's knockout disc). */
+#fullscreen-cover-overlay .fsp-tool::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: inherit;
+    background: var(--fsp-knockout);
+    opacity: 0;
+    scale: 0.8;
+    transition:
+        opacity 0.24s var(--fsp-show-ease),
+        scale 0.24s var(--fsp-show-ease);
+}
+
+#fullscreen-cover-overlay .fsp-toolbar .fsp-tool:is([aria-expanded='true'], [aria-pressed='true'])::before {
+    opacity: 1;
+    scale: 1;
+}
+
+#fullscreen-cover-overlay .fsp-toolbar .fsp-tool:is([aria-expanded='true'], [aria-pressed='true']) {
+    color: rgb(14 15 19 / 0.86);
+}
+
+/* Ungrouped: each button carries its own frost. */
+#fullscreen-cover-overlay:not(.fsp-grouped-tools) .fsp-toolbar {
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+}
+
+#fullscreen-cover-overlay:not(.fsp-grouped-tools) .fsp-toolbar .fsp-tool {
+    background: var(--fsp-frost-bg);
+    backdrop-filter: var(--fsp-frost-filter);
+    box-shadow: var(--fsp-frost-shadow);
+}
+
+/* ---- Lyrics / queue switch: the same capsule in the bottom corner on the lyrics side ---------- */
+
+#fullscreen-cover-overlay .fsp-viewswitch {
+    --fsp-tool-size: clamp(34px, 3.7vh, 54px);
+    --fsp-switch-inset: clamp(16px, 2.8vh, 40px);
+    --fsp-tool-pad: calc(var(--fsp-tool-size) * 0.11);
+    --fsp-switch-index: 0;
+
+    position: absolute;
+    right: var(--fsp-switch-inset);
+    bottom: var(--fsp-switch-inset);
+    z-index: 11;
+    display: flex;
+    padding: var(--fsp-tool-pad);
+    border-radius: 100rem;
+    background: var(--fsp-frost-bg);
+    backdrop-filter: var(--fsp-frost-filter);
+    box-shadow: var(--fsp-frost-shadow);
+    opacity: 0.65;
+    transition:
+        opacity 0.55s var(--fsp-show-ease),
+        scale 0.14s var(--fsp-show-ease);
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-viewswitch {
+    right: auto;
+    left: var(--fsp-switch-inset);
+    flex-direction: row-reverse;
+}
+
+#fullscreen-cover-overlay.fsp-idle .fsp-viewswitch {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.65s, 0.14s;
+}
+
+#fullscreen-cover-overlay .fsp-viewswitch:is(:hover, :has(:focus-visible)) {
+    opacity: 1;
+    transition-duration: 0.2s, 0.14s;
+}
+
+#fullscreen-cover-overlay .fsp-viewswitch:active {
+    scale: 0.97;
+}
+
+#fullscreen-cover-overlay .fsp-viewswitch:not(:has(.fsp-tool:not([hidden]))) {
+    display: none;
+}
+
+/* The disc slides between the two seats instead of each button lighting up on its own. */
+#fullscreen-cover-overlay .fsp-viewswitch-plate {
+    position: absolute;
+    top: var(--fsp-tool-pad);
+    left: var(--fsp-tool-pad);
+    width: var(--fsp-tool-size);
+    height: var(--fsp-tool-size);
+    border-radius: 50%;
+    background: var(--fsp-knockout);
+    opacity: 0;
+    scale: 0.8;
+    translate: calc(var(--fsp-switch-index) * var(--fsp-tool-size)) 0;
+    pointer-events: none;
+    transition:
+        translate 0.32s var(--fsp-ease-in-out),
+        opacity 0.24s var(--fsp-show-ease),
+        scale 0.24s var(--fsp-show-ease);
+}
+
+#fullscreen-cover-overlay .fsp-viewswitch:has(.fsp-tool[aria-pressed='true']) .fsp-viewswitch-plate {
+    opacity: 1;
+    scale: 1;
+}
+
+#fullscreen-cover-overlay .fsp-viewswitch:has(#fsp-queue-btn[aria-pressed='true']):not(:has(#fsp-lyrics-btn[hidden])) {
+    --fsp-switch-index: 1;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-viewswitch:not(:has(#fsp-lyrics-btn[hidden])) {
+    --fsp-switch-index: 1;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-viewswitch:has(#fsp-queue-btn[aria-pressed='true']) {
+    --fsp-switch-index: 0;
+}
+
+#fullscreen-cover-overlay .fsp-viewswitch .fsp-tool[aria-pressed='true'] {
+    color: rgb(14 15 19 / 0.86);
+    transition-delay: 0.08s;
+}
+
+#fullscreen-cover-overlay .fsp-clock {
+    position: absolute;
+    top: var(--fsp-safe-top);
+    right: var(--fsp-safe-x);
+    z-index: 4;
+    display: block;
+    font-size: 1.9em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.82);
+    text-shadow: 0 1px 18px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-clock {
+    right: auto;
+    left: var(--fsp-safe-x);
+}
+
+#fullscreen-cover-overlay.fsp-no-clock .fsp-clock {
+    display: none;
+}
+
+/* ---- Dock rows (shared) -------------------------------------------------------------------------- */
 
 #fullscreen-cover-overlay .fsp-dock {
-    --fsp-transport-height: 3.6em;
-    --fsp-actions-height: 2.6em;
-    --fsp-dock-gap: 0.9em;
-
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    gap: var(--fsp-dock-gap);
-    width: min(var(--fsp-dock-width), 100%);
-    padding-top: 1.6em;
-}
-
-/* Under the cover: the cover and the dock sit together in the middle of the column. */
-#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active) .fsp-media {
-    justify-content: center;
-}
-
-#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active) .fsp-art {
-    flex: 0 1 auto;
-}
-
-#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active) .fsp-art-surface {
-    width: min(var(--fsp-column), 100%, 52vh);
-}
-
-/* Over the Canvas the dock reads like a video player: pinned to the stage's outer corner. */
-#fullscreen-cover-overlay.fsp-canvas-active .fsp-media {
-    align-items: flex-start;
-}
-
-#fullscreen-cover-overlay[data-fsp-side='right'].fsp-canvas-active .fsp-media {
-    align-items: flex-end;
-}
-
-#fullscreen-cover-overlay.fsp-canvas-active .fsp-dock {
-    width: min(max(var(--fsp-column) * 1.1, 26em), 100%);
+    display: grid;
+    width: 100%;
 }
 
 #fullscreen-cover-overlay .fsp-meta {
+    grid-area: meta;
     min-width: 0;
-    transition:
-        opacity 420ms var(--fsp-ease),
-        translate 520ms var(--fsp-ease);
+    transition: translate 0.5s var(--fsp-show-ease);
 }
 
 #fullscreen-cover-overlay .fullscreen-track-text {
     display: flex;
     flex-direction: column;
-    gap: 0.2em;
     min-width: 0;
 }
 
 #fullscreen-cover-overlay #fullscreen-track-title {
     display: flex;
-    gap: 0.5em;
+    gap: 0.4em;
     align-items: center;
     min-width: 0;
     margin: 0;
-    font-size: 1.65em;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-    color: var(--fsp-text);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: rgb(255 255 255 / 0.96);
 }
 
 #fullscreen-cover-overlay #fullscreen-track-artist {
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    font-size: 1.05em;
-    font-weight: 500;
-    line-height: 1.35;
+    font-weight: 400;
+    line-height: 1.3;
     white-space: nowrap;
-    color: var(--fsp-text-soft);
+    color: rgb(255 255 255 / 0.62);
     cursor: pointer;
+    transition: color 160ms ease;
 }
 
 #fullscreen-cover-overlay #fullscreen-track-artist.is-overflowing {
@@ -684,9 +793,25 @@
     white-space: nowrap;
 }
 
+/* The player bar's own quality badge, same pill and same picker (events.js); it sleeps with the
+   other controls. */
 #fullscreen-cover-overlay #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge) {
     flex: 0 0 auto;
-    font-size: 0.42em;
+    opacity: 1;
+    margin-left: 0.5em;
+    transition:
+        opacity 0.55s var(--fsp-show-ease),
+        scale 0.14s var(--fsp-show-ease);
+}
+
+#fullscreen-cover-overlay #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge):active {
+    scale: 0.94;
+}
+
+#fullscreen-cover-overlay.fsp-idle #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge):not(.is-floating-panel-open) {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.65s, 0.14s;
 }
 
 #fullscreen-cover-overlay.fsp-no-quality #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge) {
@@ -697,14 +822,37 @@
     display: none;
 }
 
-/* Timeline: bar on top, both times under it, like a video player. */
+#fullscreen-cover-overlay .fsp-like {
+    grid-area: like;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.55s var(--fsp-show-ease);
+}
+
+#fullscreen-cover-overlay .fsp-like .fsp-button {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    color: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-like .fsp-button svg {
+    width: 100%;
+    height: 100%;
+}
+
+#fullscreen-cover-overlay.fsp-no-like .fsp-like {
+    visibility: hidden;
+}
+
+/* Timeline: the bar across the column, the times under its ends. Its row is fixed so the bar can
+   thicken without nudging them. */
 #fullscreen-cover-overlay .fsp-timeline {
+    grid-area: timeline;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    row-gap: 0.45em;
-    transition:
-        opacity 420ms var(--fsp-ease),
-        translate 520ms var(--fsp-ease);
+    row-gap: 0.8cqw;
+    transition: translate 0.5s var(--fsp-show-ease);
 }
 
 #fullscreen-cover-overlay .fsp-timeline .progress-track-shell {
@@ -712,30 +860,32 @@
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
-    height: 0.9em;
+    height: 3cqw;
 }
 
 #fullscreen-cover-overlay .fsp-timeline .progress-bar {
     position: relative;
     width: 100%;
-    height: 0.3em;
+    height: max(5px, 1.5cqw);
     overflow: visible;
     border-radius: 999px;
     background: rgb(255 255 255 / 0.2);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(12px) saturate(1.6);
     cursor: pointer;
     transition:
-        height 200ms var(--fsp-ease),
+        height 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
         background-color 200ms ease;
 }
 
 #fullscreen-cover-overlay .fsp-timeline .progress-bar::before {
     position: absolute;
-    inset: -0.7em 0;
+    inset: -1.5cqw 0;
     content: '';
 }
 
 #fullscreen-cover-overlay .fsp-timeline .progress-bar:is(:hover, .is-scrubbing, :focus-visible) {
-    height: 0.55em;
+    height: max(8px, 2.6cqw);
     background: rgb(255 255 255 / 0.26);
 }
 
@@ -774,14 +924,14 @@
     left: 0;
     z-index: 3;
     padding: 0.3em 0.5em;
-    border: 1px solid var(--fsp-hairline);
     border-radius: 0.45em;
-    font-size: 0.72em;
+    font-size: max(10px, 2.1cqw);
     font-weight: 650;
     line-height: 1;
     color: #fff;
-    background: rgb(18 20 26 / 0.86);
-    backdrop-filter: blur(10px);
+    background: var(--fsp-frost-bg);
+    backdrop-filter: var(--fsp-frost-filter);
+    box-shadow: var(--fsp-frost-shadow);
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, 0.3em) scale(0.94);
@@ -796,10 +946,11 @@
 }
 
 #fullscreen-cover-overlay .fsp-time {
-    font-size: 0.78em;
-    font-weight: 600;
+    font-size: max(10px, 2.1cqw);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: var(--fsp-text-faint);
+    line-height: 1.3;
+    color: rgb(255 255 255 / 0.72);
 }
 
 #fullscreen-cover-overlay .fsp-time-total {
@@ -810,77 +961,92 @@
     display: none;
 }
 
-/* Transport: like on the left, playback in the middle, volume on the right. */
+/* Transport: five equal columns; shuffle and repeat put their glyphs on the column's edges. */
 #fullscreen-cover-overlay .fsp-transport {
-    display: flex;
-    gap: 0.4em;
-    align-items: center;
-    height: var(--fsp-transport-height);
-    transition:
-        opacity 420ms var(--fsp-ease),
-        translate 520ms var(--fsp-ease);
-}
-
-#fullscreen-cover-overlay .fsp-transport-start,
-#fullscreen-cover-overlay .fsp-transport-end {
-    display: flex;
-    flex: 0 1 auto;
+    grid-area: transport;
     min-width: 0;
+    transition: opacity 0.55s var(--fsp-show-ease);
 }
 
 #fullscreen-cover-overlay .fsp-transport-main {
-    display: flex;
-    flex: 1 0 auto;
-    gap: 0.3em;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
-    justify-content: center;
-}
-
-/* Without volume, the playback row centres on the dock. */
-#fullscreen-cover-overlay.fsp-no-volume .fsp-transport-end,
-#fullscreen-cover-overlay.fsp-no-like .fsp-transport-start {
-    flex-basis: 2.6em;
+    height: 100%;
 }
 
 #fullscreen-cover-overlay .fsp-button {
     position: relative;
     display: grid;
     place-items: center;
-    width: 2.6em;
-    height: 2.6em;
     padding: 0;
     border: 0;
     border-radius: 999px;
-    color: rgb(255 255 255 / 0.84);
+    color: #fff;
     background: transparent;
     cursor: pointer;
     transition:
         color 160ms ease,
-        background-color 160ms ease,
+        opacity 160ms ease,
         scale 200ms var(--fsp-ease);
 }
 
-#fullscreen-cover-overlay .fsp-button svg {
-    width: 1.4em;
-    height: 1.4em;
+/* A bigger target than the glyph, without moving it. */
+#fullscreen-cover-overlay .fsp-transport .fsp-button::before {
+    position: absolute;
+    inset: -1.2cqw;
+    content: '';
+    border-radius: 50%;
+}
+
+#fullscreen-cover-overlay .fsp-transport .fsp-button {
+    justify-self: center;
+    width: var(--fsp-glyph, 8cqw);
+    height: var(--fsp-glyph, 8cqw);
+}
+
+#fullscreen-cover-overlay .fsp-transport .fsp-button svg {
+    width: 100%;
+    height: 100%;
     transform-origin: center;
+}
+
+#fullscreen-cover-overlay #fs-shuffle-btn {
+    --fsp-glyph: 4.4cqw;
+
+    justify-self: start;
+}
+
+#fullscreen-cover-overlay #fs-repeat-btn {
+    --fsp-glyph: 4.4cqw;
+
+    justify-self: end;
+}
+
+#fullscreen-cover-overlay :is(#fs-prev-btn, #fs-next-btn) {
+    --fsp-glyph: 6.4cqw;
+}
+
+#fullscreen-cover-overlay .fsp-play {
+    --fsp-glyph: 7.2cqw;
+}
+
+#fullscreen-cover-overlay .fsp-play .morph-play-icon {
+    width: 100%;
+    height: 100%;
 }
 
 #fullscreen-cover-overlay .fsp-button:active {
     scale: 0.9;
 }
 
-#fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn).active {
-    color: #fff;
-}
-
 /* The active state is a dot under the glyph, as on the player bar. */
 #fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn)::after {
     position: absolute;
-    bottom: 0.18em;
+    bottom: -1.1cqw;
     left: 50%;
-    width: 0.26em;
-    height: 0.26em;
+    width: max(3px, 0.8cqw);
+    height: max(3px, 0.8cqw);
     content: '';
     border-radius: 50%;
     background: currentcolor;
@@ -897,60 +1063,60 @@
 }
 
 #fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn):not(.active) {
-    color: rgb(255 255 255 / 0.6);
-}
-
-#fullscreen-cover-overlay .fsp-play {
-    width: 3.6em;
-    height: 3.6em;
-    color: #fff;
-}
-
-#fullscreen-cover-overlay .fsp-play .morph-play-icon {
-    width: 2.2em;
-    height: 2.2em;
-}
-
-#fullscreen-cover-overlay #fs-like-btn svg {
-    width: 1.55em;
-    height: 1.55em;
-}
-
-#fullscreen-cover-overlay.fsp-no-like #fs-like-btn {
-    visibility: hidden;
+    color: rgb(255 255 255 / 0.62);
 }
 
 #fullscreen-cover-overlay.fsp-no-transport .fsp-transport {
     display: none;
 }
 
-/* Volume: the elastic slider from the player bar; js/elastic-volume.js drives its size. */
+/* Volume: the elastic slider from the player bar (js/elastic-volume.js drives its length, stretch
+   and thickness) on Spicy Lyrics' flat capsule, with a little frost in the empty part. */
+#fullscreen-cover-overlay .fsp-volume-row {
+    grid-area: volume;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    transition: opacity 0.55s var(--fsp-show-ease);
+}
+
 #fullscreen-cover-overlay .fsp-volume {
     display: flex;
-    gap: 0.35em;
+    flex: 1 1 auto;
+    gap: 2.2cqw;
     align-items: center;
     min-width: 0;
 }
 
-#fullscreen-cover-overlay #fs-volume-btn {
+#fullscreen-cover-overlay #fs-volume-btn,
+#fullscreen-cover-overlay .fsp-volume-max {
+    display: grid;
     flex: 0 0 auto;
-    width: 2.2em;
-    height: 2.2em;
+    place-items: center;
+    width: max(14px, 3.4cqw);
+    height: max(14px, 3.4cqw);
+    color: rgb(255 255 255 / 0.9);
 }
 
-#fullscreen-cover-overlay #fs-volume-btn svg {
-    width: 1.2em;
-    height: 1.2em;
+#fullscreen-cover-overlay #fs-volume-btn svg,
+#fullscreen-cover-overlay .fsp-volume-max svg {
+    width: 100%;
+    height: 100%;
+}
+
+#fullscreen-cover-overlay .fsp-volume-max {
+    pointer-events: none;
 }
 
 #fullscreen-cover-overlay .fsp-volume-bar {
     position: relative;
-    flex: 0 1 5.5em;
-    width: 5.5em;
+    flex: 1 1 auto;
     min-width: 2.5em;
     height: 6px;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(12px) saturate(1.6);
     cursor: grab;
     opacity: 0.7;
     touch-action: none;
@@ -962,7 +1128,7 @@
 
 #fullscreen-cover-overlay .fsp-volume-bar::before {
     position: absolute;
-    inset: -0.7em 0;
+    inset: -1.5cqw 0;
     content: '';
 }
 
@@ -982,7 +1148,7 @@
 
 #fullscreen-cover-overlay .fsp-volume-hover-fill {
     width: 0;
-    background: rgb(255 255 255 / 0.32);
+    background: rgb(255 255 255 / 0.3);
     opacity: 0;
     transition: opacity 100ms ease;
 }
@@ -1006,18 +1172,19 @@
     outline-offset: 4px;
 }
 
-#fullscreen-cover-overlay.fsp-no-volume .fsp-volume {
-    visibility: hidden;
+#fullscreen-cover-overlay.fsp-no-volume .fsp-volume-row {
+    display: none;
 }
 
-/* Extra actions: download, cast and the video quality menu. */
+/* Extra actions: download, cast and the video quality menu (off by default, as in Spicy Lyrics). */
 #fullscreen-cover-overlay .fsp-actions {
+    grid-area: actions;
     display: flex;
     gap: 0.4em;
     align-items: center;
     justify-content: center;
-    height: var(--fsp-actions-height);
-    transition: opacity 420ms var(--fsp-ease);
+    margin-top: 3cqw;
+    transition: opacity 0.55s var(--fsp-show-ease);
 }
 
 #fullscreen-cover-overlay .fsp-actions .fsp-button {
@@ -1031,7 +1198,7 @@
     height: 1.15em;
 }
 
-#fullscreen-cover-overlay.fsp-no-actions .fsp-actions {
+#fullscreen-cover-overlay.fsp-no-actions:not(.is-video-mode) .fsp-actions {
     display: none;
 }
 
@@ -1084,28 +1251,301 @@
     background: #fff;
 }
 
+/* ---- Player below the cover (no Canvas) ---------------------------------------------------------
+   Cover, title row with the like button at its end, timeline, transport, volume: one stack about
+   1.47 cover widths tall, centred on the screen. It stays put; only the view controls (hanging
+   off the cover's inner edge), the volume, the badge and the switch sleep. */
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-stack {
+    top: max(0.75rem, calc(50% - 73.5cqw));
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-no-volume:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-stack {
+    top: max(0.75rem, calc(50% - 69.5cqw));
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+    top: 0;
+    left: calc(100% + 2.4cqw);
+    flex-direction: column-reverse;
+    translate: 0 0;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover[data-fsp-side='right']:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+    right: calc(100% + 2.4cqw);
+    left: auto;
+}
+
+/* Asleep it slides back behind the cover's edge. */
+#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-idle:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+    translate: -1.2cqw 0;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-idle[data-fsp-side='right']:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+    translate: 1.2cqw 0;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-dock {
+    grid-template-areas:
+        'meta like'
+        'timeline timeline'
+        'transport transport'
+        'volume volume'
+        'actions actions';
+    grid-template-columns: minmax(0, 1fr) max(18px, 5.2cqw);
+    column-gap: 4.5cqw;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) :is(.fsp-meta, .fsp-like) {
+    margin-top: 8cqw;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) #fullscreen-track-title {
+    font-size: max(13px, 3.9cqw);
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) #fullscreen-track-artist {
+    font-size: max(12px, 3.7cqw);
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-timeline {
+    margin-top: 3cqw;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-transport {
+    height: 9cqw;
+    margin-top: 2.5cqw;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-volume-row {
+    height: 4cqw;
+    margin-top: 4cqw;
+}
+
+/* With the cover showing, the volume row stays up when the controls go to sleep. */
+/* ---- Dock layout: Canvas stage, video, or the controls at the bottom of the screen -----------
+   Title, timeline, then like / transport / volume, stacked from the bottom of the column like a
+   video player and pulled into the stage's outer corner. Asleep, the controls fade and the title
+   and timeline settle into the room they leave, once the fade is over. */
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-stack {
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 5cqw;
+}
+
+/* Over a stage or a video the dock hugs the screen edge instead of floating off it. */
+#fullscreen-cover-overlay.fsp-canvas-active:not(.fsp-stacked) .fsp-stack {
+    translate: min(0px, 1cqw - var(--fsp-edge)) 0;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'].fsp-canvas-active:not(.fsp-stacked) .fsp-stack {
+    translate: max(0px, var(--fsp-edge) - 1cqw) 0;
+}
+
+#fullscreen-cover-overlay.lyrics-hidden.fsp-canvas-active:not(.fsp-stacked) .fsp-stack {
+    translate: none;
+}
+
+/* The cover dissolves where it stood (Spicy's MediaImageContainer fade), so it is taken out of the
+   flow at the same place and the stack's pull toward the edge is undone for it. */
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) .fsp-art {
+    position: absolute;
+    top: max(0.75rem, calc(50% - 73.5cqw));
+    left: 0;
+    opacity: 0;
+    scale: 1.04;
+    translate: max(0px, var(--fsp-edge) - 1cqw) 0;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) .fsp-art {
+    translate: min(0px, 1cqw - var(--fsp-edge)) 0;
+}
+
+#fullscreen-cover-overlay.lyrics-hidden:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) .fsp-art {
+    translate: none;
+}
+
+/* Controls at the bottom without a Canvas: the cover takes the room above them. */
+#fullscreen-cover-overlay:not(.fsp-dock-below-cover, .fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-stack {
+    padding-top: max(var(--fsp-safe-top), 4cqw);
+}
+
+#fullscreen-cover-overlay:not(.fsp-dock-below-cover, .fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-art {
+    flex: 1 1 auto;
+    margin-bottom: 6cqw;
+}
+
+#fullscreen-cover-overlay:not(.fsp-dock-below-cover, .fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-art-surface {
+    width: auto;
+    height: min(100%, 100cqw);
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-toolbar {
+    --fsp-tool-size: max(44px, 7cqw);
+
+    top: calc(5cqw - var(--fsp-tool-pad));
+    left: calc(4cqw - var(--fsp-tool-pad));
+    flex-direction: row;
+    translate: 0 0;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-toolbar {
+    right: calc(4cqw - var(--fsp-tool-pad));
+    left: auto;
+}
+
+/* Drops in from the top edge while the rows rise from the bottom. */
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-toolbar {
+    translate: 0 -1.5cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-dock {
+    --fsp-controls-h: 7.5cqw;
+    --fsp-dock-gap: 2.5cqw;
+
+    grid-template-areas:
+        'meta'
+        'timeline'
+        'controls'
+        'actions';
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 4cqw;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) .fsp-meta {
+    text-align: right;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) :is(.fullscreen-track-text, #fullscreen-track-title) {
+    align-items: flex-end;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) #fullscreen-track-title {
+    justify-content: flex-end;
+}
+
+/* Over a video the title is a caption, not a headline. */
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) #fullscreen-track-title {
+    font-size: max(17px, 4.5cqw);
+    line-height: 1.2;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) #fullscreen-track-artist {
+    font-size: max(13px, 3.1cqw);
+    line-height: 1.35;
+    color: rgb(255 255 255 / 0.7);
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-timeline {
+    margin-top: var(--fsp-dock-gap);
+    row-gap: 0.6cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-timeline .progress-track-shell {
+    height: 2.8cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-time {
+    font-size: max(10px, 1.9cqw);
+}
+
+/* Like, transport and volume share one row: like at the start, playback centred on the column,
+   volume at the end. */
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(.fsp-like, .fsp-transport, .fsp-volume-row) {
+    grid-area: controls;
+    height: var(--fsp-controls-h);
+    margin-top: var(--fsp-dock-gap);
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-like {
+    justify-self: start;
+    width: 5.5cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-like .fsp-button {
+    width: 5.5cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-transport {
+    justify-self: center;
+    width: 44cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-transport-main {
+    display: flex;
+    justify-content: space-between;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(#fs-shuffle-btn, #fs-repeat-btn) {
+    --fsp-glyph: 3.6cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(#fs-prev-btn, #fs-next-btn) {
+    --fsp-glyph: 5.2cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-play {
+    --fsp-glyph: 5.6cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-volume-row {
+    justify-self: end;
+    width: calc(16cqw + 4cqw + 0.8cqw);
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-volume {
+    gap: 0.8cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) #fs-volume-btn {
+    width: 4cqw;
+    height: 4cqw;
+}
+
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-volume-max {
+    display: none;
+}
+
+/* Asleep: the controls fade, then the title and timeline settle into their slot. */
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(.fsp-like, .fsp-transport, .fsp-actions),
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) .fsp-volume-row {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.65s;
+}
+
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked, .fsp-no-transport) :is(.fsp-meta, .fsp-timeline) {
+    translate: 0 calc(var(--fsp-controls-h) + var(--fsp-dock-gap));
+    transition: translate 0.6s var(--fsp-ease-in-out) 0.45s;
+}
+
 /* ---- Hover and focus ---------------------------------------------------------------------------- */
 
 @media (hover: hover) and (pointer: fine) {
     #fullscreen-cover-overlay .fsp-tool:hover {
         color: #fff;
-        border-color: rgb(255 255 255 / 0.26);
-        background: rgb(255 255 255 / 0.14);
+        background: rgb(255 255 255 / 0.12);
     }
 
-    #fullscreen-cover-overlay .fsp-tool:is(.active, [aria-expanded='true'], [aria-pressed='true']):hover {
-        color: #000;
-        background: #fff;
-    }
-
-    #fullscreen-cover-overlay .fsp-button:hover {
-        color: #fff;
-        background: rgb(255 255 255 / 0.1);
-    }
-
-    #fullscreen-cover-overlay .fsp-play:hover {
+    #fullscreen-cover-overlay .fsp-toolbar .fsp-tool:is([aria-expanded='true'], [aria-pressed='true']):hover,
+    #fullscreen-cover-overlay .fsp-viewswitch .fsp-tool[aria-pressed='true']:hover {
+        color: rgb(14 15 19 / 0.94);
         background: transparent;
-        scale: 1.06;
+    }
+
+    #fullscreen-cover-overlay .fsp-transport .fsp-button:hover,
+    #fullscreen-cover-overlay .fsp-like .fsp-button:hover {
+        scale: 1.08;
+    }
+
+    #fullscreen-cover-overlay .fsp-actions .fsp-button:hover,
+    #fullscreen-cover-overlay #fs-volume-btn:hover {
+        color: #fff;
     }
 }
 
@@ -1114,45 +1554,13 @@
     outline-offset: 3px;
 }
 
-/* ---- Idle: the chrome steps aside and the title settles into its place ------------------------- */
+/* ---- Idle --------------------------------------------------------------------------------------- */
 
-#fullscreen-cover-overlay.fsp-idle .fsp-toolbar {
-    opacity: 0;
-    translate: 0 -0.6em;
-    pointer-events: none;
-}
-
-#fullscreen-cover-overlay.fsp-idle :is(.fsp-transport, .fsp-actions) {
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* At the bottom of the column, the title and timeline drop into the room the controls leave. */
-#fullscreen-cover-overlay.fsp-idle:not(.fsp-dock-below-cover, .fsp-stacked) :is(.fsp-meta, .fsp-timeline),
-#fullscreen-cover-overlay.fsp-idle.fsp-canvas-active:not(.fsp-stacked) :is(.fsp-meta, .fsp-timeline) {
-    translate: 0 calc(var(--fsp-transport-height) + var(--fsp-actions-height) + var(--fsp-dock-gap) * 2);
-}
-
-#fullscreen-cover-overlay.fsp-idle.fsp-no-actions:not(.fsp-dock-below-cover, .fsp-stacked) :is(.fsp-meta, .fsp-timeline),
-#fullscreen-cover-overlay.fsp-idle.fsp-no-actions.fsp-canvas-active:not(.fsp-stacked) :is(.fsp-meta, .fsp-timeline) {
-    translate: 0 calc(var(--fsp-transport-height) + var(--fsp-dock-gap));
-}
-
-/* Hidden interface: only the background and the button that brings it back. */
-#fullscreen-cover-overlay.ui-hidden :is(.fsp-layout, .fsp-clock) {
+/* Hidden interface (H): only the background; any click or Esc brings it back. */
+#fullscreen-cover-overlay.ui-hidden :is(.fsp-layout, .fsp-clock, .fsp-viewswitch) {
     opacity: 0;
     pointer-events: none;
     transition: opacity 500ms var(--fsp-ease);
-}
-
-#fullscreen-cover-overlay.ui-hidden .fsp-tool:not(#toggle-ui-btn) {
-    display: none;
-}
-
-#fullscreen-cover-overlay.ui-hidden.fsp-grouped-tools .fsp-toolbar {
-    padding: 0;
-    border-color: transparent;
-    background: transparent;
 }
 
 #fullscreen-cover-overlay.ui-hidden.fsp-canvas-active .fsp-canvas-stage {
@@ -1167,19 +1575,33 @@
 /* ---- Lyrics and queue -------------------------------------------------------------------------- */
 
 #fullscreen-cover-overlay .fsp-lyrics {
-    position: relative;
-    grid-area: lyrics;
+    position: absolute;
+    top: 0;
+    right: var(--fsp-lyrics-outer);
+    bottom: 0;
+    left: var(--fsp-lyrics-inner);
+    z-index: 2;
     display: flex;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    margin-top: -3.5em;
     overflow: hidden;
     opacity: 1;
     transition:
+        left 0.4s ease,
+        right 0.4s ease,
         opacity 320ms var(--fsp-ease),
         translate 420ms var(--fsp-ease),
         visibility 0s linear 0s;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-lyrics {
+    right: var(--fsp-lyrics-inner);
+    left: var(--fsp-lyrics-outer);
+}
+
+#fullscreen-cover-overlay.fsp-swapping .fsp-lyrics {
+    transition-property: opacity, translate, visibility;
 }
 
 #fullscreen-cover-overlay.lyrics-hidden .fsp-lyrics {
@@ -1188,6 +1610,8 @@
     visibility: hidden;
     pointer-events: none;
     transition:
+        left 0.4s ease,
+        right 0.4s ease,
         opacity 240ms var(--fsp-ease),
         translate 320ms var(--fsp-ease),
         visibility 0s linear 320ms;
@@ -1342,7 +1766,9 @@
 #fullscreen-cover-overlay .fsp-lyrics-footer {
     position: absolute;
     right: 0;
-    bottom: 0;
+
+    /* Above the lyrics / queue switch in the corner. */
+    bottom: calc(clamp(34px, 3.7vh, 54px) * 1.22 + clamp(16px, 2.8vh, 40px) * 1.5);
     left: 0;
     z-index: 3;
     display: flex;
@@ -1916,25 +2342,29 @@
     background: #000;
 }
 
-#fullscreen-cover-overlay.is-video-mode :is(.fsp-art, .fsp-lyrics, .fsp-clock) {
+#fullscreen-cover-overlay.is-video-mode :is(.fsp-art, .fsp-lyrics, .fsp-clock, .fsp-viewswitch) {
     display: none;
 }
 
-#fullscreen-cover-overlay.is-video-mode .fsp-layout {
-    grid-template-areas: 'media';
-    grid-template-columns: minmax(0, 1fr);
+/* The dock layout, centred under the picture, with a shade so it reads over any frame. */
+#fullscreen-cover-overlay.is-video-mode .fsp-media,
+#fullscreen-cover-overlay.is-video-mode[data-fsp-side='right'] .fsp-media {
+    left: 50%;
+    width: min(46rem * var(--fsp-scale), 100% - 2rem);
+    translate: -50% 0;
 }
 
-#fullscreen-cover-overlay.is-video-mode .fsp-media {
-    justify-content: flex-end;
+#fullscreen-video-container::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.3) 22%, transparent 42%);
+    pointer-events: none;
+    transition: opacity 600ms var(--fsp-ease);
 }
 
-#fullscreen-cover-overlay.is-video-mode .fsp-dock {
-    width: min(46em, 100%);
-    padding: 1.2em 1.4em 0.6em;
-    border-radius: 1.4em;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.66), rgb(0 0 0 / 0.3));
-    backdrop-filter: blur(12px);
+#fullscreen-cover-overlay.is-video-mode.fsp-idle #fullscreen-video-container::after {
+    opacity: 0.4;
 }
 
 /* ---- TV and cast screens --------------------------------------------------------------------- */
@@ -1943,6 +2373,7 @@
     --fsp-safe-top: max(env(safe-area-inset-top), 5vh);
     --fsp-safe-bottom: max(env(safe-area-inset-bottom), 5vh);
     --fsp-safe-x: max(env(safe-area-inset-left), 5vw);
+    --fsp-edge-min: 5vw;
 }
 
 /* A remote has no hover, so focus has to be unmistakable from across the room. */
@@ -1955,104 +2386,214 @@
 }
 
 #fullscreen-cover-overlay.fsp-tv .fsp-timeline .progress-bar:focus-visible {
-    height: 0.7em;
     outline: none;
     box-shadow: 0 0 0 0.25em rgb(255 255 255 / 0.35);
 }
 
-#fullscreen-cover-overlay.fsp-tv #fullscreen-track-title {
-    font-size: 1.9em;
-}
-
-/* ---- Stacked: phones, portrait tablets and tall windows ------------------------------------------ */
+/* ---- Stacked: phones, portrait tablets and tall windows ------------------------------------------
+   The column fills the width under a top row (view controls on the start side, the lyrics / queue
+   switch on the other). Nothing sleeps here: a tap is the only way back. With the lyrics up, the
+   player folds into a header (small cover, title, like) and a footer (timeline, transport) around
+   them. Sizes are in rem: the column is a phone's width, not a cover's. */
 
 #fullscreen-cover-overlay.fsp-stacked .fsp-layout {
-    inset: calc(var(--fsp-safe-top) + 3.4em) var(--fsp-safe-x) var(--fsp-safe-bottom);
+    inset: calc(var(--fsp-safe-top) + 3.6rem) var(--fsp-safe-x) var(--fsp-safe-bottom);
+    container-type: inline-size;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-media,
+#fullscreen-cover-overlay.fsp-stacked[data-fsp-side='right'] .fsp-media,
+#fullscreen-cover-overlay.fsp-stacked.lyrics-hidden .fsp-media {
+    left: 0;
+    width: 100%;
+    translate: none;
+    transition: none;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-stack {
+    inset: 0;
     display: flex;
     flex-direction: column;
     gap: 0;
-}
-
-#fullscreen-cover-overlay.fsp-stacked .fsp-media {
-    flex: 1 1 auto;
+    align-items: center;
     justify-content: center;
 }
 
 #fullscreen-cover-overlay.fsp-stacked .fsp-art {
     flex: 0 1 auto;
+    width: min(100%, calc(48vh * var(--fsp-cover-scale)));
 }
 
 #fullscreen-cover-overlay.fsp-stacked .fsp-art-surface {
-    width: min(100%, calc(46vh * var(--fsp-cover-scale)));
+    border-radius: 0.6rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked.fsp-canvas-active.lyrics-hidden .fsp-art {
+    opacity: 0;
+    scale: 1.04;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-toolbar {
+    --fsp-tool-size: 2.6rem;
+
+    /* The column is a container, so it (or the layout, once it folds) places this, not the screen. */
+    top: -3.3rem;
+    left: 0;
+    flex-direction: row;
+    opacity: 1;
+    translate: none;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-viewswitch {
+    --fsp-tool-size: 2.6rem;
+
+    top: calc(var(--fsp-safe-top) + 0.3rem);
+    right: var(--fsp-safe-x);
+    bottom: auto;
+    left: auto;
+    flex-direction: row;
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay.fsp-stacked[data-fsp-side='right'] .fsp-viewswitch:not(:has(#fsp-lyrics-btn[hidden])) {
+    --fsp-switch-index: 0;
+}
+
+#fullscreen-cover-overlay.fsp-stacked[data-fsp-side='right'] .fsp-viewswitch:has(#fsp-queue-btn[aria-pressed='true']):not(:has(#fsp-lyrics-btn[hidden])) {
+    --fsp-switch-index: 1;
 }
 
 #fullscreen-cover-overlay.fsp-stacked .fsp-dock {
-    width: min(100%, 32em);
+    grid-template-areas:
+        'meta like'
+        'timeline timeline'
+        'transport transport'
+        'volume volume'
+        'actions actions';
+    grid-template-columns: minmax(0, 1fr) 1.9rem;
+    column-gap: 1rem;
+    width: min(100%, 32rem);
+    margin-top: 1.4rem;
 }
 
-#fullscreen-cover-overlay.fsp-stacked .fsp-lyrics {
-    flex: 0 0 0;
-    margin-top: 0;
+#fullscreen-cover-overlay.fsp-stacked #fullscreen-track-title {
+    font-size: 1.3rem;
 }
 
-/* With the lyrics up, the player folds into a header row (small cover, title) and a footer
-   (timeline, transport) around them. The column and dock let their children join the grid. */
+#fullscreen-cover-overlay.fsp-stacked #fullscreen-track-artist {
+    font-size: 1rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-timeline {
+    row-gap: 0.3rem;
+    margin-top: 1rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-timeline .progress-track-shell {
+    height: 1rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-time {
+    font-size: 0.75rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-transport {
+    height: 3.6rem;
+    margin-top: 0.6rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked #fs-shuffle-btn,
+#fullscreen-cover-overlay.fsp-stacked #fs-repeat-btn {
+    --fsp-glyph: 1.35rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked :is(#fs-prev-btn, #fs-next-btn) {
+    --fsp-glyph: 1.9rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-play {
+    --fsp-glyph: 2.4rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-volume-row {
+    height: 1.6rem;
+    margin-top: 0.6rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked :is(#fs-volume-btn, .fsp-volume-max) {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-volume {
+    gap: 0.7rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-lyrics,
+#fullscreen-cover-overlay.fsp-stacked[data-fsp-side='right'] .fsp-lyrics {
+    position: absolute;
+    inset: 0;
+    translate: none;
+}
+
 #fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-layout {
     display: grid;
     grid-template-areas:
-        'art meta'
-        'lyrics lyrics'
-        'timeline timeline'
-        'transport transport'
-        'actions actions';
-    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-    grid-template-columns: 3.6em minmax(0, 1fr);
-    column-gap: 0.9em;
-    row-gap: 0.6em;
+        'art meta like'
+        'lyrics lyrics lyrics'
+        'timeline timeline timeline'
+        'transport transport transport'
+        'volume volume volume'
+        'actions actions actions';
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-columns: 3.6rem minmax(0, 1fr) 1.9rem;
+    column-gap: 0.9rem;
 }
 
-#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) :is(.fsp-media, .fsp-dock) {
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) :is(.fsp-media, .fsp-stack, .fsp-dock) {
     display: contents;
 }
 
 #fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-art {
     grid-area: art;
-    width: 3.6em;
+    width: 3.6rem;
 }
 
 #fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-art-surface {
-    width: 3.6em;
-    border-radius: 0.5em;
+    border-radius: 0.5rem;
 }
 
-#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-meta {
-    grid-area: meta;
+#fullscreen-cover-overlay.fsp-stacked.fsp-canvas-active:not(.lyrics-hidden) .fsp-art {
+    opacity: 1;
+    scale: 1;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) :is(.fsp-meta, .fsp-like) {
     align-self: center;
 }
 
 #fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) #fullscreen-track-title {
-    font-size: 1.2em;
+    font-size: 1.15rem;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) #fullscreen-track-artist {
+    font-size: 0.95rem;
 }
 
 #fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-lyrics {
+    position: relative;
+    inset: auto;
     grid-area: lyrics;
+    margin: 0.6rem 0;
     mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
-}
-
-#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-timeline {
-    grid-area: timeline;
-}
-
-#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-transport {
-    grid-area: transport;
-}
-
-#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-actions {
-    grid-area: actions;
 }
 
 #fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-queue {
     padding-top: 0.5em;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-lyrics-footer {
+    bottom: 0;
 }
 
 #fullscreen-cover-overlay.fsp-stacked .fsp-settings {
@@ -2070,49 +2611,14 @@
     transform: none;
 }
 
-#fullscreen-cover-overlay.fsp-stacked.fsp-canvas-active .fsp-media {
-    align-items: stretch;
-}
-
-/* The small header cover stays: the Canvas is behind everything on a phone. */
-#fullscreen-cover-overlay.fsp-stacked.fsp-canvas-active:not(.lyrics-hidden) .fsp-art {
-    opacity: 1;
-    scale: 1;
-}
-
 @media (max-width: 768px) {
     #fullscreen-dismiss-handle {
         display: block;
     }
 
-    #fullscreen-cover-overlay .fsp-toolbar {
-        gap: 0.35em;
-    }
-
-    #fullscreen-cover-overlay .fsp-tool {
-        width: 2.5em;
-        height: 2.5em;
-    }
-
     #fullscreen-cover-overlay #fsp-side-btn,
     #fullscreen-cover-overlay #fsp-window-btn {
         display: none;
-    }
-
-    #fullscreen-cover-overlay #close-fullscreen-cover-btn {
-        margin-inline-start: auto;
-    }
-
-    #fullscreen-cover-overlay .fsp-toolbar,
-    #fullscreen-cover-overlay[data-fsp-side='right'] .fsp-toolbar {
-        top: calc(var(--fsp-safe-top) + 0.8rem);
-        right: var(--fsp-safe-x);
-        left: var(--fsp-safe-x);
-        flex-direction: row;
-    }
-
-    #fullscreen-cover-overlay.fsp-stacked .fsp-layout {
-        top: calc(var(--fsp-safe-top) + 0.8rem + 3.4em);
     }
 
     #fullscreen-cover-overlay .fsp-clock {
@@ -2132,9 +2638,108 @@
         transition-duration: 0.01ms !important;
     }
 
-    #fullscreen-cover-overlay.fsp-idle :is(.fsp-meta, .fsp-timeline) {
+    #fullscreen-cover-overlay.fsp-idle :is(.fsp-meta, .fsp-timeline, .fsp-toolbar) {
         translate: none !important;
     }
 }
 
 /* stylelint-enable no-descending-specificity */
+
+/* Playback quality panel inside the fullscreen player: the same dimmed Kawarp surface as the Spicy
+   Lyrics background (js/events.js mounts it behind the panel's content). */
+.quality-popover .quality-kawarp-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.quality-popover .quality-kawarp-bg :is(.spicy-dynamic-bg, .spicy-dynamic-bg-shade) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.quality-popover .quality-kawarp-bg .spicy-dynamic-bg {
+    filter: saturate(2.2) brightness(0.3);
+    opacity: 0;
+    transition: opacity 600ms var(--fsp-ease, ease);
+}
+
+.quality-popover .quality-kawarp-bg.has-kawarp-background .spicy-dynamic-bg {
+    opacity: 1;
+}
+
+.quality-popover .quality-kawarp-bg .spicy-dynamic-bg-shade {
+    background:
+        linear-gradient(180deg, rgb(4 6 9 / 0.4), rgb(4 6 9 / 0.72));
+}
+
+.quality-popover.has-kawarp-surface {
+    border-color: transparent;
+    outline: 0;
+}
+
+/* Queue rows arrive one after another, the same rise as the history list in the now playing panel. */
+#fullscreen-cover-overlay .fsp-queue ol > .fsp-queue-row-enter {
+    animation: fsp-queue-row-enter 320ms var(--fsp-ease) var(--fsp-row-delay, 0ms) both;
+}
+
+@keyframes fsp-queue-row-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.97);
+    }
+
+    68% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #fullscreen-cover-overlay .fsp-queue ol > .fsp-queue-row-enter {
+        animation: none;
+    }
+}
+
+/* ---- Controls bar: a horizontal row in the top-right corner of the screen, whatever the layout ---- */
+
+#fullscreen-cover-overlay#fullscreen-cover-overlay {
+    --fsp-bar-size: clamp(38px, 4.2vh, 52px);
+    --fsp-bar-top: var(--fsp-safe-top);
+}
+
+#fullscreen-cover-overlay#fullscreen-cover-overlay:not(.fsp-no-clock) {
+    --fsp-bar-top: calc(var(--fsp-safe-top) + 2.6rem);
+}
+
+#fullscreen-cover-overlay#fullscreen-cover-overlay .fsp-toolbar {
+    --fsp-tool-size: var(--fsp-bar-size);
+
+    top: var(--fsp-bar-top);
+    right: var(--fsp-safe-x);
+    bottom: auto;
+    left: auto;
+    flex-direction: row;
+    translate: 0 0;
+}
+
+#fullscreen-cover-overlay#fullscreen-cover-overlay.fsp-idle .fsp-toolbar {
+    translate: 0 -0.6rem;
+}
+
+/* The settings sheet opens under the bar so the settings button stays reachable. */
+#fullscreen-cover-overlay#fullscreen-cover-overlay .fsp-settings {
+    top: calc(var(--fsp-bar-top) + var(--fsp-bar-size) + 1.1rem);
+}
+
+#fullscreen-cover-overlay#fullscreen-cover-overlay.ui-hidden .fsp-toolbar {
+    opacity: 0;
+    pointer-events: none;
+}

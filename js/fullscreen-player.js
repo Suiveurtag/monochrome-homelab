@@ -47,6 +47,9 @@ const coarsePointer = matchMedia('(hover: none), (pointer: coarse)');
 const VOLUME_ICONS = { mute: SVG_MUTE, low: SVG_VOLUME_1, high: SVG_VOLUME };
 const SWAP_OUT_MS = 160;
 const SWAP_IN_MS = 420;
+// Spicy Lyrics' Canvas Stage: the rows glide to their new place when the dock layout turns on or off.
+const DOCK_GLIDE_MS = 600;
+const DOCK_ROWS = '.fsp-meta, .fsp-like, .fsp-timeline, .fsp-transport, .fsp-volume-row';
 
 const fsSetting = (key) => ({ get: () => getFullscreenSetting(key), set: (value) => setFullscreenSetting(key, value) });
 const spicySetting = (key) => ({
@@ -125,6 +128,7 @@ function settingsSchema(player) {
                             label: 'Hide the controls after',
                             options: [
                                 ['never', 'Never'],
+                                ['0.75', 'A moment (Spicy Lyrics)'],
                                 ['2', '2 seconds'],
                                 ['4', '4 seconds'],
                                 ['8', '8 seconds'],
@@ -146,6 +150,7 @@ function settingsSchema(player) {
                         { kind: 'toggle', label: 'Download and cast', ...fsSetting('showActions') },
                         { kind: 'toggle', label: 'Audio quality', ...fsSetting('showQuality') },
                         { kind: 'toggle', label: 'Clock', ...fsSetting('showClock') },
+                        { kind: 'toggle', label: 'Floating lyrics button', ...fsSetting('showPopup') },
                         {
                             kind: 'select',
                             label: 'Release year',
@@ -550,7 +555,10 @@ function buildControl(item, refreshers) {
             const hint = document.createElement('span');
             hint.textContent = preset.description;
             button.append(name, hint);
-            button.addEventListener('click', () => applyFullscreenPreset(preset.values));
+            button.addEventListener('click', () => {
+                if (preset.coverStyle) setCoverStyle(preset.coverStyle);
+                applyFullscreenPreset(preset.values);
+            });
             wrap.append(button);
         }
         const reset = document.createElement('button');
@@ -643,13 +651,13 @@ export class FullscreenPlayer {
             artSurface: $('.fsp-art-surface'),
             artGlare: $('.fsp-art-glare'),
             toolbar: $('.fsp-toolbar'),
-            dock: $('.fsp-dock'),
+            lyricsPane: $('#fullscreen-lyrics-pane'),
             clock: $('#fsp-clock'),
             settings: $('#fsp-settings'),
             settingsButton: $('#fsp-settings-btn'),
             windowButton: $('#fsp-window-btn'),
             sideButton: $('#fsp-side-btn'),
-            hideUiButton: $('#toggle-ui-btn'),
+            viewSwitch: $('.fsp-viewswitch'),
             play: $('#fs-play-pause-btn'),
             prev: $('#fs-prev-btn'),
             next: $('#fs-next-btn'),
@@ -727,6 +735,10 @@ export class FullscreenPlayer {
             if (this.tilt && event.pointerType === 'mouse') this.tilt.update(event);
         });
         el.artSurface?.addEventListener('pointerleave', () => this.tilt?.reset());
+        // The column slides (side swap, lyrics closing); the Canvas stage measures it once it lands.
+        el.media?.addEventListener('transitionend', (event) => {
+            if (event.target === el.media && event.propertyName === 'left') this.ui.fullscreenStage?.layout();
+        });
 
         window.addEventListener(FULLSCREEN_SETTINGS_EVENT, () => this.applySettings());
         window.addEventListener('spicy-lyrics-settings-changed', () => this.applySettings());
@@ -857,18 +869,19 @@ export class FullscreenPlayer {
             lyrics: () => this.ui.toggleFullscreenLyrics(this.overlay),
             queue: () => this.ui.toggleFullscreenQueue?.(),
             'swap-side': () => this.swapSide(),
-            'hide-ui': () => this.toggleUiHidden(),
             window: () => void this.toggleDocumentFullscreen(),
             settings: () => this.toggleSettings(),
         };
-        this.el.toolbar?.addEventListener('click', (event) => {
+        const run = (event) => {
             const button = event.target.closest('[data-fsp-action]');
             const action = button && actions[button.dataset.fspAction];
             if (!action) return;
             event.preventDefault();
             event.stopPropagation();
             action();
-        });
+        };
+        this.el.toolbar?.addEventListener('click', run);
+        this.el.viewSwitch?.addEventListener('click', run);
     }
 
     buildSettings() {
@@ -981,11 +994,31 @@ export class FullscreenPlayer {
         for (const type of ['pointermove', 'pointerdown', 'wheel', 'touchstart']) {
             this.overlay.addEventListener(type, wake, { signal, passive: true });
         }
-        // The dock and toolbar stay up while the pointer rests on them.
-        for (const region of [this.el.dock, this.el.toolbar, this.el.settings]) {
+        // The player column (toolbar included) keeps the controls fully up while the pointer is on
+        // it, as Spicy Lyrics' MediaBox does; the switch and the settings sheet keep them awake.
+        const column = this.el.media;
+        column?.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'touch') return;
+            this.overlay.classList.add('fsp-controls-full');
+            this.holdAwake(true);
+        }, { signal });
+        column?.addEventListener('pointerleave', (event) => {
+            if (event.pointerType === 'touch' || !this.overlay.classList.contains('fsp-controls-full')) return;
+            this.overlay.classList.remove('fsp-controls-full');
+            this.holdAwake(false);
+        }, { signal });
+        for (const region of [this.el.viewSwitch, this.el.settings, this.el.toolbar]) {
             region?.addEventListener('pointerenter', () => this.holdAwake(true), { signal });
             region?.addEventListener('pointerleave', () => this.holdAwake(false), { signal });
         }
+        // With the interface hidden nothing is left to click, so any click brings it back.
+        this.overlay.addEventListener(
+            'pointerdown',
+            () => {
+                if (this.overlay.classList.contains('ui-hidden')) this.toggleUiHidden(false);
+            },
+            { signal }
+        );
         this.overlay.addEventListener('focusin', () => this.wake(), { signal });
         window.addEventListener('keydown', (event) => this.handleKeydown(event), { signal, capture: true });
         document.addEventListener(
@@ -1037,10 +1070,14 @@ export class FullscreenPlayer {
         this.clockTimer = 0;
         this.isSeeking = false;
         this.awakeHolds = 0;
+        // A swap or glide still in flight would land on a hidden overlay.
+        for (const animation of [...(this.swapAnimations ?? []), ...(this.dockGlides ?? [])]) animation.cancel();
+        this.swapAnimations = null;
+        this.dockGlides = null;
         this.toggleSettings(false, { restoreFocus: false });
         this.tilt?.destroy();
         this.tilt = null;
-        this.overlay?.classList.remove('fsp-idle', 'ui-hidden', 'fsp-playing');
+        this.overlay?.classList.remove('fsp-idle', 'ui-hidden', 'fsp-playing', 'fsp-controls-full', 'fsp-swapping');
         this.releaseWakeLock();
         if (this.enteredDocumentFullscreen && document.fullscreenElement) {
             void document.exitFullscreen?.().catch(() => {});
@@ -1210,6 +1247,7 @@ export class FullscreenPlayer {
             'showActions',
             'showQuality',
             'showClock',
+            'showPopup',
         ]) {
             const name = key.replace(/^show/, '').toLowerCase();
             overlay.classList.toggle(`fsp-no-${name}`, !isFullscreenSettingOn(key));
@@ -1268,33 +1306,83 @@ export class FullscreenPlayer {
 
     swapSide() {
         const next = getFullscreenSetting('side') === 'left' ? 'right' : 'left';
-        const layout = this.el.layout;
-        if (!layout || reduceMotion.matches || !layout.animate) {
+        const overlay = this.overlay;
+        const stage = overlay.querySelector('.fsp-canvas-stage');
+        // Without a Canvas the column and the lyrics slide across (the `left` transitions in
+        // fullscreen.css). Over a Canvas, as in Spicy Lyrics, the stage and the column drift toward
+        // the new side and fade, the layout flips while nothing shows, then they drift back in.
+        const dock = overlay.classList.contains('fsp-canvas-active') || overlay.classList.contains('is-video-mode');
+        if (!dock || reduceMotion.matches || !this.el.media?.animate) {
             setFullscreenSetting('side', next);
             return;
         }
-        // The layout slides out toward its new side, flips while hidden, then slides in.
+        this.swapAnimations?.forEach((animation) => animation.cancel());
         const drift = window.innerWidth * 0.025 * (next === 'left' ? -1 : 1);
-        const targets = [layout, this.overlay.querySelector('.fsp-canvas-stage')].filter(Boolean);
+        const targets = [this.el.media, this.el.lyricsPane, stage].filter(Boolean);
         const out = targets.map((target) =>
-            target.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: `${drift}px 0` }], {
+            target.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${drift}px)` }], {
                 duration: SWAP_OUT_MS,
                 easing: 'cubic-bezier(0.4, 0, 1, 1)',
                 fill: 'forwards',
             })
         );
+        this.swapAnimations = out;
         out[0].finished
             .then(() => {
+                if (this.swapAnimations !== out || !this.session) return;
+                overlay.classList.add('fsp-swapping');
                 setFullscreenSetting('side', next);
+                // Style has to resolve with the slide off before it comes back.
+                void this.el.media.offsetLeft;
+                overlay.classList.remove('fsp-swapping');
                 out.forEach((animation) => animation.cancel());
-                targets.forEach((target) =>
-                    target.animate([{ opacity: 0, translate: `${-drift}px 0` }, { opacity: 1, translate: '0 0' }], {
+                this.swapAnimations = targets.map((target) =>
+                    target.animate([{ opacity: 0, transform: `translateX(${-drift}px)` }, { opacity: 1, transform: 'translateX(0)' }], {
                         duration: SWAP_IN_MS,
                         easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
                     })
                 );
             })
-            .catch(() => setFullscreenSetting('side', next));
+            .catch(() => {});
+    }
+
+    /**
+     * Called by the Canvas stage just before the dock layout turns on or off. Measures the rows, and
+     * returns what plays them from there to their new place once the class has flipped (FLIP).
+     */
+    glideDock() {
+        const media = this.el.media;
+        if (!media || !this.session || reduceMotion.matches) return null;
+        this.dockGlides?.forEach((animation) => animation.cancel());
+        const rows = [...media.querySelectorAll(DOCK_ROWS)];
+        const before = rows.map((row) => row.getBoundingClientRect());
+        return () => {
+            this.dockGlides = [];
+            rows.forEach((row, index) => {
+                const from = before[index];
+                const to = row.getBoundingClientRect();
+                const dx = from.left - to.left;
+                const dy = from.top - to.top;
+                if (!from.width || !to.width || (Math.abs(dx) < 1 && Math.abs(dy) < 1)) return;
+                this.dockGlides.push(
+                    row.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+                        duration: DOCK_GLIDE_MS,
+                        easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+                    })
+                );
+            });
+            // The view controls change shape (a column beside the cover, a row in the corner), so they
+            // fade into their new place instead of gliding.
+            const toolbar = this.el.toolbar;
+            if (toolbar) {
+                this.dockGlides.push(
+                    toolbar.animate([{ opacity: 0 }, { opacity: getComputedStyle(toolbar).opacity }], {
+                        duration: DOCK_GLIDE_MS,
+                        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                    })
+                );
+            }
+        };
     }
 
     // ---- Toolbar actions ---------------------------------------------------------------------
@@ -1304,12 +1392,6 @@ export class FullscreenPlayer {
         if (!overlay) return;
         const hidden = force ?? !overlay.classList.contains('ui-hidden');
         overlay.classList.toggle('ui-hidden', hidden);
-        const button = this.el.hideUiButton;
-        if (button) {
-            button.setAttribute('aria-pressed', String(hidden));
-            button.title = hidden ? 'Show the interface' : 'Hide the interface';
-            button.setAttribute('aria-label', button.title);
-        }
         if (hidden) this.toggleSettings(false, { restoreFocus: false });
         this.wake();
     }
@@ -1495,6 +1577,8 @@ export class FullscreenPlayer {
         this.wake();
 
         if (event.key === 'Escape') {
+            // The quality picker opened from the title badge closes first (events.js).
+            if (document.querySelector('#fullscreen-track-title .quality-badge[aria-expanded="true"]')) return;
             if (this.isSettingsOpen()) {
                 event.preventDefault();
                 event.stopImmediatePropagation();

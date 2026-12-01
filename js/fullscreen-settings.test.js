@@ -32,7 +32,7 @@ describe('fullscreen layout settings', () => {
         resetFullscreenSettings();
         window.removeEventListener(FULLSCREEN_SETTINGS_EVENT, listener);
         expect(listener.mock.calls.map(([event]) => event.detail.key)).toEqual(['autoHide', '*']);
-        expect(getFullscreenSetting('autoHide')).toBe('4');
+        expect(getFullscreenSetting('autoHide')).toBe('0.75');
     });
 
     test('a preset replaces the whole layout', () => {
@@ -41,6 +41,11 @@ describe('fullscreen layout settings', () => {
         expect(getFullscreenSetting('tvMode')).toBe('on');
         expect(getFullscreenSetting('showClock')).toBe('true');
         expect(getFullscreenSetting('side')).toBe('left');
+    });
+
+    test('only the Spicy and TV presets remain, Spicy defaulting to the tilted cover', () => {
+        expect(Object.keys(FULLSCREEN_PRESETS)).toEqual(['spicy', 'tv']);
+        expect(FULLSCREEN_PRESETS.spicy.coverStyle).toBe('tilt');
     });
 
     test('the cover style writes the settings page toggles', () => {

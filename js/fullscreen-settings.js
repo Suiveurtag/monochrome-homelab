@@ -23,8 +23,9 @@ const DEFAULTS = {
     stageBrightness: '80',
     // Spin the CD cover while the track plays.
     cdSpin: 'true',
-    // Seconds of inactivity before the controls fade away; 'never' keeps them up.
-    autoHide: '4',
+    // Seconds without pointer movement before the controls fade away; 'never' keeps them up.
+    // Spicy Lyrics lets them go after 750 ms.
+    autoHide: '0.75',
     // Large type, overscan-safe margins and arrow-key focus for TVs and cast screens.
     tvMode: 'auto',
     // Overall interface size in percent; the TV mode raises the floor.
@@ -35,15 +36,18 @@ const DEFAULTS = {
     showTransport: 'true',
     showVolume: 'true',
     showLike: 'true',
-    showActions: 'true',
+    // Download and cast; Spicy Lyrics' player has neither.
+    showActions: 'false',
     showQuality: 'true',
     showClock: 'false',
+    // The floating lyrics window button among the view controls.
+    showPopup: 'false',
 };
 
 const CHOICES = {
     side: ['left', 'right'],
     canvasStage: ['auto', 'off'],
-    autoHide: ['never', '2', '4', '8', '15'],
+    autoHide: ['never', '0.75', '2', '4', '8', '15'],
     tvMode: ['auto', 'on', 'off'],
 };
 
@@ -163,6 +167,7 @@ export const FULLSCREEN_PRESETS = {
     spicy: {
         label: 'Spicy',
         description: 'Cover and lyrics side by side, Canvas on stage',
+        coverStyle: 'tilt',
         values: {
             side: 'left',
             canvasStage: 'auto',
@@ -172,34 +177,11 @@ export const FULLSCREEN_PRESETS = {
             showTransport: 'true',
             showVolume: 'true',
             showLike: 'true',
-            showActions: 'true',
-            autoHide: '4',
+            showActions: 'false',
+            autoHide: '0.75',
             uiScale: '100',
             tvMode: 'auto',
             showClock: 'false',
-        },
-    },
-    cinema: {
-        label: 'Cinema',
-        description: 'Lyrics first, the player fades out of the way',
-        values: {
-            canvasStage: 'auto',
-            showActions: 'false',
-            showVolume: 'false',
-            showLike: 'false',
-            autoHide: '2',
-        },
-    },
-    minimal: {
-        label: 'Minimal',
-        description: 'Cover, title and progress only',
-        values: {
-            showTransport: 'false',
-            showVolume: 'false',
-            showLike: 'false',
-            showActions: 'false',
-            showQuality: 'false',
-            autoHide: '2',
         },
     },
     tv: {

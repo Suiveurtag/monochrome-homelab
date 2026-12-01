@@ -282,7 +282,7 @@ describe('Spicy dynamic background', () => {
         expect(host.querySelector('.spicy-dynamic-bg-fallback')).toBeNull();
     });
 
-    test('uses restrained playback motion and freezes the current frame while paused', async () => {
+    test('uses the upstream playback motion and freezes the current frame while paused', async () => {
         const { mountSpicyDynamicBackground } = await import('./spicy-dynamic-background.js');
         const host = document.createElement('div');
         const audio = document.createElement('audio');
@@ -294,7 +294,7 @@ describe('Spicy dynamic background', () => {
 
         await controller.setSource('/covers/fluid.jpg');
         expect(kawarpInstances[0].setOptions).toHaveBeenCalledWith(
-            expect.objectContaining({ animationSpeed: 0.35, scale: 1 })
+            expect.objectContaining({ animationSpeed: 2.16, scale: 1 })
         );
 
         const optionsCallsBeforePause = kawarpInstances[0].setOptions.mock.calls.length;

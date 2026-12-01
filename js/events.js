@@ -342,6 +342,38 @@ function revealCurrentQualityBadge(player) {
     requestAnimationFrame(() => badge.classList.add('dia-text-reveal'));
 }
 
+// In the fullscreen player the quality panel sits on the same dimmed Kawarp surface as the Spicy Lyrics
+// background: its own short-lived instance fed with the cover the fullscreen background shows.
+let qualityKawarpSurface = null;
+
+function unmountQualityKawarpSurface(panel) {
+    qualityKawarpSurface?.dispose();
+    qualityKawarpSurface = null;
+    panel.classList.remove('has-kawarp-surface');
+}
+
+function mountFullscreenKawarpSurface(panel) {
+    unmountQualityKawarpSurface(panel);
+    const overlay = document.getElementById('fullscreen-cover-overlay');
+    if (!overlay || overlay.style.display === 'none') return;
+    const fullscreenBackground = overlay.querySelector(':scope > [data-spicy-background]')?.spicyDynamicBackground;
+    const source = fullscreenBackground?.source;
+    if (!source) return;
+    void import('./spicy-dynamic-background.js').then(({ mountSpicyDynamicBackground }) => {
+        if (panel.hidden) return;
+        const controller = mountSpicyDynamicBackground(panel, { className: 'quality-kawarp-bg' });
+        qualityKawarpSurface = controller;
+        panel.classList.add('has-kawarp-surface');
+        void controller.setSource(source);
+        const release = new MutationObserver(() => {
+            if (!panel.hidden) return;
+            release.disconnect();
+            if (qualityKawarpSurface === controller) unmountQualityKawarpSurface(panel);
+        });
+        release.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    });
+}
+
 function setupQualityPopover(player) {
     const title = document.querySelector('.now-playing-bar .title');
     const panel = document.getElementById('quality-popover');
@@ -532,7 +564,9 @@ function setupQualityPopover(player) {
 
     const getCurrentTrigger = () => {
         if (getRectSnapshot(trigger)) return trigger;
-        return [...title.querySelectorAll('.quality-badge')].find((badge) => getRectSnapshot(badge)) || null;
+        const fullscreenTitle = document.getElementById('fullscreen-track-title');
+        const badges = [...(fullscreenTitle?.querySelectorAll('.quality-badge') ?? []), ...title.querySelectorAll('.quality-badge')];
+        return badges.find((badge) => getRectSnapshot(badge)) || null;
     };
 
     const refreshTriggerRect = () => {
@@ -730,6 +764,7 @@ function setupQualityPopover(player) {
                 <span class="quality-connection-icon" aria-hidden="true">${SVG_INFORMATION_CIRCLE(18)}</span>
                 <span class="quality-connection-copy">${getConnectionMessage(state)}</span>
             </div>`;
+        if (qualityKawarpSurface) panel.prepend(qualityKawarpSurface.root);
         syncSpinToPanel(isAuto ? null : selectedProfile);
     };
     const open = (badge) => {
@@ -740,6 +775,7 @@ function setupQualityPopover(player) {
         if (!lastTriggerRect) return;
         lastTriggerRadius = getComputedStyle(badge).borderRadius || '999px';
         render();
+        mountFullscreenKawarpSurface(panel);
         updateBackdropHole(lastTriggerRect);
         trackBadgeHole();
         panel.style.visibility = 'hidden';
@@ -771,22 +807,25 @@ function setupQualityPopover(player) {
             .catch(() => {});
     };
 
-    title.addEventListener('click', (event) => {
-        const badge = event.target.closest('.quality-badge');
-        if (!badge) return;
-        event.preventDefault();
-        event.stopPropagation();
-        window.dispatchEvent(new CustomEvent('player-actions-close'));
-        if (!panel.hidden) close({ restoreFocus: true });
-        else open(badge);
-    });
-    title.addEventListener('keydown', (event) => {
-        const badge = event.target.closest('.quality-badge');
-        if (!badge || (event.key !== 'Enter' && event.key !== ' ')) return;
-        event.preventDefault();
-        if (!panel.hidden) close({ restoreFocus: true });
-        else open(badge);
-    });
+    // The fullscreen player shows a copy of the bar's badge in its title; both open the same picker.
+    for (const container of [title, document.getElementById('fullscreen-track-title')]) {
+        container?.addEventListener('click', (event) => {
+            const badge = event.target.closest('.quality-badge');
+            if (!badge) return;
+            event.preventDefault();
+            event.stopPropagation();
+            window.dispatchEvent(new CustomEvent('player-actions-close'));
+            if (!panel.hidden) close({ restoreFocus: true });
+            else open(badge);
+        });
+        container?.addEventListener('keydown', (event) => {
+            const badge = event.target.closest('.quality-badge');
+            if (!badge || (event.key !== 'Enter' && event.key !== ' ')) return;
+            event.preventDefault();
+            if (!panel.hidden) close({ restoreFocus: true });
+            else open(badge);
+        });
+    }
     panel.addEventListener('change', async (event) => {
         const input = event.target.closest('input[name="playback-quality"], input[name="playback-quality-auto"]');
         if (!input || qualityChangeInFlight) return;

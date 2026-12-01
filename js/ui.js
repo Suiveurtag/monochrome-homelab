@@ -1684,6 +1684,8 @@ export class UIRenderer {
             getSide: () => getFullscreenSetting('side'),
             isCentered: () => overlay.classList.contains('lyrics-hidden') || overlay.classList.contains('fsp-stacked'),
         });
+        // The dock rows glide between the cover layout and the stage layout.
+        stage.beforeShownChange = () => this.fullscreenPlayer?.glideDock?.();
         // The cover background is hidden under the stage once the crossfade ends; stop rendering it.
         stage.onShownChange = (shown) => {
             window.clearTimeout(this.fullscreenStageSuspendTimer);
@@ -1741,6 +1743,7 @@ export class UIRenderer {
                 .then(({ mountSpicyDynamicBackground }) => {
                     const controller = mountSpicyDynamicBackground(overlay, {
                         className: 'spicy-lyrics-fullscreen-bg',
+                        pageBackground: true,
                     });
                     controller.connectPlayback({
                         getElement: () => this.player?.activeElement,
@@ -2028,13 +2031,17 @@ export class UIRenderer {
             next.hidden = !visible;
             lyrics?.toggleAttribute('data-next-up', visible);
         };
-        const updateQueue = () => {
+        const updateQueue = (reveal = false) => {
             const queue = this.player.getCurrentQueue?.() ?? [];
             const start = Math.max(0, (this.player.currentQueueIndex ?? -1) + 1);
             const upcoming = queue.slice(start);
             if (count) count.textContent = upcoming.length ? `${upcoming.length} ${upcoming.length === 1 ? 'song' : 'songs'}` : '';
             const rows = upcoming.slice(0, QUEUE_LIMIT).map((track, index) => {
                 const row = document.createElement('li');
+                if (reveal) {
+                    row.className = 'fsp-queue-row-enter';
+                    row.style.setProperty('--fsp-row-delay', `${Math.min(index, 11) * 38}ms`);
+                }
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.dataset.index = String(start + index);
@@ -2066,13 +2073,29 @@ export class UIRenderer {
         };
         const updateResync = () => { syncButton.hidden = this.fullscreenQueueVisible || !lyrics?.isOffSync(); };
         const showView = (queue) => {
+            const changed = Boolean(this.fullscreenQueueVisible) !== queue;
             this.fullscreenQueueVisible = queue;
             this.fullscreenLyricsVisible = true;
             overlay.classList.toggle('show-fullscreen-queue', queue);
             lyricsContent.hidden = queue;
             queueContent.hidden = !queue;
             footer.hidden = !lyrics && !queue;
-            if (queue) updateQueue();
+            const animate =
+                changed &&
+                overlay.isConnected &&
+                !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            if (queue) updateQueue(animate);
+            if (animate) {
+                // The incoming view eases in; the queue rows then stagger in like the history list.
+                const incoming = queue ? queueContent.querySelector('.fsp-queue-header') : lyricsContent;
+                incoming?.animate(
+                    [
+                        { opacity: 0, transform: `translate3d(${queue ? 18 : -18}px, 0, 0)`, filter: 'blur(6px)' },
+                        { opacity: 1, transform: 'translate3d(0, 0, 0)', filter: 'blur(0)' },
+                    ],
+                    { duration: 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+                );
+            }
             updateNext();
             updateResync();
             this.updateFullscreenLyricsVisibility(overlay);
