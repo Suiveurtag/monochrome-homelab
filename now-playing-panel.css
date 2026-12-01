@@ -3056,6 +3056,11 @@ body .now-playing-panel.is-queue-view .queue-track-row.is-drop-target::before {
     animation: queue-drop-pulse 180ms ease both;
 }
 
+body .now-playing-panel.is-queue-view .queue-track-row.is-drop-target[data-drop-position='before']::before {
+    top: 0;
+    bottom: auto;
+}
+
 body .now-playing-panel.is-queue-view .queue-history-row {
     grid-template-columns: minmax(0, 1fr) auto;
 }

@@ -23,7 +23,7 @@ const defaults = {
     motionOnStage: 'true',
     reactiveBackground: 'true',
     portraitFullscreen: 'true',
-    playerBelowCover: 'false',
+    playerBelowCover: 'true',
     groupedControls: 'true',
     releaseYear: 'off',
     reviewer: 'false',

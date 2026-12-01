@@ -6594,8 +6594,8 @@ body.queue-panel-open .now-playing-bar #queue-btn {
 .player-controls .buttons .play-pause-btn {
     background-color: var(--primary);
     color: var(--primary-foreground);
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
 }
 
 .morph-play-icon {
@@ -6608,6 +6608,10 @@ body.queue-panel-open .now-playing-bar #queue-btn {
 .morph-play-icon path {
     transform-box: fill-box;
     transform-origin: center;
+    /* Rounds the glyph corners; the stroke only shapes the joins, so the morph is unchanged. */
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
     transition:
         opacity 220ms ease,
         transform 440ms var(--ease-out-back);
@@ -11909,8 +11913,8 @@ img[src=''] {
     }
 
     .player-controls .buttons .play-pause-btn {
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
     }
 
     .desktop-only {
@@ -12201,8 +12205,8 @@ img[src=''] {
     }
 
     .player-controls .buttons .play-pause-btn {
-        width: 28px;
-        height: 28px;
+        width: 32px;
+        height: 32px;
     }
 
     .player-controls .buttons .play-pause-btn svg {

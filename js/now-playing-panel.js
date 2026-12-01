@@ -1,7 +1,7 @@
 import { openSpicyLyricsPopup } from './spicy-lyrics-popup.js';
 import { mountSpicyDynamicBackground } from './spicy-dynamic-background.js';
 import { loadEdgeLight } from './edge-light.js';
-import { buildNowPlayingPanelModel, normalizeSourceContext } from './now-playing-panel-model.js';
+import { buildNowPlayingPanelModel, normalizeSourceContext, resolveArtwork } from './now-playing-panel-model.js';
 import { clearLyricsContainerSync, renderLyricsInContainer, renderLyricsInNowPanel } from './lyrics.js';
 import { bindIconMotion } from './player-icon-motion.js';
 import { getSpicyLyricsSetting } from './spicy-lyrics-settings.js';
@@ -288,21 +288,18 @@ export class NowPlayingPanel {
             if (this.activeView === 'queue') {
                 this.queueMotionReason = 'advance';
                 this.renderQueueControls({ preserveScroll: true });
+                this.cleanupMedia();
+                this.queueCanvasStage = null;
+                void this.background?.setSource(nextTrack ? resolveArtwork(nextTrack, this.api).staticSrc : '', { deferToVideo: false });
             }
             this.canvasExpanded = false;
-            // Keep the queue advance as the only visible transition; the panel refreshes on close.
-            if (this.activeView !== 'queue') {
-                void this.render();
-            }
+            void this.render({ preserveScroll: this.activeView === 'queue', skipQueueRender: this.activeView === 'queue' });
         };
         this.boundCanvasChanged = (event) => {
             if (String(event.detail?.trackId) !== String(this.currentTrack?.id)) return;
             Object.assign(this.currentTrack, event.detail?.track || {});
-            if (this.activeView === 'queue') {
-                this.nowPlayingNeedsRender = true;
-                return;
-            }
-            void this.render({ preserveScroll: true });
+            if (this.activeView === 'queue') this.nowPlayingNeedsRender = true;
+            void this.render({ preserveScroll: true, skipQueueRender: this.activeView === 'queue' });
         };
         this.boundQueueChanged = (event) => {
             const nextSourceContext = normalizeSourceContext(event.detail?.sourceContext || this.player?.sourceContext);
@@ -383,11 +380,8 @@ export class NowPlayingPanel {
                 Object.assign(this.currentTrack, event.detail.track || {});
                 if (this.activeView === 'queue') this.nowPlayingNeedsRender = true;
             }
-            if (this.activeView === 'queue') {
-                this.nowPlayingNeedsRender = true;
-                return;
-            }
-            void this.render({ preserveScroll: true });
+            if (this.activeView === 'queue') this.nowPlayingNeedsRender = true;
+            void this.render({ preserveScroll: true, skipQueueRender: this.activeView === 'queue' });
         };
         this.boundDesktopViewportChanged = (event) => {
             this.setOpen(this.activeView === 'queue' ? true : event.matches ? this.desktopOpenState : false, {
@@ -476,8 +470,18 @@ export class NowPlayingPanel {
             event.dataTransfer?.setData('text/plain', String(this.queueDragIndex));
             event.dataTransfer?.setDragImage(row, row.clientWidth - 20, row.clientHeight / 2);
         });
-        this.root.addEventListener('dragover', (event) => {
+        const queueDragRowAt = (event) => {
             const row = event.target.closest('.queue-track-row[data-queue-index]');
+            if (row) return row;
+            const view = event.target.closest('.now-playing-panel-queue-view');
+            const rows = view?.querySelectorAll('.queue-track-list .queue-track-row[data-queue-index]');
+            const first = rows?.[0];
+            const last = rows?.[rows.length - 1];
+            if (first && event.clientY < first.getBoundingClientRect().top) return first;
+            return last && event.clientY >= last.getBoundingClientRect().bottom ? last : null;
+        };
+        this.root.addEventListener('dragover', (event) => {
+            const row = queueDragRowAt(event);
             if (!row || this.queueDragIndex == null) return;
             event.preventDefault();
             if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
@@ -487,16 +491,19 @@ export class NowPlayingPanel {
             }
             const rect = row.getBoundingClientRect();
             row.dataset.dropPosition = event.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-            row.classList.add('is-drop-target');
+            let toIndex = Number(row.dataset.queueIndex) + (row.dataset.dropPosition === 'after' ? 1 : 0);
+            if (this.queueDragIndex < toIndex) toIndex -= 1;
+            row.classList.toggle('is-drop-target', toIndex !== this.queueDragIndex);
             this.queueDropTarget = row;
         });
         this.root.addEventListener('drop', async (event) => {
-            const row = event.target.closest('.queue-track-row[data-queue-index]');
+            const row = queueDragRowAt(event);
             if (!row || this.queueDragIndex == null) return;
             event.preventDefault();
             const fromIndex = this.queueDragIndex;
             const queueLength = this.player?.getCurrentQueue?.().length || 0;
-            let toIndex = Number(row.dataset.queueIndex) + (row.dataset.dropPosition === 'after' ? 1 : 0);
+            const rect = row.getBoundingClientRect();
+            let toIndex = Number(row.dataset.queueIndex) + (event.clientY >= rect.top + rect.height / 2 ? 1 : 0);
             if (fromIndex < toIndex) toIndex -= 1;
             toIndex = Math.max(0, Math.min(queueLength - 1, toIndex));
             this.queueMotionReason = 'reorder';
@@ -1246,7 +1253,7 @@ export class NowPlayingPanel {
         this.scrollbarThumb.style.transform = `translateY(${top}px)`;
     }
 
-    async render({ preserveScroll = false } = {}) {
+    async render({ preserveScroll = false, skipQueueRender = false } = {}) {
         if (!this.root || !this.content) return;
         const isQueueView = this.activeView === 'queue';
         if (isQueueView && this.queueMotionReason === 'advance') {
@@ -1266,8 +1273,7 @@ export class NowPlayingPanel {
         const hadRenderedNowPlaying = Boolean(this.content.querySelector('.now-playing-panel-body'));
         const hadRenderedQueue = Boolean(this.queueLayer?.querySelector('.now-playing-panel-queue-view'));
         const hadRenderedContent = hadRenderedNowPlaying || hadRenderedQueue;
-        // Keep the covered Now Playing surface still; closeQueue renders its pending track update.
-        const shouldRenderNowPlaying = !isQueueView || !hadRenderedNowPlaying;
+        const shouldRenderNowPlaying = !isQueueView || !hadRenderedNowPlaying || this.nowPlayingNeedsRender;
         const scrollContainer = isQueueView
             ? this.queueLayer?.querySelector('.now-playing-panel-queue-view') || this.queueLayer
             : this.content;
@@ -1311,6 +1317,7 @@ export class NowPlayingPanel {
             if (shouldRenderNowPlaying) {
                 leavingArtwork = isQueueView ? null : this.takeLeavingArtwork();
                 this.cleanupMedia();
+                if (isQueueView) this.queueCanvasStage = null;
                 clearLyricsContainerSync(this.content);
                 this.content.innerHTML = this.renderNowPlayingMarkup(model);
                 this.fadeOutLeavingArtwork(leavingArtwork);
@@ -1328,7 +1335,7 @@ export class NowPlayingPanel {
                     !queueChangedDuringOpening &&
                     this.queueTransition?.type !== 'closing' &&
                     !this.nowPlayingNeedsRender;
-                if (!queueIsStableAfterOpening) {
+                if (!skipQueueRender && !queueIsStableAfterOpening) {
                     if (
                         (this.queueCoverAnimation || this.queueOpeningScheduled || this.queueTransition?.type === 'closing') &&
                         (this.queueTransition?.type !== 'opening' || queueChangedDuringOpening || this.nowPlayingNeedsRender)
@@ -1358,6 +1365,11 @@ export class NowPlayingPanel {
                 await this.mountMedia(model, controller.signal);
                 await this.mountLyrics(model, controller.signal);
                 this.applyLyricsMode();
+                await this.syncArtistLikeState();
+                this.syncArtistStreamCount();
+                if (this.currentTrack?.id != null) {
+                    await this.ui?.refreshTrackSaveButtons?.(this.currentTrack.type || 'track', this.currentTrack.id);
+                }
             }
             requestAnimationFrame(() => {
                 if (!controller.signal.aborted) this.root.classList.remove('is-track-transitioning');

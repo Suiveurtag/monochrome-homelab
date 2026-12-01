@@ -1113,18 +1113,26 @@ body:has(.Root:not(.global-nav))
     --DefaultLyricsSize: clamp(1.9rem, 7cqw, 3.35rem);
 }
 
+/* Spicy Lyrics' own Cinema View size (Lyrics/main.css): the column is about half the screen, so its
+   7cqw is 3.5vw here. 3.5rem on a 1080p screen, scaled by the Size setting. */
 #SpicyLyricsPage.Fullscreen .LyricsContent {
-    --DefaultLyricsSize: clamp(2.15rem, 3.2vw, 3.65rem);
+    --DefaultLyricsSize: calc(clamp(1.85rem, 3.5vw, 3.5rem) * var(--SL-LyricsScale, 1));
+}
+
+/* Larger lyrics in Bloom keep growing past the cap on big screens. */
+#SpicyLyricsPage.Fullscreen.Exp_LargerCinemaLyrics.BloomRenderer .LyricsContent {
+    --DefaultLyricsSize: calc(max(clamp(1.85rem, 3.5vw, 3.5rem), min(3.1vw, 4.75rem)) * var(--SL-LyricsScale, 1));
 }
 
 #SpicyLyricsPage.Fullscreen .SpicyLyricsBackground {
     filter: blur(58px) saturate(1.9) brightness(0.6);
 }
 
+/* The fullscreen pane already sits where Spicy Lyrics starts its lines (fullscreen.css). */
 #SpicyLyricsPage.Fullscreen .LyricsContainer .LyricsContent .SpicyLyricsScrollContainer {
     margin-top: 50cqh;
     margin-bottom: 50cqh;
-    padding-inline: clamp(1rem, 4vw, 5rem);
+    padding-inline: 0;
 }
 
 .side-panel[data-view='lyrics'] .panel-content:has(#SpicyLyricsPage) {

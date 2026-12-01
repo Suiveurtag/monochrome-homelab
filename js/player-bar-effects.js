@@ -3,8 +3,8 @@ import { initPlayerIconMotion } from './player-icon-motion.js';
 const PLAY_PAUSE_ICON = `
     <svg class="morph-play-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path class="morph-play-triangle" d="M8 5.5L19 12L8 18.5Z" />
-        <path class="morph-pause-left" d="M7 5.5H10.5V18.5H7Z" />
-        <path class="morph-pause-right" d="M13.5 5.5H17V18.5H13.5Z" />
+        <path class="morph-pause-left" d="M6.5 5.5H10V18.5H6.5Z" />
+        <path class="morph-pause-right" d="M14 5.5H17.5V18.5H14Z" />
     </svg>`;
 
 class PlayerBarEffects {

@@ -123,6 +123,8 @@ export class FullscreenCanvasStage {
         this.failedKeys = new Set();
         /** Called with true once the stage covers the page, false once it gives it back. */
         this.onShownChange = null;
+        /** Called just before the overlay's class flips; may return a function to run just after. */
+        this.beforeShownChange = null;
 
         this.ambient = document.createElement('canvas');
         this.ambient.className = 'fsp-canvas-ambient';
@@ -298,7 +300,10 @@ export class FullscreenCanvasStage {
 
     updateShown() {
         const shown = this.active && this.visible;
+        const changing = shown !== this.host.classList.contains('fsp-canvas-active');
+        const settle = changing ? this.beforeShownChange?.(shown) : null;
         this.host.classList.toggle('fsp-canvas-active', shown);
+        settle?.();
         if (shown === this.shown) return;
         this.shown = shown;
         this.onShownChange?.(shown);

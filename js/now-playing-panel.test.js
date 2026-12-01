@@ -521,6 +521,99 @@ describe('Now Playing panel interactions', () => {
         panel.destroy();
     });
 
+    test('shows the insertion line above the first track and moves a later track there', async () => {
+        const { NowPlayingPanel } = await import('./now-playing-panel.js');
+        const css = (await import('../now-playing-panel.css?raw')).default;
+        const style = document.createElement('style');
+        style.textContent = css;
+        document.head.append(style);
+        const deps = dependencies();
+        const tracks = ['Current', 'First', 'Second'].map((title, id) => ({ id, title }));
+        deps.player.currentQueueIndex = 0;
+        deps.player.getCurrentQueue = () => tracks;
+        deps.player.moveInQueue = vi.fn(async () => {});
+        const panel = new NowPlayingPanel(deps);
+        await waitForPanel(panel);
+        panel.root.classList.add('is-queue-view');
+        panel.content.innerHTML = panel.renderQueue();
+        const [first, second] = panel.root.querySelectorAll('.queue-track-row');
+        vi.spyOn(first, 'getBoundingClientRect').mockReturnValue({ top: 100, height: 60 });
+        second.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+        second.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true }));
+        expect(second.classList.contains('is-drop-target')).toBe(false);
+        first.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientY: 155 }));
+        expect(first.classList.contains('is-drop-target')).toBe(false);
+        first.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientY: 105 }));
+        expect(first.dataset.dropPosition).toBe('before');
+        expect(first.classList.contains('is-drop-target')).toBe(true);
+        expect(getComputedStyle(first, '::before').top).toBe('0px');
+        first.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true }));
+        expect(deps.player.moveInQueue).toHaveBeenCalledWith(2, 1);
+        panel.destroy();
+        style.remove();
+    });
+
+    test('uses the release position even if it changed since the last dragover', async () => {
+        const { NowPlayingPanel } = await import('./now-playing-panel.js');
+        const deps = dependencies();
+        deps.player.currentQueueIndex = 0;
+        deps.player.getCurrentQueue = () => ['Current', 'First', 'Second', 'Third'].map((title, id) => ({ id, title }));
+        deps.player.moveInQueue = vi.fn(async () => {});
+        const panel = new NowPlayingPanel(deps);
+        await waitForPanel(panel);
+        panel.content.innerHTML = panel.renderQueue();
+        const [first, , third] = panel.root.querySelectorAll('.queue-track-row');
+        vi.spyOn(first, 'getBoundingClientRect').mockReturnValue({ top: 100, height: 60 });
+        third.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+        first.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientY: 105 }));
+        first.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientY: 155 }));
+        expect(deps.player.moveInQueue).toHaveBeenCalledWith(3, 2);
+        panel.destroy();
+    });
+
+    test('drops before the first track when released above the list', async () => {
+        const { NowPlayingPanel } = await import('./now-playing-panel.js');
+        const deps = dependencies();
+        deps.player.currentQueueIndex = 0;
+        deps.player.getCurrentQueue = () => ['Current', 'First', 'Second', 'Third'].map((title, id) => ({ id, title }));
+        deps.player.moveInQueue = vi.fn(async () => {});
+        const panel = new NowPlayingPanel(deps);
+        await waitForPanel(panel);
+        panel.content.innerHTML = panel.renderQueue();
+        const [first, , last] = panel.root.querySelectorAll('.queue-track-row');
+        const heading = panel.root.querySelector('.queue-list-heading');
+        vi.spyOn(first, 'getBoundingClientRect').mockReturnValue({ top: 200, bottom: 260, height: 60 });
+        last.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+        heading.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientY: 100 }));
+        expect(first.dataset.dropPosition).toBe('before');
+        expect(first.classList.contains('is-drop-target')).toBe(true);
+        heading.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientY: 100 }));
+        expect(deps.player.moveInQueue).toHaveBeenCalledWith(3, 1);
+        panel.destroy();
+    });
+
+    test('drops after the last track when released in the empty space below it', async () => {
+        const { NowPlayingPanel } = await import('./now-playing-panel.js');
+        const deps = dependencies();
+        deps.player.currentQueueIndex = 0;
+        deps.player.getCurrentQueue = () => ['Current', 'First', 'Second', 'Third'].map((title, id) => ({ id, title }));
+        deps.player.moveInQueue = vi.fn(async () => {});
+        const panel = new NowPlayingPanel(deps);
+        await waitForPanel(panel);
+        panel.content.innerHTML = panel.renderQueue();
+        const [first, , last] = panel.root.querySelectorAll('.queue-track-row');
+        const body = panel.root.querySelector('.queue-panel-body');
+        vi.spyOn(first, 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 160, height: 60 });
+        vi.spyOn(last, 'getBoundingClientRect').mockReturnValue({ top: 220, bottom: 280, height: 60 });
+        first.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: new DataTransfer() }));
+        body.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientY: 400 }));
+        expect(last.dataset.dropPosition).toBe('after');
+        expect(last.classList.contains('is-drop-target')).toBe(true);
+        body.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientY: 400 }));
+        expect(deps.player.moveInQueue).toHaveBeenCalledWith(1, 3);
+        panel.destroy();
+    });
+
     test('labels a manually inserted album track and keeps its grip on the right', async () => {
         const { NowPlayingPanel } = await import('./now-playing-panel.js');
         const deps = dependencies();
@@ -739,6 +832,7 @@ describe('Now Playing panel interactions', () => {
         const updateBackgroundSource = vi.spyOn(panel.background, 'setSource');
         updateBackgroundSource.mockClear();
         panel.boundTrackChanged(new CustomEvent('player-track-changed', { detail: { track: next } }));
+        expect(updateBackgroundSource).toHaveBeenCalledWith('/next.jpg', { deferToVideo: false });
         window.dispatchEvent(
             new CustomEvent('player-canvas-changed', {
                 detail: { trackId: 'next', track: { videoCoverUrl: '/next-video.mp4' } },
@@ -750,11 +844,12 @@ describe('Now Playing panel interactions', () => {
             })
         );
 
-        expect(renderPanel).not.toHaveBeenCalled();
-        expect(updateBackgroundSource).not.toHaveBeenCalled();
+        await vi.waitFor(() => expect(panel.content.textContent).toContain('Next metadata'));
+        expect(renderPanel).toHaveBeenCalled();
+        expect(updateBackgroundSource).toHaveBeenCalledWith('/next.jpg', expect.any(Object));
         expect(renderQueueLayer).toHaveBeenCalledTimes(1);
-        expect(panel.nowPlayingNeedsRender).toBe(true);
-        expect(panel.content.querySelector('.now-playing-panel-body')).toBe(nowPlayingBody);
+        expect(panel.nowPlayingNeedsRender).toBe(false);
+        expect(panel.content.querySelector('.now-playing-panel-body')).not.toBe(nowPlayingBody);
         expect(panel.queueLayer.querySelector('#queue-current-title .queue-current-title-text').textContent).toBe('Next');
         const movedRowAnimationIndex = rowAnimations.mock.contexts.findIndex((element) =>
             element.matches('.queue-track-row')

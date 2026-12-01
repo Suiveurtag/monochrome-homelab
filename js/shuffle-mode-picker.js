@@ -27,7 +27,7 @@ export function setupShuffleModePicker(player, trigger) {
     panel.innerHTML = `<h2 class="shuffle-mode-heading" id="shuffle-mode-title">Shuffle mode</h2>
         <div class="shuffle-mode-options" role="radiogroup" aria-labelledby="shuffle-mode-title">
             <span class="shuffle-mode-selection" aria-hidden="true">${ICON_CHECK(16)}</span>
-            ${modeOption('smart', 'Smart Random', 'Spaces out artists and recent plays', SVG_SHUFFLE)}
+            ${modeOption('smart', 'Smart Random', 'Shuffle using algorithm', SVG_SHUFFLE)}
             ${modeOption('real', 'Real Random', 'Fully random track order', ICON_DICE)}
         </div>`;
     document.body.append(panel);
