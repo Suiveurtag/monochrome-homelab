@@ -83,6 +83,7 @@
         <link rel="stylesheet" href="/player-refined.css" />
         <link rel="stylesheet" href="/now-playing-panel.css" />
         <link rel="stylesheet" href="/fullscreen.css" />
+        <link rel="stylesheet" href="/fullscreen-settings-modal.css" />
         <link rel="stylesheet" href="/sidebar.css" />
         <link rel="stylesheet" href="/community.css" />
         <link rel="stylesheet" href="/soggy-easter-egg.css" />
@@ -702,11 +703,8 @@
                             </header>
                             <ol data-fsp-row="queue" data-fsp-axis="vertical"></ol>
                         </section>
+                        <div id="fullscreen-next-track" class="fsp-next" aria-live="polite"></div>
                         <div class="fullscreen-lyrics-footer fsp-lyrics-footer">
-                            <div id="fullscreen-next-track" class="fullscreen-next-track fsp-next" hidden>
-                                <img alt="" />
-                                <div><span class="label">Up next</span><strong></strong><small></small></div>
-                            </div>
                             <button
                                 type="button"
                                 id="fs-lyrics-resync"
@@ -747,14 +745,12 @@
                         <use svg="!lucide/list-music.svg" size="20" />
                     </button>
                 </div>
-                <div
+                <sl-generic-modal
                     id="fsp-settings"
-                    class="fsp-settings"
-                    role="dialog"
-                    aria-modal="false"
+                    class="SpicyLyricsModal fsp-settings"
                     aria-label="Fullscreen settings"
                     hidden
-                ></div>
+                ></sl-generic-modal>
             </div>
         </div>
 

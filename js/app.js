@@ -874,7 +874,7 @@ function initializeKeyboardShortcuts(player, _audioPlayer) {
 
 async function closeFullscreenOverlay() {
     if (UIRenderer.instance?.dismissFullscreenCover) {
-        await UIRenderer.instance.dismissFullscreenCover({ animate: false });
+        await UIRenderer.instance.dismissFullscreenCover();
         return;
     }
 
@@ -2912,7 +2912,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isFullscreenOpen = overlay && getComputedStyle(overlay).display === 'flex';
 
         if (isFullscreenOpen && window.location.hash !== '#fullscreen') {
-            UIRenderer.instance.closeFullscreenCover();
+            // Back from the browser plays the exit too; the page behind routes meanwhile.
+            void UIRenderer.instance.dismissFullscreenCover();
         }
 
         if (event && event.state && event.state.exitTrap) {

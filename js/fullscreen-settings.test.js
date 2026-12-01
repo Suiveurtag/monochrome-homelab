@@ -3,9 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 vi.mock('./profile.js', () => ({ loadProfile: vi.fn(), openEditProfile: vi.fn() }));
 
 import {
-    FULLSCREEN_PRESETS,
     FULLSCREEN_SETTINGS_EVENT,
-    applyFullscreenPreset,
     getCoverStyle,
     getFullscreenSetting,
     resetFullscreenSettings,
@@ -33,19 +31,6 @@ describe('fullscreen layout settings', () => {
         window.removeEventListener(FULLSCREEN_SETTINGS_EVENT, listener);
         expect(listener.mock.calls.map(([event]) => event.detail.key)).toEqual(['autoHide', '*']);
         expect(getFullscreenSetting('autoHide')).toBe('0.75');
-    });
-
-    test('a preset replaces the whole layout', () => {
-        setFullscreenSetting('side', 'right');
-        applyFullscreenPreset(FULLSCREEN_PRESETS.tv.values);
-        expect(getFullscreenSetting('tvMode')).toBe('on');
-        expect(getFullscreenSetting('showClock')).toBe('true');
-        expect(getFullscreenSetting('side')).toBe('left');
-    });
-
-    test('only the Spicy and TV presets remain, Spicy defaulting to the tilted cover', () => {
-        expect(Object.keys(FULLSCREEN_PRESETS)).toEqual(['spicy', 'tv']);
-        expect(FULLSCREEN_PRESETS.spicy.coverStyle).toBe('tilt');
     });
 
     test('the cover style writes the settings page toggles', () => {

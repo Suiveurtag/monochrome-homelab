@@ -164,7 +164,7 @@ const SHADOW_BRIDGE_CSS = `
     display: none;
 }
 :host([data-next-up]) #SpicyLyricsPage .LyricsContainer .LyricsContent {
-    --SL-LyricsContent_MaskBottomPadding: 56px;
+    --SL-LyricsContent_MaskBottomPadding: var(--fsp-next-room, 56px);
 }
 /* Bloom measures the sung edge across word boxes, including their upstream ::after spacing. */
 #SpicyLyricsPage.SpicyRenderer:not(.BloomRenderer) .LyricsContainer .LyricsContent .line

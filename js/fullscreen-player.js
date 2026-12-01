@@ -18,20 +18,18 @@ import {
     setSpicyLyricsSetting,
 } from './spicy-lyrics-settings.js';
 import {
-    FULLSCREEN_PRESETS,
     FULLSCREEN_SETTINGS_EVENT,
-    applyFullscreenPreset,
     getCoverRounded,
     getCoverStyle,
     getCoverTiltAngle,
     getFullscreenSetting,
     getFullscreenSettingRange,
     isFullscreenSettingOn,
-    resetFullscreenSettings,
     setCoverRounded,
     setCoverStyle,
     setFullscreenSetting,
 } from './fullscreen-settings.js';
+import { h, row, toggle, segmented, select, slider, searchBar } from './spicy-settings-controls.js';
 import {
     SVG_MAXIMIZE,
     SVG_MUTE,
@@ -71,7 +69,6 @@ function settingsSchema(player) {
                 {
                     title: 'Arrangement',
                     items: [
-                        { kind: 'presets' },
                         {
                             kind: 'segmented',
                             label: 'Player side',
@@ -121,6 +118,7 @@ function settingsSchema(player) {
                             max: scaleMax,
                             step: 5,
                             unit: '%',
+                            defaultValue: 100,
                             ...fsSetting('uiScale'),
                         },
                         {
@@ -200,6 +198,7 @@ function settingsSchema(player) {
                             max: coverMax,
                             step: 5,
                             unit: '%',
+                            defaultValue: 100,
                             ...fsSetting('coverSize'),
                         },
                         {
@@ -274,6 +273,7 @@ function settingsSchema(player) {
                             max: stageMax,
                             step: 5,
                             unit: '%',
+                            defaultValue: 80,
                             ...fsSetting('stageBrightness'),
                         },
                         {
@@ -346,6 +346,7 @@ function settingsSchema(player) {
                             max: 200,
                             step: 5,
                             unit: '%',
+                            defaultValue: 100,
                             ...spicySetting('size'),
                         },
                         { kind: 'offset', label: 'Timing offset', player },
@@ -416,213 +417,106 @@ function settingsSchema(player) {
     ];
 }
 
-let controlId = 0;
-const nextControlId = (prefix) => `${prefix}-${++controlId}`;
+// Each item becomes one Spicy Lyrics settings row (spicy-settings-controls.js).
+function buildControl(item, refreshers, peek) {
+    const add = (control, extra = {}) => {
+        refreshers.push(() => control.refresh?.());
+        return row({ label: item.label, description: item.description, control: control.node, ...extra });
+    };
 
-function controlRow(label, description, control, labelFor) {
-    const row = document.createElement('div');
-    row.className = 'fsp-setting';
-    const info = document.createElement(labelFor ? 'label' : 'div');
-    info.className = 'fsp-setting-info';
-    if (labelFor) info.htmlFor = labelFor;
-    const name = document.createElement('span');
-    name.className = 'fsp-setting-label';
-    name.textContent = label;
-    info.append(name);
-    if (description) {
-        const hint = document.createElement('span');
-        hint.className = 'fsp-setting-hint';
-        hint.textContent = description;
-        info.append(hint);
-    }
-    row.append(info, control);
-    return row;
-}
-
-function buildControl(item, refreshers) {
     if (item.kind === 'toggle') {
-        const id = nextControlId('fsp-toggle');
-        const wrap = document.createElement('span');
-        wrap.className = 'fsp-switch';
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.id = id;
-        input.setAttribute('role', 'switch');
-        const track = document.createElement('span');
-        track.className = 'fsp-switch-track';
-        track.setAttribute('aria-hidden', 'true');
-        wrap.append(input, track);
-        input.addEventListener('change', () => item.set(String(input.checked)));
-        refreshers.push(() => {
-            input.checked = item.get() === 'true';
-        });
-        const row = controlRow(item.label, item.description, wrap, id);
-        row.classList.add('is-toggle');
-        return row;
+        return add(
+            toggle({ label: item.label, get: () => item.get() === 'true', set: (on) => item.set(String(on)) })
+        );
     }
-
     if (item.kind === 'segmented') {
-        const group = document.createElement('div');
-        group.className = 'fsp-segmented';
-        group.setAttribute('role', 'radiogroup');
-        group.setAttribute('aria-label', item.label);
-        const buttons = item.options.map(([value, text]) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.setAttribute('role', 'radio');
-            button.dataset.value = value;
-            button.textContent = text;
-            button.addEventListener('click', () => item.set(value));
-            group.append(button);
-            return button;
+        return add(segmented({ label: item.label, options: item.options, get: item.get, set: item.set }), {
+            stacked: true,
         });
-        group.addEventListener('keydown', (event) => {
-            if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-            const index = buttons.indexOf(document.activeElement);
-            if (index < 0) return;
-            event.preventDefault();
-            event.stopPropagation();
-            const next = buttons[(index + (event.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
-            next.focus();
-            next.click();
-        });
-        refreshers.push(() => {
-            const value = item.get();
-            buttons.forEach((button) => {
-                const on = button.dataset.value === value;
-                button.setAttribute('aria-checked', String(on));
-                button.tabIndex = on ? 0 : -1;
-            });
-        });
-        const row = controlRow(item.label, item.description, group);
-        row.classList.add('is-stacked');
-        return row;
     }
-
     if (item.kind === 'select') {
-        const id = nextControlId('fsp-select');
-        const select = document.createElement('select');
-        select.id = id;
-        for (const [value, text] of item.options) select.add(new Option(text, value));
-        select.addEventListener('change', () => item.set(select.value));
-        refreshers.push(() => {
-            select.value = item.get();
-        });
-        return controlRow(item.label, item.description, select, id);
+        return add(select({ label: item.label, options: item.options, get: item.get, set: item.set }));
     }
-
     if (item.kind === 'range') {
-        const id = nextControlId('fsp-range');
-        const wrap = document.createElement('div');
-        wrap.className = 'fsp-range';
-        const input = document.createElement('input');
-        input.type = 'range';
-        input.id = id;
-        input.min = String(item.min);
-        input.max = String(item.max);
-        input.step = String(item.step ?? 1);
-        const output = document.createElement('output');
-        output.htmlFor = id;
-        const paint = () => {
-            output.textContent = `${input.value}${item.unit ?? ''}`;
-            const fraction = (Number(input.value) - item.min) / (item.max - item.min || 1);
-            input.style.setProperty('--fsp-range-fill', `${fraction * 100}%`);
-        };
-        input.addEventListener('input', () => {
-            paint();
-            item.set(input.value);
-        });
-        wrap.append(input, output);
-        refreshers.push(() => {
-            input.value = item.get();
-            paint();
-        });
-        const row = controlRow(item.label, item.description, wrap, id);
-        row.classList.add('is-stacked');
-        return row;
+        return add(
+            slider({
+                label: item.label,
+                min: item.min,
+                max: item.max,
+                step: item.step ?? 1,
+                unit: item.unit,
+                defaultValue: item.defaultValue,
+                get: () => Number(item.get()),
+                set: (value) => {
+                    item.set(String(value));
+                    refreshers.forEach((refresh) => refresh());
+                },
+                peek,
+            }),
+            { stacked: true }
+        );
     }
-
-    if (item.kind === 'presets') {
-        const wrap = document.createElement('div');
-        wrap.className = 'fsp-presets';
-        for (const [key, preset] of Object.entries(FULLSCREEN_PRESETS)) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'fsp-preset';
-            button.dataset.preset = key;
-            const name = document.createElement('strong');
-            name.textContent = preset.label;
-            const hint = document.createElement('span');
-            hint.textContent = preset.description;
-            button.append(name, hint);
-            button.addEventListener('click', () => {
-                if (preset.coverStyle) setCoverStyle(preset.coverStyle);
-                applyFullscreenPreset(preset.values);
-            });
-            wrap.append(button);
-        }
-        const reset = document.createElement('button');
-        reset.type = 'button';
-        reset.className = 'fsp-preset-reset';
-        reset.textContent = 'Reset layout';
-        reset.addEventListener('click', () => resetFullscreenSettings());
-        const row = document.createElement('div');
-        row.className = 'fsp-setting is-stacked';
-        row.append(wrap, reset);
-        return row;
-    }
-
     if (item.kind === 'offset') {
         const player = item.player;
-        const wrap = document.createElement('div');
-        wrap.className = 'fsp-offset';
-        const scope = document.createElement('select');
-        scope.setAttribute('aria-label', 'Offset applies to');
-        scope.add(new Option('All songs', 'global'));
-        scope.add(new Option('This song', 'track'));
-        const value = document.createElement('output');
-        value.setAttribute('aria-live', 'polite');
-        const read = () => {
-            const id = player.currentTrack?.id;
-            return scope.value === 'track' && id != null
-                ? normalizeSpicyLyricsOffset(localStorage.getItem(`lyrics-offset-${id}`))
+        let scope = 'global';
+        const hasTrack = () => player.currentTrack?.id != null;
+        const read = () =>
+            scope === 'track' && hasTrack()
+                ? normalizeSpicyLyricsOffset(localStorage.getItem(`lyrics-offset-${player.currentTrack.id}`))
                 : Number(getSpicyLyricsSetting('offset', { saved: true }));
-        };
         const write = (offset) => {
             const next = normalizeSpicyLyricsOffset(offset);
-            const id = player.currentTrack?.id;
-            if (scope.value === 'track' && id != null) {
+            if (scope === 'track' && hasTrack()) {
+                const id = player.currentTrack.id;
                 localStorage.setItem(`lyrics-offset-${id}`, String(next));
                 window.dispatchEvent(new CustomEvent('spicy-lyrics-offset-changed', { detail: { trackId: id } }));
             } else {
                 setSpicyLyricsSetting('offset', String(next));
             }
-            refresh();
+            offsetSlider.refresh();
         };
-        const steps = document.createElement('div');
-        steps.className = 'fsp-offset-steps';
-        for (const step of [-100, -10, 10, 100]) {
-            if (step === 10) steps.append(value);
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = step > 0 ? `+${step}` : `−${Math.abs(step)}`;
-            button.setAttribute('aria-label', `${step > 0 ? 'Delay' : 'Advance'} lyrics by ${Math.abs(step)} ms`);
-            button.addEventListener('click', () => write(read() + step));
-            steps.append(button);
-        }
-        const refresh = () => {
-            scope.options[1].disabled = player.currentTrack?.id == null;
-            if (scope.options[1].disabled) scope.value = 'global';
-            value.textContent = `${read()} ms`;
-        };
-        scope.addEventListener('change', refresh);
-        refreshers.push(refresh);
-        wrap.append(scope, steps);
-        const row = controlRow(item.label, 'Positive values delay the lyrics', wrap);
-        row.classList.add('is-stacked');
-        return row;
+        const scopeSelect = select({
+            label: 'Offset applies to',
+            options: [
+                ['global', 'All songs'],
+                ['track', 'This song'],
+            ],
+            get: () => scope,
+            set: (value) => {
+                scope = value;
+                scopeSelect.refresh();
+                offsetSlider.refresh();
+            },
+        });
+        const offsetSlider = slider({
+            label: item.label,
+            min: -2000,
+            max: 2000,
+            step: 10,
+            unit: 'ms',
+            defaultValue: 0,
+            nudges: [10, 100],
+            editable: true,
+            get: read,
+            set: write,
+            peek,
+        });
+        refreshers.push(() => {
+            if (!hasTrack()) scope = 'global';
+            scopeSelect.refresh();
+            offsetSlider.refresh();
+        });
+        const aside = document.createDocumentFragment();
+        aside.append(scopeSelect.node);
+        return row({
+            label: item.label,
+            description: 'Positive values delay the lyrics',
+            stacked: true,
+            aside,
+            control: offsetSlider.node,
+        });
     }
-    return document.createElement('div');
+    return h('div');
 }
 
 export class FullscreenPlayer {
@@ -889,84 +783,245 @@ export class FullscreenPlayer {
         if (!sheet) return;
         const schema = settingsSchema(this.player);
         this.settingsRefreshers = [];
-        const header = document.createElement('header');
-        header.className = 'fsp-settings-header';
-        const title = document.createElement('h2');
-        title.id = 'fsp-settings-title';
-        title.textContent = 'Fullscreen';
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'fsp-settings-close';
-        close.setAttribute('aria-label', 'Close fullscreen settings');
-        close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-        close.addEventListener('click', () => this.toggleSettings(false));
-        header.append(title, close);
 
-        const tabs = document.createElement('div');
-        tabs.className = 'fsp-settings-tabs';
-        tabs.setAttribute('role', 'tablist');
-        tabs.setAttribute('aria-label', 'Fullscreen settings');
-        const body = document.createElement('div');
-        body.className = 'fsp-settings-body';
-        const tabButtons = [];
-        const panels = [];
-        const select = (index, focus = false) => {
-            tabButtons.forEach((button, i) => {
-                const on = i === index;
-                button.setAttribute('aria-selected', String(on));
-                button.tabIndex = on ? 0 : -1;
-                panels[i].hidden = !on;
-            });
-            if (focus) tabButtons[index].focus();
-            this.settingsTab = schema[index].id;
-            tabs.style.setProperty('--fsp-tab-index', String(index));
-            body.scrollTop = 0;
+        // The same window Spicy Lyrics builds with PopupModal.display({ modalId: 'settingsPanel' }).
+        const overlay = h('div', 'sl-modal-overlay sl-modal-overlay-animated', { style: 'z-index: 100;' });
+        const modal = h('div', 'sl-modal slmodal-settingsPanel', { tabindex: '-1', role: 'dialog', 'aria-label': 'Settings', 'aria-modal': 'true' });
+        const container = h('div', 'sl-modal-container');
+        const modalHeader = h('div', 'sl-modal-header');
+        modalHeader.append(h('h1', 'sl-modal-title', { text: 'Settings' }));
+        const main = h('main', 'sl-modal-content');
+        const mainSection = h('div', 'sl-modal-main-section');
+        mainSection.append(main);
+        container.append(modalHeader, mainSection);
+        modal.append(container);
+        overlay.append(modal);
+        // Only a press that also started on the overlay closes it: a slider drag can end outside.
+        let pressedOverlay = false;
+        overlay.addEventListener('pointerdown', (event) => {
+            pressedOverlay = event.target === event.currentTarget;
+        });
+        overlay.addEventListener('click', (event) => {
+            if (pressedOverlay && event.target === event.currentTarget) this.toggleSettings(false);
+        });
+
+        // Peeking clears the window away so the lyrics behind it show (a slider being dragged keeps its row).
+        const peek = {
+            keep: null,
+            start: (keep) => {
+                peek.keep?.removeAttribute('data-peek-keep');
+                peek.keep = keep;
+                keep?.setAttribute('data-peek-keep', '');
+                overlay.setAttribute('data-peek', keep ? 'row' : 'all');
+            },
+            end: () => {
+                peek.keep?.removeAttribute('data-peek-keep');
+                peek.keep = null;
+                overlay.removeAttribute('data-peek');
+            },
         };
-        schema.forEach((tab, index) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.setAttribute('role', 'tab');
-            button.id = `fsp-tab-${tab.id}`;
-            button.setAttribute('aria-controls', `fsp-panel-${tab.id}`);
-            button.textContent = tab.label;
-            button.addEventListener('click', () => select(index));
+
+        const root = h('div', 'sl-sp');
+        const sidebar = h('nav', 'sl-sp-sidebar', { 'aria-label': 'Settings sections' });
+        const brand = h('div', 'sl-sp-brand');
+        brand.append(h('span', 'sl-sp-brand-line', { text: 'Spicy Lyrics' }), h('h1', 'sl-sp-title', { text: 'Settings' }));
+        const tabs = h('div', 'sl-sp-tabs', { role: 'tablist', 'aria-orientation': 'vertical' });
+        const bar = searchBar({ onInput: () => render() });
+        sidebar.append(brand, bar.node, tabs);
+
+        const pane = h('section', 'sl-sp-pane');
+        const header = h('div', 'sl-sp-pane-header');
+        const paneTitle = h('h2', 'sl-sp-pane-title');
+        const paneCount = h('span', 'sl-sp-pane-count');
+        const peekButton = h('button', 'sl-sp-peek', {
+            type: 'button',
+            'aria-label': 'Peek at the lyrics',
+            title: 'Hold to see the lyrics behind the settings',
+        });
+        peekButton.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8s2.4-4.75 6.5-4.75S14.5 8 14.5 8 12.1 12.75 8 12.75 1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.4"/></svg>';
+        peekButton.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0) return;
+            peekButton.setPointerCapture(event.pointerId);
+            peek.start(null);
+            peekButton.setAttribute('aria-pressed', 'true');
+        });
+        const endPeek = () => {
+            peek.end();
+            peekButton.removeAttribute('aria-pressed');
+        };
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+            peekButton.addEventListener(type, endPeek);
+        }
+        peekButton.addEventListener('keydown', (event) => {
+            if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+                event.preventDefault();
+                peek.start(null);
+            }
+        });
+        peekButton.addEventListener('keyup', (event) => {
+            if (event.key === ' ' || event.key === 'Enter') endPeek();
+        });
+        const close = h('button', 'sl-sp-close', { type: 'button', 'aria-label': 'Close settings' });
+        close.innerHTML =
+            '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+        close.addEventListener('click', () => this.toggleSettings(false));
+        header.append(paneTitle, paneCount, peekButton, close);
+        const scroll = h('div', 'sl-sp-pane-scroll', { id: 'sl-sp-panel', role: 'tabpanel' });
+        scroll.addEventListener('scroll', () => header.toggleAttribute('data-scrolled', scroll.scrollTop > 0), {
+            passive: true,
+        });
+        const body = h('div', 'sl-sp-pane-body');
+        scroll.append(body);
+        pane.append(header, scroll);
+        root.append(sidebar, pane);
+        main.append(root);
+        overlay.setAttribute('data-settings-built', '');
+
+        const ICONS = {
+            layout: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6 2.75v10.5"/>',
+            cover: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M2.5 11l3.25-3.25L9 11l1.75-1.75L13.5 12"/><circle cx="10.75" cy="5.75" r="1"/>',
+            background: '<path d="M1.75 13 5.5 3l3.75 10M3.1 9.5h4.8"/><circle cx="12" cy="10.75" r="2.25"/><path d="M14.25 8.5V13"/>',
+            lyrics: '<path d="M2.5 4h11M2.5 8h7.5M2.5 12h9"/>',
+        };
+        const chevron =
+            '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M3.5 2l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        // Every row keeps its place in its tab's card; searching moves matching rows into result cards.
+        const tabButtons = [];
+        const sections = schema.map((tab, index) => {
+            const button = h('button', 'sl-sp-tab', {
+                type: 'button',
+                role: 'tab',
+                id: `sl-sp-tab-${tab.id}`,
+                'aria-controls': 'sl-sp-panel',
+            });
+            button.innerHTML = `<span class="sl-sp-tab-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[tab.id] ?? ICONS.layout}</svg></span>`;
+            button.append(h('span', 'sl-sp-tab-label', { text: tab.label }));
+            button.addEventListener('click', () => selectTab(index));
             tabButtons.push(button);
             tabs.append(button);
-
-            const panel = document.createElement('div');
-            panel.className = 'fsp-settings-panel';
-            panel.id = `fsp-panel-${tab.id}`;
-            panel.setAttribute('role', 'tabpanel');
-            panel.setAttribute('aria-labelledby', button.id);
-            for (const group of tab.groups) {
-                const section = document.createElement('section');
-                section.className = 'fsp-settings-group';
-                const heading = document.createElement('h3');
-                heading.textContent = group.title;
-                section.append(heading);
-                for (const item of group.items) section.append(buildControl(item, this.settingsRefreshers));
-                panel.append(section);
-            }
-            panels.push(panel);
-            body.append(panel);
+            const groups = tab.groups.map((group) => {
+                const card = h('div', 'sl-sp-card');
+                const rows = group.items.map((item) => {
+                    const built = buildControl(item, this.settingsRefreshers, peek);
+                    const node = built.node ?? built;
+                    return { built, node, card, text: `${built.label ?? ''} ${built.description ?? ''} ${group.title}`.toLowerCase() };
+                });
+                rows.forEach((entry) => card.append(entry.node));
+                return { group, card, rows };
+            });
+            return { tab, groups, rows: groups.flatMap((g) => g.rows) };
         });
-        const indicator = document.createElement('span');
-        indicator.className = 'fsp-settings-tab-indicator';
-        indicator.setAttribute('aria-hidden', 'true');
-        tabs.style.setProperty('--fsp-tab-count', String(schema.length));
-        tabs.append(indicator);
+
+        let current = 0;
+        let instant = true;
+        const terms = () => bar.input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const restoreLabels = () => {
+            for (const { built } of sections.flatMap((section) => section.rows)) {
+                if (built.labelText) built.labelText.textContent = built.label;
+            }
+        };
+        const highlight = (built, list) => {
+            const pattern = new RegExp(`(${list.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+            built.labelText.replaceChildren(
+                ...built.label.split(pattern).map((part, i) => {
+                    if (i % 2 === 0) return document.createTextNode(part);
+                    return h('mark', 'sl-sp-mark', { text: part });
+                })
+            );
+        };
+        const render = () => {
+            const list = terms();
+            const searching = list.length > 0;
+            restoreLabels();
+            body.replaceChildren();
+            body.toggleAttribute('data-instant', instant || searching);
+            // Put every row back where it lives, then lay the page out again.
+            for (const section of sections) for (const entry of section.rows) entry.card.append(entry.node);
+            tabButtons.forEach((button, i) => {
+                const active = !searching && i === current;
+                button.setAttribute('aria-selected', String(active));
+                button.toggleAttribute('data-active', active);
+                button.tabIndex = i === current ? 0 : -1;
+                button.querySelector('.sl-sp-tab-count')?.remove();
+                button.removeAttribute('data-empty');
+            });
+            if (!searching) {
+                const { tab, groups } = sections[current];
+                paneTitle.textContent = tab.label;
+                paneCount.textContent = '';
+                scroll.setAttribute('aria-labelledby', tabButtons[current].id);
+                scroll.removeAttribute('aria-label');
+                for (const { group, card } of groups) {
+                    const wrap = h('div', 'sl-sp-group');
+                    wrap.append(h('h3', 'sl-sp-group-title', { text: group.title }), card);
+                    body.append(wrap);
+                }
+            } else {
+                scroll.removeAttribute('aria-labelledby');
+                scroll.setAttribute('aria-label', 'Search results');
+                let total = 0;
+                sections.forEach((section, i) => {
+                    const hits = section.rows.filter((entry) => list.every((term) => entry.text.includes(term)));
+                    if (!hits.length) {
+                        tabButtons[i].setAttribute('data-empty', '');
+                        return;
+                    }
+                    total += hits.length;
+                    tabButtons[i].append(h('span', 'sl-sp-tab-count', { text: hits.length }));
+                    const wrap = h('div', 'sl-sp-group');
+                    const title = h('button', 'sl-sp-group-title sl-sp-group-link', { type: 'button', text: section.tab.label });
+                    title.insertAdjacentHTML('beforeend', chevron);
+                    title.addEventListener('click', () => selectTab(i));
+                    const card = h('div', 'sl-sp-card');
+                    for (const entry of hits) {
+                        card.append(entry.node);
+                        if (entry.built.labelText) highlight(entry.built, list);
+                    }
+                    wrap.append(title, card);
+                    body.append(wrap);
+                });
+                paneTitle.textContent = 'Results';
+                paneCount.textContent = total === 1 ? '1 setting' : `${total} settings`;
+                if (!total) {
+                    const empty = h('div', 'sl-sp-empty');
+                    empty.append(
+                        h('p', 'sl-sp-empty-title', { text: `No results for \u201c${bar.input.value.trim()}\u201d` }),
+                        h('p', 'sl-sp-empty-hint', { text: 'Check the spelling, or try a shorter word.' })
+                    );
+                    body.append(empty);
+                }
+            }
+            scroll.scrollTop = 0;
+            header.removeAttribute('data-scrolled');
+            this.refreshSettingsSheet();
+        };
+        const selectTab = (index, viaKeyboard = false) => {
+            if (index === current && !terms().length) return;
+            current = index;
+            this.settingsTab = schema[index].id;
+            instant = viaKeyboard;
+            bar.clear();
+            render();
+        };
+
         tabs.addEventListener('keydown', (event) => {
-            if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-            const index = tabButtons.indexOf(document.activeElement);
-            if (index < 0) return;
+            const at = tabButtons.indexOf(document.activeElement);
+            if (at < 0) return;
+            const last = tabButtons.length - 1;
+            const next = { ArrowDown: (at + 1) % tabButtons.length, ArrowUp: (at + last) % tabButtons.length, Home: 0, End: last }[event.key];
+            if (next === undefined) return;
             event.preventDefault();
             event.stopPropagation();
-            select((index + (event.key === 'ArrowRight' ? 1 : schema.length - 1)) % schema.length, true);
+            selectTab(next, true);
+            tabButtons[next].focus();
         });
-        sheet.replaceChildren(header, tabs, body);
-        sheet.setAttribute('aria-labelledby', title.id);
-        select(0);
-        this.refreshSettingsSheet();
+
+        sheet.replaceChildren(overlay);
+        sheet.setAttribute('aria-label', 'Fullscreen settings');
+        this.settingsSearch = bar;
+        render();
         window.addEventListener('spicy-lyrics-offset-changed', () => this.refreshSettingsSheet());
         window.addEventListener('player-track-changed', () => this.refreshSettingsSheet());
     }
@@ -1025,6 +1080,7 @@ export class FullscreenPlayer {
             'pointerdown',
             (event) => {
                 if (!this.isSettingsOpen()) return;
+                // The scrim closes through the modal's own overlay handler.
                 if (this.el.settings.contains(event.target) || this.el.settingsButton?.contains(event.target)) return;
                 this.toggleSettings(false);
             },
@@ -1427,35 +1483,39 @@ export class FullscreenPlayer {
     }
 
     isSettingsOpen() {
-        return Boolean(this.el.settings && !this.el.settings.hidden);
+        return Boolean(this.settingsOpen);
     }
 
     toggleSettings(force, { restoreFocus = true } = {}) {
         const sheet = this.el.settings;
         if (!sheet) return;
-        const open = force ?? sheet.hidden;
-        if (open === !sheet.hidden) return;
+        const open = force ?? !this.settingsOpen;
+        if (open === Boolean(this.settingsOpen)) return;
+        this.settingsOpen = open;
         const button = this.el.settingsButton;
+        const overlay = sheet.querySelector('.sl-modal-overlay');
         button?.setAttribute('aria-expanded', String(open));
+        window.clearTimeout(this.settingsTimer);
         if (open) {
             this.refreshSettingsSheet();
             sheet.hidden = false;
             this.overlay.classList.add('fsp-settings-open');
-            requestAnimationFrame(() => {
-                sheet.classList.add('is-open');
-                sheet.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
-            });
+            // Spicy Lyrics' PopupModal adds .Active 50 ms after attaching, which starts the entrance.
+            this.settingsTimer = window.setTimeout(() => {
+                overlay?.classList.add('Active');
+                this.settingsSearch?.input.focus({ preventScroll: true });
+            }, 50);
             this.holdAwake(true);
             return;
         }
-        sheet.classList.remove('is-open');
+        overlay?.classList.remove('Active');
+        overlay?.removeAttribute('data-peek');
         this.overlay.classList.remove('fsp-settings-open');
         this.holdAwake(false);
-        const finish = () => {
-            if (!sheet.classList.contains('is-open')) sheet.hidden = true;
-        };
-        if (reduceMotion.matches) finish();
-        else window.setTimeout(finish, 240);
+        // And its hide(): gone once the 0.22 s exit has run.
+        this.settingsTimer = window.setTimeout(() => {
+            sheet.hidden = true;
+        }, 250);
         if (restoreFocus && sheet.contains(document.activeElement)) button?.focus({ preventScroll: true });
     }
 
@@ -1580,6 +1640,16 @@ export class FullscreenPlayer {
             // The quality picker opened from the title badge closes first (events.js).
             if (document.querySelector('#fullscreen-track-title .quality-badge[aria-expanded="true"]')) return;
             if (this.isSettingsOpen()) {
+                // An open list closes first (its own handler), then a search, then the window.
+                if (document.querySelector('.sl-sp-listbox:popover-open')) return;
+                const search = this.settingsSearch;
+                if (search?.input.value) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    search.clear();
+                    search.input.dispatchEvent(new Event('input'));
+                    return;
+                }
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 this.toggleSettings(false);
@@ -1598,20 +1668,7 @@ export class FullscreenPlayer {
         }
         if (editing) return;
         if (this.isSettingsOpen() && this.el.settings.contains(target)) {
-            // Up and down walk the sheet; everything else belongs to the focused control.
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                const items = [...this.el.settings.querySelectorAll('button:not([tabindex="-1"]), select, input')].filter(
-                    (element) => element.offsetParent !== null
-                );
-                const index = items.indexOf(target);
-                const next = items[index + (event.key === 'ArrowDown' ? 1 : -1)];
-                if (next) {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                    next.focus();
-                    next.scrollIntoView({ block: 'nearest' });
-                }
-            }
+            // Everything inside the window belongs to the focused control.
             return;
         }
 

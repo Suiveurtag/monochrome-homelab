@@ -117,20 +117,6 @@ export function resetFullscreenSettings() {
     emit('*');
 }
 
-/** Replaces the layout with a preset (unlisted keys go back to their defaults) as one change. */
-export function applyFullscreenPreset(values) {
-    const stored = {};
-    for (const [key, value] of Object.entries(values)) {
-        if (valid(key, String(value))) stored[key] = String(value);
-    }
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-    } catch {
-        return;
-    }
-    emit('*');
-}
-
 // The cover style keeps writing the two settings the Settings page already shows (CD cover, 3D tilt),
 // so both places always agree.
 export function getCoverStyle() {
@@ -161,38 +147,3 @@ export function getCoverTiltAngle() {
     const value = Number(fullscreenCoverTiltDistanceSettings.getValue());
     return Number.isFinite(value) ? Math.min(30, Math.max(2, value)) : 12;
 }
-
-/** Ready-made arrangements, applied on top of the defaults. */
-export const FULLSCREEN_PRESETS = {
-    spicy: {
-        label: 'Spicy',
-        description: 'Cover and lyrics side by side, Canvas on stage',
-        coverStyle: 'tilt',
-        values: {
-            side: 'left',
-            canvasStage: 'auto',
-            showCover: 'true',
-            showMeta: 'true',
-            showTimeline: 'true',
-            showTransport: 'true',
-            showVolume: 'true',
-            showLike: 'true',
-            showActions: 'false',
-            autoHide: '0.75',
-            uiScale: '100',
-            tvMode: 'auto',
-            showClock: 'false',
-        },
-    },
-    tv: {
-        label: 'TV',
-        description: 'Big type, safe margins, remote-friendly focus and a clock',
-        values: {
-            tvMode: 'on',
-            uiScale: '125',
-            autoHide: '8',
-            showClock: 'true',
-            showActions: 'false',
-        },
-    },
-};

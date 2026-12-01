@@ -63,6 +63,7 @@ import { getTrackDisplayAlbum, getTrackPlayerCanvas } from './track-versions.js'
 import { getSpicyLyricsSetting } from './spicy-lyrics-settings.js';
 import { canvasSettings } from './canvas-settings.js';
 import { FullscreenPlayer } from './fullscreen-player.js';
+import { createNextUp } from './fullscreen-next-up.js';
 import { FullscreenCanvasStage } from './fullscreen-canvas-stage.js';
 import { getFullscreenSetting } from './fullscreen-settings.js';
 import { renderSidebarLibrary } from './sidebar.js';
@@ -1872,10 +1873,22 @@ export class UIRenderer {
         return false;
     }
 
+    // The player rises from the bottom of the screen and its layers settle one after another
+    // (fullscreen.css, "Entrance"). The class is dropped once the last row has landed.
+    playFullscreenEntrance(overlay) {
+        window.clearTimeout(this.fullscreenEntranceTimer);
+        overlay.classList.remove('fsp-entering');
+        // Restarts the keyframes when the player is reopened within the previous entrance.
+        void overlay.offsetWidth;
+        overlay.classList.add('fsp-entering');
+        this.fullscreenEntranceTimer = window.setTimeout(() => overlay.classList.remove('fsp-entering'), 1500);
+    }
+
     async showFullscreenCover(track, nextTrack, lyricsManager, activeElement, { historyMode = 'push' } = {}) {
         const overlay = document.getElementById('fullscreen-cover-overlay');
         if (!track || !overlay) return false;
 
+        overlay.classList.remove('fsp-leaving');
         const generation = ++this.fullscreenOpenGeneration;
         this.fullscreenRenderController?.abort();
         const renderController = new AbortController();
@@ -1898,6 +1911,7 @@ export class UIRenderer {
 
             // Spicy Lyrics measures its host on connection, so fullscreen must
             // participate in layout before metadata and lyrics are mounted.
+            if (!isAlreadyOpen) this.playFullscreenEntrance(overlay);
             overlay.style.display = 'flex';
             if (playerBar) playerBar.style.display = 'none';
             if (mainContent instanceof HTMLElement && !isAlreadyOpen) {
@@ -2017,18 +2031,41 @@ export class UIRenderer {
             if (!source) return '/assets/appicon.png';
             return /^(?:data:|blob:|https?:|\/)/i.test(source) ? source : this.api.getCoverUrl(source, '160');
         };
+        const nextUp = createNextUp(next);
+        signal.addEventListener('abort', () => nextUp.destroy(), { once: true });
+        const placeNextUp = () => {
+            // Up Next starts where the lyric lines start, and the lyrics fade out above it.
+            const pane = lyrics?.closest?.('.fsp-lyrics') ?? next.parentElement;
+            const paneBox = pane?.getBoundingClientRect();
+            const line = lyrics?.shadowRoot?.querySelector('.LyricsContent .line');
+            if (paneBox && line) {
+                next.style.setProperty('--fsp-next-left', `${Math.max(0, Math.round(line.getBoundingClientRect().left - paneBox.left))}px`);
+            }
+            const viewSwitch = overlay.querySelector('.fsp-viewswitch');
+            if (paneBox && viewSwitch && !viewSwitch.hidden) {
+                next.style.setProperty('--fsp-switch-end', `${Math.round(viewSwitch.getBoundingClientRect().right - paneBox.left)}px`);
+            }
+            const content = lyrics?.shadowRoot?.querySelector('.LyricsContent');
+            if (content) {
+                const room = content.getBoundingClientRect().bottom - next.getBoundingClientRect().top + 24 - 16;
+                lyrics.style.setProperty('--fsp-next-room', `${Math.max(0, Math.round(room))}px`);
+            }
+        };
         const updateNext = () => {
             const track = this.player.repeatMode === REPEAT_MODE.ONE ? null : this.player.getNextTrack?.();
             const remaining = audio.duration - audio.currentTime;
             const visible = Boolean(track && lyrics && !this.fullscreenQueueVisible && remaining > 0 && remaining <= 30 &&
                 getSpicyLyricsSetting('upNext') === 'true');
-            if (visible && next.dataset.trackId !== String(track.id)) {
-                next.dataset.trackId = String(track.id);
-                next.querySelector('img').src = coverFor(track);
-                next.querySelector('strong').textContent = getTrackTitle(track);
-                next.querySelector('small').textContent = getTrackArtists(track);
-            }
-            next.hidden = !visible;
+            nextUp.update(
+                track && {
+                    id: String(track.id),
+                    image: coverFor(track),
+                    title: getTrackTitle(track),
+                    artist: getTrackArtists(track),
+                },
+                visible
+            );
+            if (visible) placeNextUp();
             lyrics?.toggleAttribute('data-next-up', visible);
         };
         const updateQueue = (reveal = false) => {
@@ -2256,7 +2293,23 @@ export class UIRenderer {
             return false;
         }
 
-        if (animate && isVisible) {
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const wasDragged = overlay.classList.contains('fullscreen-dragging');
+        if (animate && isVisible && !wasDragged && !reducedMotion) {
+            // The entrance in reverse (fullscreen.css, "Exit"); closeFullscreenCover hides the player.
+            await new Promise((resolve) => {
+                const finish = () => {
+                    overlay.removeEventListener('animationend', handleEnd);
+                    resolve();
+                };
+                const handleEnd = (event) => {
+                    if (event.target === overlay && event.animationName === 'fsp-sheet-out') finish();
+                };
+                overlay.addEventListener('animationend', handleEnd);
+                overlay.classList.add('fsp-leaving');
+                window.setTimeout(finish, 900);
+            });
+        } else if (animate && isVisible) {
             await new Promise((resolve) => {
                 const finish = () => {
                     overlay.removeEventListener('transitionend', handleTransitionEnd);
@@ -2312,7 +2365,10 @@ export class UIRenderer {
             lyricsContent.innerHTML = '<div class="fullscreen-lyrics-empty">Lyrics appear here.</div>';
         }
         overlay.style.display = 'none';
+        window.clearTimeout(this.fullscreenEntranceTimer);
         overlay.classList.remove(
+            'fsp-entering',
+            'fsp-leaving',
             'visualizer-active',
             'ui-hidden',
             'fullscreen-paused',
