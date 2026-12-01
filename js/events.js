@@ -686,6 +686,8 @@ function setupQualityPopover(player) {
         backdrop.classList.remove('is-open');
         trigger?.classList.remove('is-floating-panel-open');
         currentTrigger?.classList.remove('is-floating-panel-open');
+        // Both badge copies (bar and fullscreen title) can carry the flag; clear them all so idle can hide them.
+        document.querySelectorAll('.quality-badge.is-floating-panel-open').forEach((badge) => badge.classList.remove('is-floating-panel-open'));
         currentTrigger?.setAttribute('aria-expanded', 'false');
         if (reduceMotion) {
             panel.hidden = true;
@@ -1123,6 +1125,7 @@ function setupPlayerActionsPopover() {
         panel.classList.remove('is-open');
         backdrop.classList.remove('is-open');
         trigger.classList.remove('is-floating-panel-open');
+        document.querySelectorAll('.quality-badge.is-floating-panel-open').forEach((badge) => badge.classList.remove('is-floating-panel-open'));
         trigger.setAttribute('aria-expanded', 'false');
         const finish = () => {
             panel.hidden = true;
