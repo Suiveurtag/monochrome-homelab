@@ -51,6 +51,7 @@ import {
 import { initializeOfflineUI } from './offline-ui.js';
 import { initializeRecommendationSignals, shuffleTracks } from './recommendation-settings.js';
 import { createUploadStorage } from './upload-storage.js';
+import { createLyricsAiPanel } from './lyrics-ai-upload.js';
 import { groupTracksByUploadDay, patchTrackMetadata, uploadDayLabel } from './upload-gallery.js';
 import { spotifyImportManager } from './spotify-import-manager.js';
 import { spotifyLikesImporter } from './spotify-likes-importer.js';
@@ -175,6 +176,13 @@ async function initializeSelfHostedUploads() {
     const stats = document.getElementById('selfhost-upload-stats');
     const selectModeButton = document.getElementById('upload-select-mode');
     if (!input || !list || !stats) return;
+
+    const lyricsAiSection = document.getElementById('upload-lyrics-ai');
+    if (lyricsAiSection) {
+        const lyricsAi = createLyricsAiPanel(lyricsAiSection);
+        window.addEventListener('upload-page-shown', () => void lyricsAi.refresh());
+        if (document.getElementById('page-upload')?.classList.contains('active')) void lyricsAi.refresh();
+    }
 
     let allTracks = [];
     const selectedIds = new Set();

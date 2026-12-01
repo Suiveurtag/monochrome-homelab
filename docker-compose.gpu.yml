@@ -1,0 +1,11 @@
+# Gives the AI lyrics service the NVIDIA GPU. Needs the NVIDIA Container Toolkit.
+# Enable with: COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml in .env
+services:
+    lyrics-ai:
+        deploy:
+            resources:
+                reservations:
+                    devices:
+                        - driver: nvidia
+                          count: 1
+                          capabilities: [gpu, utility, compute]

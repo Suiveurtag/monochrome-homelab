@@ -1,0 +1,40 @@
+# API
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
+# Autolyrics itself and its `ml` extra, without Demucs (only the RoFormer pipeline is used)
+pydantic-settings>=2.4
+mediatorx>=1.0,<1.1
+torch==2.8.0
+torchaudio==2.8.0
+soundfile>=0.12
+num2words>=0.5
+unidecode>=1.3
+numpy>=2
+pykakasi>=2.3
+transformers>=4.56,<5
+accelerate>=1.0
+beartype>=0.18.5,<0.19
+rotary-embedding-torch>=0.6.1,<0.7
+samplerate==0.1.0
+ml_collections
+einops
+julius
+diffq-fixed
+onnx
+onnx2torch-py313
+onnxruntime
+librosa
+resampy
+pydub
+audioread
+phonemizer>=3.3
+espeakng-loader
+pyphen>=0.16
+# audio-separator's own dependencies (installed with --no-deps)
+packaging
+pyyaml
+requests
+scipy>=1.13,<2
+six
+tqdm

@@ -8,6 +8,7 @@ import { pb } from './accounts/config.js';
 import { authManager } from './accounts/auth.js';
 import { initRelease, syncRelease } from './admin-release.js';
 import { initDebugConsole } from './admin-debug.js';
+import { initLyricsAiAdmin } from './lyrics-ai-admin.js';
 import { applyInstancePolicy, isAdminAccount, loadAppConfig } from './access-control.js';
 
 const escapeHtml = (value) =>
@@ -1015,6 +1016,7 @@ export const adminManager = {
 
         await ui.showPage('admin');
         bindPage();
+        initLyricsAiAdmin();
         await refreshSpicyKeyStatus();
         setSaveBarVisibility(false, { animate: false });
         showFeedback('Changes are applied to the whole instance.');

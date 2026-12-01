@@ -85,6 +85,10 @@ export default defineConfig((_options) => {
                     target: process.env.VITE_SELFHOST_IMPORTER_PROXY_TARGET || 'http://127.0.0.1:8787',
                     changeOrigin: true,
                 },
+                '/api/lyrics-ai': {
+                    target: process.env.VITE_LYRICS_AI_PROXY_TARGET || 'http://127.0.0.1:8788',
+                    changeOrigin: true,
+                },
                 '/api': {
                     target: process.env.VITE_POCKETBASE_PROXY_TARGET || 'http://127.0.0.1:8090',
                     changeOrigin: true,

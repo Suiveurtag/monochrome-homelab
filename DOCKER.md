@@ -124,6 +124,29 @@ If you are setting up a new PocketBase collection for user data, ensure it has a
 
 ---
 
+## AI lyrics (optional)
+
+The `lyrics-ai` service turns a track's audio into syllable-synced TTML with
+[Autolyrics](https://github.com/PianoNic/autolyrics). Enable it in `.env`:
+
+```bash
+COMPOSE_PROFILES=ai
+# With an NVIDIA GPU (NVIDIA Container Toolkit installed):
+COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml
+# Optional, for cards with 8 GB or more:
+# LYRICS_AI_WHISPER_MODEL=openai/whisper-large-v3-turbo
+```
+
+Run `docker compose up -d --build`, then open **Admin** and press **Download model**
+(about 6 GB, stored in `./lyrics_ai_data`). Nothing is downloaded before that, and jobs
+run with the model libraries offline. Members who may edit the catalogue can then create
+lyrics from the **Upload** page. Without a GPU it works on the CPU, much more slowly.
+
+The service code in `services/lyrics-ai` is AGPL-3.0 because it builds on Autolyrics; it
+runs as a separate process. Model weights keep their own licences, some non-commercial.
+
+---
+
 ## Portainer Deployment
 
 Portainer can deploy directly from your GitHub fork with auto-updates on push.

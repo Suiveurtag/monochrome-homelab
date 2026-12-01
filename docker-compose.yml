@@ -100,6 +100,27 @@ services:
         networks:
             - monochrome
 
+    # Optional AI lyrics (syllable-synced TTML from audio). Nothing is downloaded until an
+    # administrator asks for the model in the Admin page. For an NVIDIA GPU, add
+    # docker-compose.gpu.yml (see DOCKER.md).
+    lyrics-ai:
+        build:
+            context: services/lyrics-ai
+        image: monochrome-lyrics-ai:latest
+        # Opt-in (the image is several GB): COMPOSE_PROFILES=ai in .env
+        profiles: ['ai']
+        container_name: monochrome-lyrics-ai
+        restart: unless-stopped
+        environment:
+            POCKETBASE_URL: 'http://pocketbase:8090'
+            LYRICS_AI_WHISPER_MODEL: '${LYRICS_AI_WHISPER_MODEL:-openai/whisper-small}'
+        volumes:
+            - ./lyrics_ai_data:/data
+        depends_on:
+            - pocketbase
+        networks:
+            - monochrome
+
 networks:
     monochrome:
         name: monochrome

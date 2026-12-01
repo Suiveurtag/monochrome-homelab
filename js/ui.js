@@ -2886,6 +2886,7 @@ export class UIRenderer {
 
     async renderUploadPage() {
         await this.showPage('upload');
+        window.dispatchEvent(new CustomEvent('upload-page-shown'));
     }
 
     async uploadSelfHostedFiles(files) {

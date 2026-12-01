@@ -90,6 +90,7 @@
         <link rel="stylesheet" href="/loop-vortex.css" />
         <link rel="stylesheet" href="/sleep-nightfall.css" />
         <link rel="stylesheet" href="/admin-debug.css" />
+        <link rel="stylesheet" href="/lyrics-ai.css" />
     </head>
 
     <body>
@@ -2692,6 +2693,22 @@
                             </button>
                         </div>
 
+                        <section class="lyrics-ai-section" id="upload-lyrics-ai" aria-labelledby="upload-lyrics-ai-title" hidden>
+                            <div class="upload-section-heading">
+                                <div>
+                                    <h3 id="upload-lyrics-ai-title">AI lyrics</h3>
+                                    <span data-ai-hint></span>
+                                </div>
+                                <button class="btn-secondary upload-select-mode" type="button" data-ai-open disabled>
+                                    <use svg="!lucide/audio-lines.svg" size="17" /><span>Create lyrics</span>
+                                </button>
+                            </div>
+                            <p class="lyrics-ai-empty" data-ai-empty>
+                                Pick a track, paste its lyrics if you have them, and get them back timed syllable by syllable.
+                            </p>
+                            <ul class="lyrics-ai-jobs" data-ai-jobs></ul>
+                        </section>
+
                         <section class="upload-active-section" id="upload-active-section" hidden>
                             <div class="upload-section-heading">
                                 <div>
@@ -3817,6 +3834,20 @@
                                         <label class="admin-field" for="admin-spicy-lyrics-key"><span>API key</span><input id="admin-spicy-lyrics-key" type="password" autocomplete="new-password" placeholder="Paste a secret key" aria-describedby="admin-spicy-help" /></label>
                                         <div class="admin-spicy-actions"><button id="admin-spicy-lyrics-save" type="button" class="btn-primary">Save key</button><button id="admin-spicy-lyrics-remove" type="button" class="btn-secondary" hidden>Remove key</button></div>
                                         <p id="admin-spicy-help" class="admin-spicy-help">The key stays on the server. Lyrics are cached in each browser for up to 30 days. Provider and contributor credits are shown with the lyrics.</p>
+                                    </div>
+                                </section>
+                                <section class="admin-section admin-instance-section admin-spicy admin-lyrics-ai" aria-labelledby="admin-lyrics-ai-title">
+                                    <div class="admin-section-heading">
+                                        <div class="admin-spicy-heading">
+                                            <span class="admin-spicy-icon" aria-hidden="true"><use svg="!lucide/audio-lines.svg" size="20" /></span>
+                                            <div><h2 id="admin-lyrics-ai-title">AI lyrics</h2><p>Create syllable-synced lyrics from a track's audio, on this server.</p></div>
+                                        </div>
+                                    </div>
+                                    <div id="admin-lyrics-ai" class="admin-spicy-body">
+                                        <div id="admin-lyrics-ai-status" class="admin-spicy-status" role="status" aria-live="polite" data-state="loading"><span class="admin-spicy-status-icon" aria-hidden="true"></span><span id="admin-lyrics-ai-status-text">Checking the service…</span></div>
+                                        <progress id="admin-lyrics-ai-progress" class="lyrics-ai-progress" max="1" value="0" aria-label="Model download progress" hidden></progress>
+                                        <div class="admin-spicy-actions"><button id="admin-lyrics-ai-download" type="button" class="btn-primary" hidden><span>Download model</span></button><button id="admin-lyrics-ai-cancel" type="button" class="btn-secondary" hidden>Cancel download</button><button id="admin-lyrics-ai-remove" type="button" class="btn-secondary" hidden>Delete model</button></div>
+                                        <p class="admin-spicy-help"><span id="admin-lyrics-ai-device"></span> Built on Autolyrics. Some model weights are licensed for non-commercial use only.</p>
                                     </div>
                                 </section>
                                 <div class="admin-save-bar" hidden>

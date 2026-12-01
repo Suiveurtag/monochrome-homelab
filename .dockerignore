@@ -32,3 +32,4 @@ docker-compose*.yml
 *.log
 pb_data
 spotiflac_data
+lyrics_ai_data
