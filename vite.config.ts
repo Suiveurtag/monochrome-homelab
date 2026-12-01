@@ -144,9 +144,12 @@ export default defineConfig((_options) => {
                         'is-slid',
                         'is-morphed',
                         /^cm-/,
+                        // The fullscreen player builds some of these names at runtime (fsp-no-cover...).
+                        /^fsp-/,
+                        /^is-(?:current|leaving|spinning|rounded|open|scrubbing|previewing|paused-icon)$/,
                     ],
                     deep: [/^spicy-lyrics/, /^SpicyLyrics/, /^Lyrics/, /^track-save/],
-                    greedy: [/^lyplus-/, /sidepanel/, /side-panel/, /track-save/, /^track-queue/, /^cm-/],
+                    greedy: [/^lyplus-/, /sidepanel/, /side-panel/, /track-save/, /^track-queue/, /^cm-/, /fsp-/],
                 },
             }),
             authGatePlugin(),

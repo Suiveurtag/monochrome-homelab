@@ -3,7 +3,6 @@ services:
         build:
             context: .
             dockerfile: docker/Dockerfile
-            network: host
             args:
                 AUTH_ENABLED: 'true'
                 POCKETBASE_URL: ''
@@ -56,7 +55,6 @@ services:
         build:
             context: .
             dockerfile: services/spotiflac-importer/Dockerfile
-            network: host
             args:
                 SPOTIFLAC_REF: '7a3a50e8d5b56fc7335d5822889c499f5e76e39b'
         image: monochrome-spotiflac-importer:7.1.9
@@ -74,7 +72,6 @@ services:
         build:
             context: .
             dockerfile: docker/Dockerfile.importer.dev
-            network: host
             args:
                 SPOTIFLAC_REF: '7a3a50e8d5b56fc7335d5822889c499f5e76e39b'
         image: monochrome-spotiflac-importer-dev:7.1.9

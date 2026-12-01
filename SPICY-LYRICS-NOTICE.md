@@ -19,3 +19,13 @@ romanization uses the Kuromoji dictionary. Japanese kana can still be
 romanized while that dictionary is unavailable.
 
 [Corresponding upstream source](https://github.com/Spikerko/spicy-lyrics/tree/1c02f47cd64ed8c34bb76dd8ff00755db9d1d66f)
+
+The fullscreen Canvas Stage (`js/fullscreen-canvas-stage.js` and the stage rules
+in `fullscreen.css`: the Canvas or motion artwork playing edge to edge on the
+player side, the blurred 80px backdrop, the two-layer crossfade and the dock
+layout over it) and the artwork placement rules in `UIRenderer.decideFullscreenArtwork`
+are adapted from `CanvasImmersive.ts`, `CanvasImmersive.css` and
+`ArtworkPlacement.ts` of Spicy Lyrics revision `7c637a2`, available at
+<https://github.com/spikerko/spicy-lyrics/tree/7c637a2f5fbe60d25ca282caba9d16eeb878a72c>.
+Spotify's Canvas API, remote config and NowBar are replaced by the Canvas and
+motion artwork URLs Monochrome already knows and by the fullscreen media column.

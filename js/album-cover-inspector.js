@@ -1,3 +1,5 @@
+import { SpringTilt } from './spring-tilt.js';
+
 const SELECTOR = {
     overlay: '#album-cover-inspector',
     stage: '.album-cover-inspector-stage',
@@ -48,12 +50,9 @@ export class AlbumCoverInspector {
         this.sourceNextSibling = null;
         this.trigger = null;
         this.previousBodyOverflow = '';
-        this.springFrame = null;
-        this.springLastTime = 0;
-        this.springState = { rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, opacity: 0 };
-        this.springVelocity = { rotateX: 0, rotateY: 0, glareX: 0, glareY: 0, opacity: 0 };
-        this.springTarget = { rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, opacity: 0 };
-        this.resetTimer = null;
+        this.tilt = this.card
+            ? new SpringTilt({ surface: this.interactionSurface, card: this.card, glare: this.glare, maxAngle: 12 })
+            : null;
         this.downloadResetTimer = null;
         this.downloadSource = null;
         this.downloadTitle = 'album';
@@ -259,89 +258,23 @@ export class AlbumCoverInspector {
         this.downloadButton.title = 'Download cover';
     }
 
-    updateTilt(event) {
-        if (reduceMotion()) return;
-        window.clearTimeout(this.resetTimer);
-        const rect = this.interactionSurface.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-        const edgeDistance = Math.min(x, 1 - x, y, 1 - y);
-        const edgeFactor = Math.min(1, Math.max(0, edgeDistance / 0.15));
-
-        this.springTarget.rotateX = (0.5 - y) * 12 * 2 * edgeFactor;
-        this.springTarget.rotateY = (x - 0.5) * 12 * 2 * edgeFactor;
-        this.springTarget.glareX = (1 - x) * 100;
-        this.springTarget.glareY = (1 - y) * 100;
-        this.springTarget.opacity = edgeFactor;
-        this.startSpring();
+    get springTarget() {
+        return this.tilt?.target ?? null;
     }
 
-    startSpring() {
-        if (this.springFrame !== null) return;
-        const step = (timestamp = performance.now()) => {
-            const { springState: state, springTarget: target, springVelocity: velocity } = this;
-            const dt = this.springLastTime
-                ? Math.min(0.032, Math.max(0.001, (timestamp - this.springLastTime) / 1000))
-                : 1 / 60;
-            this.springLastTime = timestamp;
-            Object.keys(state).forEach((key) => {
-                velocity[key] += 200 * (target[key] - state[key]) * dt;
-                velocity[key] *= Math.exp(-30 * dt);
-                state[key] += velocity[key] * dt;
-            });
-            this.applyTilt(state);
+    get springState() {
+        return this.tilt?.state ?? null;
+    }
 
-            const settled = Object.keys(state).every(
-                (key) => Math.abs(target[key] - state[key]) < 0.01 && Math.abs(velocity[key]) < 0.01
-            );
-            if (settled) {
-                Object.assign(state, target);
-                Object.keys(velocity).forEach((key) => {
-                    velocity[key] = 0;
-                });
-                this.applyTilt(state);
-                this.springFrame = null;
-                this.springLastTime = 0;
-                return;
-            }
-            this.springFrame = -1;
-            const frame = requestAnimationFrame(step);
-            if (this.springFrame === -1) this.springFrame = frame;
-        };
-        this.springFrame = -1;
-        const frame = requestAnimationFrame(step);
-        if (this.springFrame === -1) this.springFrame = frame;
+    updateTilt(event) {
+        this.tilt?.update(event);
     }
 
     applyTilt(state) {
-        this.card.style.transform = `perspective(1000px) rotateX(${state.rotateX.toFixed(3)}deg) rotateY(${state.rotateY.toFixed(3)}deg)`;
-        if (this.glare) {
-            this.glare.style.background =
-                `radial-gradient(circle at ${state.glareX.toFixed(2)}% ${state.glareY.toFixed(2)}%, ` +
-                'rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.12) 10%, ' +
-                'rgba(255, 255, 255, 0.08) 20%, rgba(255, 255, 255, 0.04) 35%, ' +
-                'rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.005) 65%, transparent 80%)';
-            this.glare.style.opacity = state.opacity.toFixed(4);
-        }
+        this.tilt?.apply(state);
     }
 
     resetTilt(animate = true) {
-        const flatState = { rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, opacity: 0 };
-        window.clearTimeout(this.resetTimer);
-
-        if (!animate || reduceMotion()) {
-            cancelAnimationFrame(this.springFrame);
-            this.springFrame = null;
-            this.springLastTime = 0;
-            this.springState = { ...flatState };
-            this.springVelocity = { rotateX: 0, rotateY: 0, glareX: 0, glareY: 0, opacity: 0 };
-            this.springTarget = { ...flatState };
-            if (this.card) this.applyTilt(this.springState);
-            return;
-        }
-
-        // Keep the current pose and let the same TIDAL spring bring it back flat.
-        Object.assign(this.springTarget, flatState);
-        this.startSpring();
+        this.tilt?.reset(animate);
     }
 }

@@ -35,7 +35,6 @@ import {
     fontSettings,
     contentBlockingSettings,
     settingsUiState,
-    fullscreenCoverNoRoundSettings,
     artistBannerSettings,
 } from './storage.js';
 import { db } from './db.js';
@@ -63,6 +62,9 @@ import { AlbumCoverInspector } from './album-cover-inspector.js';
 import { getTrackDisplayAlbum, getTrackPlayerCanvas } from './track-versions.js';
 import { getSpicyLyricsSetting } from './spicy-lyrics-settings.js';
 import { canvasSettings } from './canvas-settings.js';
+import { FullscreenPlayer } from './fullscreen-player.js';
+import { FullscreenCanvasStage } from './fullscreen-canvas-stage.js';
+import { getFullscreenSetting } from './fullscreen-settings.js';
 import { renderSidebarLibrary } from './sidebar.js';
 import {
     applyTrackSaveStateToButton,
@@ -86,10 +88,6 @@ import {
     SVG_DOWNLOAD,
     SVG_MENU,
     SVG_HEART,
-    SVG_VOLUME,
-    SVG_MUTE,
-    SVG_EYE,
-    SVG_EYE_OFF,
     SVG_HEART_FILLED,
     SVG_CLOSE,
     SVG_SORT,
@@ -103,10 +101,6 @@ import {
     SVG_LINK,
     SVG_SOUNDCLOUD,
     SVG_APPLE,
-    SVG_REPEAT,
-    SVG_REPEAT_ONE,
-    SVG_PLAY_LARGE,
-    SVG_PAUSE_LARGE,
     SVG_PLUS,
     SVG_SQUARE_PEN,
     SVG_SHARE,
@@ -116,34 +110,14 @@ import {
     SVG_LEFT_ARROW,
     SVG_CLOCK,
     SVG_CHECKBOX,
-    SVG_FLUID,
-    SVG_PALETTE,
-    SVG_SUN,
-    SVG_SPICY,
     SVG_WAVES,
 } from './icons.js';
 
-const setFullscreenUIToggleIcon = (button, visualizerOnlyMode) => {
-    if (!button) return;
-    button.innerHTML = visualizerOnlyMode ? SVG_EYE(24) : SVG_EYE_OFF(24);
-};
-
 const isMobileFullscreenViewport = () => window.matchMedia('(max-width: 768px)').matches;
 
-const FULLSCREEN_BACKGROUND_MODES = [
-    { key: 'solid', label: 'Solid', icon: SVG_PALETTE },
-    { key: 'light', label: 'Light', icon: SVG_SUN },
-    { key: 'spicy', label: 'Spicy', icon: SVG_SPICY },
-    { key: 'fluid', label: 'Fluid', icon: SVG_FLUID },
-];
+const FULLSCREEN_BACKGROUND_MODES = ['solid', 'light', 'spicy', 'fluid'];
 
-const getFullscreenBackgroundMode = (mode) =>
-    FULLSCREEN_BACKGROUND_MODES.some((item) => item.key === mode) ? mode : 'fluid';
-
-const getNextFullscreenBackgroundMode = (mode) => {
-    const currentIndex = FULLSCREEN_BACKGROUND_MODES.findIndex((item) => item.key === mode);
-    return FULLSCREEN_BACKGROUND_MODES[(currentIndex + 1) % FULLSCREEN_BACKGROUND_MODES.length];
-};
+const getFullscreenBackgroundMode = (mode) => (FULLSCREEN_BACKGROUND_MODES.includes(mode) ? mode : 'fluid');
 
 const getFullscreenLyricsBackgroundMode = (renderer) => (renderer === 'spicy' ? 'spicy' : 'fluid');
 
@@ -280,9 +254,10 @@ export class UIRenderer {
         this.fullscreenLyricsVisible = true;
         this.fullscreenPlaybackStateCleanup = null;
         this.fullscreenDismissHandleCleanup = null;
-        this.fullscreenLyricsToggleCleanup = null;
-        this.fullscreenLyricsRendererToggleCleanup = null;
         this.fullscreenLyricsRenderer = 'spicy';
+        this.fullscreenStage = null;
+        this.fullscreenStageSetting = null;
+        this.fullscreenStageSuspendTimer = 0;
         this.fullscreenLyricsManager = null;
         this.fullscreenOpenGeneration = 0;
         this.fullscreenBackgroundMode = visualizerSettings.getBackgroundMode();
@@ -355,19 +330,20 @@ export class UIRenderer {
             }
         });
 
-        window.addEventListener('fullscreen-cover-settings-changed', () => {
-            const overlay = document.getElementById('fullscreen-cover-overlay');
-            const coverImage = document.getElementById('fullscreen-cover-image');
-            if (overlay && overlay.style.display === 'flex') {
-                if (fullscreenCoverNoRoundSettings.isEnabled()) {
-                    overlay.classList.add('fullscreen-cover-no-round');
-                } else {
-                    overlay.classList.remove('fullscreen-cover-no-round');
-                }
-                if (coverImage?.vanillaTilt) {
-                    coverImage.vanillaTilt.destroy();
-                }
-            }
+        this.fullscreenPlayer = new FullscreenPlayer({ ui: this, player });
+        window.addEventListener('fullscreen-background-request', async (event) => {
+            await this.applyFullscreenBackgroundMode(event.detail?.mode);
+            if (this.isFullscreenCoverOpen()) await this.updateFullscreenMetadata(this.player?.currentTrack);
+        });
+        // Canvas preferences change what the stage and the cover play.
+        for (const type of ['canvas-playback-preference-changed', 'canvas-background-source-changed']) {
+            window.addEventListener(type, () => {
+                if (this.isFullscreenCoverOpen()) void this.updateFullscreenMetadata(this.player?.currentTrack);
+            });
+        }
+        window.addEventListener('canvas-pause-behavior-changed', () => {
+            const element = this.player?.activeElement;
+            this.syncFullscreenStagePlayback(Boolean(element && !element.paused));
         });
 
         window.addEventListener('refresh-home-editors-picks', async () => {
@@ -1482,19 +1458,13 @@ export class UIRenderer {
         const videoContainer = document.getElementById('fullscreen-video-container');
         const artist = document.getElementById('fullscreen-track-artist');
 
+        if (!overlay) return;
         const isRealVideo = track.type === 'video';
         const visualizerContainer = document.getElementById('visualizer-container');
-        const backgroundButton = document.getElementById('fs-background-btn');
         overlay.classList.toggle('is-video-mode', isRealVideo);
 
-        if (backgroundButton) backgroundButton.style.display = isRealVideo ? 'none' : 'flex';
-
-        const toggleUiBtn = document.getElementById('toggle-ui-btn');
-        if (toggleUiBtn) {
-            toggleUiBtn.style.display = isRealVideo ? 'none' : 'flex';
-        }
-
         if (isRealVideo) {
+            this.fullscreenStage?.hide();
             const fsLikeBtn = document.getElementById('fs-like-btn');
             if (fsLikeBtn) {
                 await this.updateLikeState(fsLikeBtn.parentElement, 'video', track.id);
@@ -1548,7 +1518,7 @@ export class UIRenderer {
             const gifCover = !reducedMotion && /(?:\.gif(?:$|[?#])|^data:image\/gif)/i.test(animated || '')
                 ? animated
                 : '';
-            const videoCoverUrl = reducedMotion
+            const coverCandidate = reducedMotion
                 ? null
                 : (gifCover ? null : animated) || null;
             const staticCover = gifCover || artworkSources.static || '/assets/appicon.png';
@@ -1556,6 +1526,11 @@ export class UIRenderer {
                 ? staticCover
                 : this.api.getCoverUrl(staticCover, '1280');
             this.fullscreenBackgroundCoverUrl = coverUrl;
+            const placement = this.decideFullscreenArtwork?.({ canvas, motion, cover: coverCandidate }) ?? {
+                stage: null,
+                cover: coverCandidate,
+            };
+            const videoCoverUrl = placement.cover;
             this.fullscreenVideoBackground = Boolean(videoCoverUrl && canvasSettings.isEnabled() &&
                 canvasSettings.getBackgroundSource() === 'canvas' &&
                 (preferredArtwork === canvas || getSpicyLyricsSetting('motionOnStage') === 'true'));
@@ -1641,6 +1616,7 @@ export class UIRenderer {
                     currentImage.src = coverUrl;
                 }
             }
+            this.showFullscreenStage?.(placement.stage);
             if (this.fullscreenSpicyBackground) this.syncFullscreenSpicyArtwork();
             await this.applyTrackThemeColor(track, '80');
         }
@@ -1667,19 +1643,95 @@ export class UIRenderer {
         background.followVideo(follow ? video : null);
     }
 
-    updateFullscreenBackgroundButton(mode = this.fullscreenBackgroundMode, isVideoTrack = false) {
-        const button = document.getElementById('fs-background-btn');
-        if (!button) return;
+    getEffectiveFullscreenBackgroundMode(mode = this.fullscreenBackgroundMode) {
+        const saved = getFullscreenBackgroundMode(mode);
+        return isExplicitFullscreenBackgroundMode(saved) ? saved : getFullscreenLyricsBackgroundMode('spicy');
+    }
 
-        const current = FULLSCREEN_BACKGROUND_MODES.find((item) => item.key === getFullscreenBackgroundMode(mode));
-        const next = getNextFullscreenBackgroundMode(current.key);
-        const iconSize = current.key === 'spicy' ? 25 : current.key === 'fluid' ? 22 : 20;
-        button.style.display = isVideoTrack ? 'none' : 'flex';
-        button.innerHTML = current.icon(iconSize);
-        button.title = `Background: ${current.label} · Next: ${next.label}`;
-        button.setAttribute('aria-label', `Change fullscreen background. Current: ${current.label}`);
-        button.dataset.backgroundMode = current.key;
-        button.dataset.backgroundLabel = current.label;
+    // Where the Canvas or the motion artwork plays: edge to edge on the stage, on the cover, or
+    // nowhere. Adapted from Spicy Lyrics' ArtworkPlacement.ts; both URLs are known up front here,
+    // so there is no pending motion verdict to wait for.
+    decideFullscreenArtwork({ canvas, motion, cover }) {
+        const stage = this.fullscreenStage;
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const eligible =
+            Boolean(stage) &&
+            !reducedMotion &&
+            getFullscreenSetting('canvasStage') !== 'off' &&
+            this.getEffectiveFullscreenBackgroundMode() === 'spicy';
+        if (!eligible) return { stage: null, cover };
+        const isVideo = (url) => Boolean(url) && !/(?:\.gif(?:$|[?#])|^data:image\/)/i.test(url);
+        const source = (kind, url) =>
+            isVideo(url) && !stage.failedKeys.has(`${kind}:${url}`) ? { kind, key: `${kind}:${url}`, url } : null;
+        const canvasSource = source('canvas', canvas);
+        const motionSource = source('motion', motion);
+        if (!motionSource) return canvasSource ? { stage: canvasSource, cover: null } : { stage: null, cover };
+        if (canvasSource && getSpicyLyricsSetting('canvasPreference') === 'canvas') {
+            return { stage: canvasSource, cover: null };
+        }
+        if (getSpicyLyricsSetting('motionOnStage') === 'true') return { stage: motionSource, cover: null };
+        return { stage: null, cover };
+    }
+
+    ensureFullscreenStage(overlay) {
+        if (this.fullscreenStage) return this.fullscreenStage;
+        const content = overlay?.querySelector('.fsp-content');
+        if (!content) return null;
+        const stage = new FullscreenCanvasStage({
+            host: overlay,
+            before: content,
+            getMediaColumn: () => overlay.querySelector('.fsp-media'),
+            getSide: () => getFullscreenSetting('side'),
+            isCentered: () => overlay.classList.contains('lyrics-hidden') || overlay.classList.contains('fsp-stacked'),
+        });
+        // The cover background is hidden under the stage once the crossfade ends; stop rendering it.
+        stage.onShownChange = (shown) => {
+            window.clearTimeout(this.fullscreenStageSuspendTimer);
+            const background = this.fullscreenSpicyBackground;
+            if (!shown) {
+                if (this.getEffectiveFullscreenBackgroundMode() === 'spicy') background?.setActive?.(true);
+                return;
+            }
+            this.fullscreenStageSuspendTimer = window.setTimeout(() => {
+                if (stage.shown) this.fullscreenSpicyBackground?.setActive?.(false);
+            }, 900);
+        };
+        this.fullscreenStage = stage;
+        this.fullscreenStageSetting = getFullscreenSetting('canvasStage');
+        return stage;
+    }
+
+    showFullscreenStage(source) {
+        const stage = this.fullscreenStage;
+        if (!stage) return;
+        if (!source) {
+            stage.hide();
+            return;
+        }
+        const trackId = this.player?.currentTrack?.id;
+        void stage.show(source).then((ok) => {
+            if (ok || !stage.failedKeys.has(source.key) || this.fullscreenStage !== stage) return;
+            // The stage could not play it; the cover gets its chance instead.
+            if (String(this.player?.currentTrack?.id) === String(trackId)) {
+                void this.updateFullscreenMetadata(this.player.currentTrack);
+            }
+        });
+    }
+
+    syncFullscreenStagePlayback(playing) {
+        const stage = this.fullscreenStage;
+        if (!stage) return;
+        const behavior = canvasSettings.getPauseBehavior();
+        stage.setVisible(playing || behavior !== 'cover');
+        stage.setPlaying(playing || behavior === 'play');
+    }
+
+    onFullscreenLayoutChanged() {
+        this.fullscreenStage?.layout();
+        const setting = getFullscreenSetting('canvasStage');
+        if (!this.fullscreenStage || setting === this.fullscreenStageSetting) return;
+        this.fullscreenStageSetting = setting;
+        if (this.isFullscreenCoverOpen()) void this.updateFullscreenMetadata(this.player?.currentTrack);
     }
 
     async ensureFullscreenSpicyBackground(overlay) {
@@ -1717,14 +1769,13 @@ export class UIRenderer {
             if (persist) visualizerSettings.setBackgroundMode(nextMode);
             overlay.dataset.backgroundMode = nextMode;
             overlay.classList.toggle('visualizer-active', nextMode === 'light');
-            this.updateFullscreenBackgroundButton(nextMode);
+            this.fullscreenPlayer?.refreshSettingsSheet();
         };
 
         if (isVideoTrack) {
             this.visualizer?.stop();
             overlay.dataset.backgroundMode = 'solid';
             overlay.classList.remove('visualizer-active');
-            this.updateFullscreenBackgroundButton('solid', true);
             return true;
         }
 
@@ -1763,7 +1814,8 @@ export class UIRenderer {
                     background.setActive?.(false);
                     return false;
                 }
-                background.setActive?.(true);
+                // Under a showing Canvas stage the cover background is covered; keep it stopped.
+                background.setActive?.(!this.fullscreenStage?.shown);
             } catch (error) {
                 console.warn('Failed to initialize fullscreen Spicy background:', error);
             }
@@ -1830,11 +1882,6 @@ export class UIRenderer {
         const isAlreadyOpen = this.isFullscreenCoverOpen(overlay);
         const lyricsPane = document.getElementById('fullscreen-lyrics-pane');
         const lyricsContent = document.getElementById('fullscreen-lyrics-content');
-        const lyricsToggleBtn = document.getElementById('toggle-fullscreen-lyrics-btn');
-        const lyricsRendererBtn = document.getElementById('fullscreen-lyrics-renderer-btn');
-        const coverImage = document.getElementById('fullscreen-cover-image');
-        const coverCard = document.getElementById('fullscreen-artwork-card');
-        const cdRing = document.getElementById('cd-ring');
         const fullscreenAudioElement =
             activeElement || this.player?.activeElement || document.getElementById('audio-player');
         const mainContent = document.querySelector('.main-content');
@@ -1864,10 +1911,8 @@ export class UIRenderer {
             await new Promise((resolve) => requestAnimationFrame(resolve));
             if (!isCurrentRequest()) return false;
 
-            const isCdMode = visualizerSettings.isCdAlbumCoverEnabled();
-            coverImage?.classList.toggle('cd', isCdMode);
-            coverCard?.classList.toggle('cd', isCdMode);
-            cdRing?.classList.toggle('cd', isCdMode);
+            this.ensureFullscreenStage(overlay);
+            this.fullscreenPlayer?.open();
             await this.updateFullscreenMetadata(track, nextTrack);
             if (!isCurrentRequest()) return false;
 
@@ -1880,8 +1925,6 @@ export class UIRenderer {
             const showQueueOnEmpty = getSpicyLyricsSetting('showQueueWithoutLyrics') === 'true';
             if (canRenderLyrics) {
                 this.fullscreenLyricsVisible = !isAlreadyOpen || this.fullscreenLyricsVisible;
-                if (lyricsToggleBtn) lyricsToggleBtn.style.removeProperty('display');
-                if (lyricsRendererBtn) lyricsRendererBtn.style.removeProperty('display');
                 overlay.classList.remove('lyrics-unavailable');
                 clearFullscreenLyricsSync(lyricsContent);
                 lyricsElement = await renderSpicyLyricsInFullscreen(
@@ -1894,15 +1937,11 @@ export class UIRenderer {
                 if (!isCurrentRequest()) return false;
                 if (!lyricsElement) {
                     this.fullscreenLyricsVisible = restoreQueueView || showQueueOnEmpty;
-                    if (lyricsToggleBtn) lyricsToggleBtn.style.display = 'none';
-                    if (lyricsRendererBtn) lyricsRendererBtn.style.display = 'none';
                     overlay.classList.add('lyrics-unavailable');
                 }
             } else {
                 this.fullscreenLyricsVisible = false;
                 this.fullscreenLyricsManager = null;
-                if (lyricsToggleBtn) lyricsToggleBtn.style.display = 'none';
-                if (lyricsRendererBtn) lyricsRendererBtn.style.display = 'none';
                 overlay.classList.add('lyrics-unavailable');
                 if (lyricsContent) {
                     clearFullscreenLyricsSync(lyricsContent);
@@ -1915,13 +1954,8 @@ export class UIRenderer {
             });
             this.updateFullscreenLyricsVisibility(overlay);
 
-            this.setupFullscreenControls();
-            overlay.classList.toggle('fullscreen-cover-no-round', fullscreenCoverNoRoundSettings.isEnabled());
-            if (coverImage?.vanillaTilt) coverImage.vanillaTilt.destroy();
-            this.setupUIToggleButton(overlay);
-            this.setupControlsAutoHide(overlay);
+            this.fullscreenPlayer?.open();
             this.setupFullscreenDismissHandle(overlay);
-            this.setupFullscreenLyricsToggle(overlay);
 
             // Commit URL state only after the fullscreen shell and its lyrics
             // result are known to be mounted successfully.
@@ -1967,12 +2001,13 @@ export class UIRenderer {
         if (!lyricsContent || !queueContent || !audio) return;
         this.setupFullscreenTitleMotion(overlay.querySelector('.fullscreen-track-text'), signal);
         const list = queueContent.querySelector('ol');
-        const lyricsButton = overlay.querySelector('#fs-lyrics-view');
-        const queueButton = overlay.querySelector('#fs-queue-view');
+        const count = queueContent.querySelector('.fsp-queue-count');
         const syncButton = overlay.querySelector('#fs-lyrics-resync');
         const popupButton = overlay.querySelector('#fs-lyrics-popup');
         const next = overlay.querySelector('#fullscreen-next-track');
         const footer = overlay.querySelector('.fullscreen-lyrics-footer');
+        // The queue view shows this many upcoming tracks; a TV remote never scrolls further.
+        const QUEUE_LIMIT = 80;
 
         const coverFor = (track) => {
             const source = getArtworkSources({ cover: getTrackDisplayAlbum(track)?.cover || track.cover || track.image }).static;
@@ -1996,7 +2031,9 @@ export class UIRenderer {
         const updateQueue = () => {
             const queue = this.player.getCurrentQueue?.() ?? [];
             const start = Math.max(0, (this.player.currentQueueIndex ?? -1) + 1);
-            const rows = queue.slice(start).map((track, index) => {
+            const upcoming = queue.slice(start);
+            if (count) count.textContent = upcoming.length ? `${upcoming.length} ${upcoming.length === 1 ? 'song' : 'songs'}` : '';
+            const rows = upcoming.slice(0, QUEUE_LIMIT).map((track, index) => {
                 const row = document.createElement('li');
                 const button = document.createElement('button');
                 button.type = 'button';
@@ -2011,26 +2048,21 @@ export class UIRenderer {
                 const artist = document.createElement('small');
                 artist.textContent = getTrackArtists(track);
                 copy.append(title, artist);
-                button.append(cover, copy);
+                const duration = document.createElement('span');
+                duration.className = 'fsp-queue-duration';
+                duration.textContent = track.duration ? formatTime(track.duration) : '';
+                button.setAttribute('aria-label', `Play ${getTrackTitle(track)} by ${getTrackArtists(track)}`);
+                button.append(cover, copy, duration);
                 row.append(button);
                 return row;
             });
             if (!rows.length) {
                 const empty = document.createElement('li');
+                empty.className = 'fsp-queue-empty';
                 empty.textContent = 'Nothing is queued.';
                 rows.push(empty);
             }
             list.replaceChildren(...rows);
-        };
-        const updateSettings = () => {
-            for (const [setting, className] of [
-                ['portraitFullscreen', 'spicy-portrait'],
-                ['playerBelowCover', 'spicy-player-below-cover'],
-                ['groupedControls', 'spicy-group-controls'],
-            ]) {
-                overlay.classList.toggle(className, getSpicyLyricsSetting(setting) === 'true');
-            }
-            updateNext();
         };
         const updateResync = () => { syncButton.hidden = this.fullscreenQueueVisible || !lyrics?.isOffSync(); };
         const showView = (queue) => {
@@ -2040,18 +2072,25 @@ export class UIRenderer {
             lyricsContent.hidden = queue;
             queueContent.hidden = !queue;
             footer.hidden = !lyrics && !queue;
-            lyricsButton.setAttribute('aria-pressed', String(!queue));
-            queueButton.setAttribute('aria-pressed', String(queue));
-            lyricsButton.disabled = !lyrics;
             if (queue) updateQueue();
             updateNext();
             updateResync();
             this.updateFullscreenLyricsVisibility(overlay);
         };
-        this.showFullscreenQueue = () => showView(!lyrics || !this.fullscreenQueueVisible);
+        this.fullscreenShowView = showView;
+        this.toggleFullscreenQueue = () => {
+            if (overlay.classList.contains('is-video-mode')) return;
+            if (!this.fullscreenQueueVisible) {
+                showView(true);
+                return;
+            }
+            showView(false);
+            if (!lyrics) {
+                this.fullscreenLyricsVisible = false;
+                this.updateFullscreenLyricsVisibility(overlay);
+            }
+        };
         popupButton.hidden = !lyrics || !window.documentPictureInPicture;
-        lyricsButton.addEventListener('click', () => showView(false), { signal });
-        queueButton.addEventListener('click', () => showView(true), { signal });
         syncButton.addEventListener('click', () => lyrics?.resync(), { signal });
         popupButton.addEventListener('click', () => {
             void openSpicyLyricsPopup(this.player, this.fullscreenLyricsManager)
@@ -2069,7 +2108,7 @@ export class UIRenderer {
         }, { signal });
         window.addEventListener('player-repeat-changed', updateNext, { signal });
         window.addEventListener('spicy-lyrics-settings-changed', (event) => {
-            updateSettings();
+            updateNext();
             if (event.detail?.key === 'showQueueWithoutLyrics' && !lyrics && !overlay.classList.contains('is-video-mode')) {
                 const queueOn = getSpicyLyricsSetting('showQueueWithoutLyrics') === 'true';
                 showView(queueOn);
@@ -2085,7 +2124,7 @@ export class UIRenderer {
         const visible = this.fullscreenLyricsVisible;
         showView(showQueue);
         this.fullscreenLyricsVisible = visible;
-        updateSettings();
+        this.updateFullscreenLyricsVisibility(overlay);
     }
 
     setupFullscreenTitleMotion(container, signal) {
@@ -2096,10 +2135,11 @@ export class UIRenderer {
             animations.forEach((animation) => animation.cancel());
             animations = [];
             if (motion.matches || signal.aborted) return;
-            const rows = [...container.querySelectorAll('.fullscreen-marquee-text')].map((text) => ({
-                text,
-                overflow: Math.ceil(text.scrollWidth - text.parentElement.clientWidth),
-            })).filter(({ overflow }) => overflow > 1);
+            const rows = [...container.querySelectorAll('.fullscreen-marquee-text')].map((text) => {
+                const overflow = Math.ceil(text.scrollWidth - text.parentElement.clientWidth);
+                text.parentElement.classList.toggle('is-overflowing', overflow > 1);
+                return { text, overflow };
+            }).filter(({ overflow }) => overflow > 1);
             if (!rows.length) return;
             const pixelsPerSecond = 32;
             const hold = 1200;
@@ -2124,39 +2164,47 @@ export class UIRenderer {
             mutation.disconnect();
             animations.forEach((animation) => animation.cancel());
         }, { once: true });
-        document.fonts?.ready.then(refresh);
+        void document.fonts?.ready.then(refresh);
     }
 
     updateFullscreenLyricsVisibility(overlay = document.getElementById('fullscreen-cover-overlay')) {
         if (!overlay) return;
 
-        const lyricsToggleButtons = [
-            document.getElementById('toggle-fullscreen-lyrics-btn'),
-            document.getElementById('toggle-fullscreen-lyrics-mobile-btn'),
-        ].filter(Boolean);
+        const lyricsButton = document.getElementById('fsp-lyrics-btn');
+        const queueButton = document.getElementById('fsp-queue-btn');
         const lyricsUnavailable = overlay.classList.contains('lyrics-unavailable');
-        const shouldShowLyrics = this.fullscreenLyricsVisible && (!lyricsUnavailable || this.fullscreenQueueVisible);
+        const queue = Boolean(this.fullscreenQueueVisible);
+        const shouldShowLyrics = this.fullscreenLyricsVisible && (!lyricsUnavailable || queue);
         overlay.querySelector('.fullscreen-lyrics-pane')?.toggleAttribute('inert', !shouldShowLyrics);
 
         overlay.classList.toggle('lyrics-hidden', !shouldShowLyrics);
         this.updateFullscreenQualityBadgePlacement(this.player?.currentTrack, overlay);
 
-        lyricsToggleButtons.forEach((lyricsToggleBtn) => {
-            lyricsToggleBtn.classList.toggle('active', shouldShowLyrics);
-            lyricsToggleBtn.title = shouldShowLyrics ? 'Hide Lyrics' : 'Show Lyrics';
-            lyricsToggleBtn.setAttribute('aria-pressed', shouldShowLyrics ? 'true' : 'false');
-            if (lyricsUnavailable) {
-                lyricsToggleBtn.style.display = 'none';
-            } else {
-                lyricsToggleBtn.style.removeProperty('display');
-            }
-        });
+        if (lyricsButton) {
+            const on = shouldShowLyrics && !queue;
+            lyricsButton.classList.toggle('active', on);
+            lyricsButton.setAttribute('aria-pressed', String(on));
+            const label = on ? 'Hide lyrics' : 'Show lyrics';
+            lyricsButton.title = label;
+            lyricsButton.setAttribute('aria-label', label);
+            lyricsButton.hidden = lyricsUnavailable || overlay.classList.contains('is-video-mode');
+        }
+        if (queueButton) {
+            const on = shouldShowLyrics && queue;
+            queueButton.classList.toggle('active', on);
+            queueButton.setAttribute('aria-pressed', String(on));
+            const label = on ? 'Hide queue' : 'Show queue';
+            queueButton.title = label;
+            queueButton.setAttribute('aria-label', label);
+            queueButton.hidden = overlay.classList.contains('is-video-mode');
+        }
+        this.fullscreenStage?.layout();
     }
 
     toggleFullscreenLyrics(overlay = document.getElementById('fullscreen-cover-overlay')) {
         if (!overlay || overlay.classList.contains('lyrics-unavailable')) return false;
         if (this.fullscreenQueueVisible) {
-            overlay.querySelector('#fs-lyrics-view')?.click();
+            this.fullscreenShowView?.(false);
             return true;
         }
         this.fullscreenLyricsVisible = !this.fullscreenLyricsVisible;
@@ -2168,18 +2216,11 @@ export class UIRenderer {
         if (!track || !overlay) return;
 
         const title = document.getElementById('fullscreen-track-title');
-        const mobileQuality = document.getElementById('fullscreen-mobile-quality');
         if (!title) return;
 
         const qualityBadge = this.getFullscreenQualityBadgeHTML(track);
-        const useMobileBadgeOnly =
-            window.matchMedia('(max-width: 768px)').matches && overlay.classList.contains('lyrics-hidden');
-
         const label = `<span class="fullscreen-marquee-window"><span class="fullscreen-marquee-text">${escapeHtml(track.title)}</span></span>`;
-        title.innerHTML = useMobileBadgeOnly ? label : `${label} ${qualityBadge}`;
-        if (mobileQuality) {
-            mobileQuality.innerHTML = useMobileBadgeOnly ? qualityBadge : '';
-        }
+        title.innerHTML = `${label} ${qualityBadge}`;
     }
 
     async dismissFullscreenCover({ animate = true } = {}) {
@@ -2235,12 +2276,14 @@ export class UIRenderer {
         this.fullscreenSpicyViews = null;
         this.showFullscreenQueue = null;
         this.fullscreenQueueVisible = false;
+        this.fullscreenShowView = null;
+        this.toggleFullscreenQueue = null;
         overlay.classList.remove('show-fullscreen-queue', 'has-fullscreen-canvas');
-        const coverImage = document.getElementById('fullscreen-cover-image');
+        this.fullscreenPlayer?.close();
+        window.clearTimeout(this.fullscreenStageSuspendTimer);
+        this.fullscreenStage?.dispose();
+        this.fullscreenStage = null;
         const lyricsContent = document.getElementById('fullscreen-lyrics-content');
-        if (coverImage && coverImage.vanillaTilt) {
-            coverImage.vanillaTilt.destroy();
-        }
         if (lyricsContent) {
             clearFullscreenLyricsSync(lyricsContent);
             lyricsContent.innerHTML = '<div class="fullscreen-lyrics-empty">Lyrics appear here.</div>';
@@ -2249,7 +2292,6 @@ export class UIRenderer {
         overlay.classList.remove(
             'visualizer-active',
             'ui-hidden',
-            'fullscreen-cover-no-round',
             'fullscreen-paused',
             'fullscreen-dragging',
             'fullscreen-dismissing',
@@ -2316,11 +2358,6 @@ export class UIRenderer {
             }
         }
 
-        if (this.fullscreenUpdateInterval) {
-            cancelAnimationFrame(this.fullscreenUpdateInterval);
-            this.fullscreenUpdateInterval = null;
-        }
-
         if (this.visualizer) {
             this.visualizer.stop();
         }
@@ -2330,30 +2367,11 @@ export class UIRenderer {
         this.fullscreenBackgroundCoverUrl = '';
         this.fullscreenBackgroundRequestId += 1;
 
-        // Clear UI toggle button timers
-        if (this.uiToggleMouseTimer) {
-            clearTimeout(this.uiToggleMouseTimer);
-            this.uiToggleMouseTimer = null;
-        }
-
-        if (this.controlsIdleCleanup) {
-            this.controlsIdleCleanup();
-            this.controlsIdleCleanup = null;
-        }
-
         if (this.fullscreenDismissHandleCleanup) {
             this.fullscreenDismissHandleCleanup();
             this.fullscreenDismissHandleCleanup = null;
         }
 
-        if (this.fullscreenLyricsToggleCleanup) {
-            this.fullscreenLyricsToggleCleanup();
-            this.fullscreenLyricsToggleCleanup = null;
-        }
-        if (this.fullscreenLyricsRendererToggleCleanup) {
-            this.fullscreenLyricsRendererToggleCleanup();
-            this.fullscreenLyricsRendererToggleCleanup = null;
-        }
         this.fullscreenLyricsManager = null;
         return true;
     }
@@ -2393,89 +2411,6 @@ export class UIRenderer {
 
     async refreshFullscreenVisualizerState(_activeElement, options = {}) {
         return this.applyFullscreenBackgroundMode(this.fullscreenBackgroundMode, options);
-    }
-
-    setupUIToggleButton(overlay) {
-        const toggleBtn = document.getElementById('toggle-ui-btn');
-        if (!toggleBtn) return;
-
-        const updateToggleButtonIcon = () => {
-            const visualizerOnlyMode =
-                overlay.classList.contains('ui-hidden') && overlay.classList.contains('visualizer-active');
-            setFullscreenUIToggleIcon(toggleBtn, visualizerOnlyMode);
-        };
-
-        let isUIHidden = overlay.classList.contains('ui-hidden');
-        toggleBtn.classList.toggle('active', isUIHidden);
-        toggleBtn.title = isUIHidden ? 'Show UI' : 'Hide UI';
-        updateToggleButtonIcon();
-
-        // Show button
-        const showButton = () => {
-            toggleBtn.classList.add('visible');
-        };
-
-        // Hide button
-        const hideButton = () => {
-            toggleBtn.classList.remove('visible');
-        };
-
-        // Initial state: hide button if UI is hidden
-        if (isUIHidden) {
-            hideButton();
-        } else {
-            showButton();
-        }
-
-        const toggleUI = (e) => {
-            if (e) e.stopPropagation();
-            isUIHidden = !isUIHidden;
-            overlay.classList.toggle('ui-hidden', isUIHidden);
-            toggleBtn.classList.toggle('active', isUIHidden);
-            toggleBtn.title = isUIHidden ? 'Show UI' : 'Hide UI';
-            updateToggleButtonIcon();
-
-            if (isUIHidden) {
-                showButton();
-            } else {
-                showButton();
-            }
-        };
-
-        const handleMouseMove = (e) => {
-            if (!isUIHidden) return;
-            const btnRect = toggleBtn.getBoundingClientRect();
-            const nearBtn = e.clientY < 100 && Math.abs(e.clientX - (btnRect.left + btnRect.width / 2)) < 150;
-            if (nearBtn) {
-                showButton();
-            } else {
-                hideButton();
-            }
-        };
-
-        // Add event listeners
-        toggleBtn.addEventListener('click', toggleUI);
-        overlay.addEventListener('mousemove', handleMouseMove);
-        overlay.addEventListener('mouseleave', () => {
-            if (isUIHidden) {
-                hideButton();
-            }
-        });
-
-        // Store cleanup function
-        this.uiToggleCleanup = () => {
-            toggleBtn.removeEventListener('click', toggleUI);
-            overlay.removeEventListener('mousemove', handleMouseMove);
-        };
-    }
-
-    setupControlsAutoHide(overlay) {
-        if (this.controlsIdleCleanup) this.controlsIdleCleanup();
-        overlay.classList.remove('controls-idle');
-
-        this.controlsIdleCleanup = () => {
-            overlay.classList.remove('controls-idle');
-        };
     }
 
     setupFullscreenDismissHandle(overlay) {
@@ -2581,357 +2516,6 @@ export class UIRenderer {
             overlay.style.removeProperty('--fullscreen-drag-offset');
             overlay.style.removeProperty('--fullscreen-drag-progress');
         };
-    }
-
-    setupFullscreenLyricsToggle(overlay) {
-        if (this.fullscreenLyricsToggleCleanup) {
-            this.fullscreenLyricsToggleCleanup();
-            this.fullscreenLyricsToggleCleanup = null;
-        }
-
-        const toggleButtons = [
-            document.getElementById('toggle-fullscreen-lyrics-btn'),
-            document.getElementById('toggle-fullscreen-lyrics-mobile-btn'),
-        ].filter(Boolean);
-        if (toggleButtons.length === 0) return;
-
-        const handleToggle = (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            this.toggleFullscreenLyrics(overlay);
-        };
-
-        toggleButtons.forEach((toggleBtn) => toggleBtn.addEventListener('click', handleToggle));
-        this.updateFullscreenLyricsVisibility(overlay);
-
-        this.fullscreenLyricsToggleCleanup = () => {
-            toggleButtons.forEach((toggleBtn) => toggleBtn.removeEventListener('click', handleToggle));
-        };
-    }
-
-    setupFullscreenControls() {
-        const playBtn = document.getElementById('fs-play-pause-btn');
-        const prevBtn = document.getElementById('fs-prev-btn');
-        const nextBtn = document.getElementById('fs-next-btn');
-        const shuffleBtn = document.getElementById('fs-shuffle-btn');
-        const repeatBtn = document.getElementById('fs-repeat-btn');
-        const backgroundButton = document.getElementById('fs-background-btn');
-        const progressBar = document.getElementById('fs-progress-bar');
-        const progressFill = document.getElementById('fs-progress-fill');
-        const currentTimeEl = document.getElementById('fs-current-time');
-        const totalDurationEl = document.getElementById('fs-total-duration');
-        const fsLikeBtn = document.getElementById('fs-like-btn');
-        const fsDownloadBtn = document.getElementById('fs-download-btn');
-        const fsCastBtn = document.getElementById('fs-cast-btn');
-        const fsQueueBtn = document.getElementById('fs-queue-btn');
-        const artistEl = document.getElementById('fullscreen-track-artist');
-
-        if (artistEl) {
-            artistEl.style.cursor = 'pointer';
-            artistEl.onclick = () => {
-                if (this.player.currentTrack && this.player.currentTrack.artist) {
-                    this.closeFullscreenCover();
-                    navigate(`/artist/${this.player.currentTrack.artist.id}`);
-                }
-            };
-        }
-
-        let lastPausedState = null;
-        const updatePlayBtn = () => {
-            const activeEl = this.player.activeElement;
-            const isPaused = activeEl.paused;
-            if (isPaused === lastPausedState) return;
-            lastPausedState = isPaused;
-
-            if (isPaused) {
-                playBtn.innerHTML = SVG_PLAY_LARGE(32);
-            } else {
-                playBtn.innerHTML = SVG_PAUSE_LARGE(32);
-            }
-        };
-
-        updatePlayBtn();
-
-        playBtn.onclick = () => {
-            this.player.handlePlayPause();
-            updatePlayBtn();
-        };
-
-        prevBtn.onclick = () => this.player.playPrev();
-        nextBtn.onclick = () => this.player.playNext();
-
-        shuffleBtn.onclick = () => {
-            this.player.toggleShuffle();
-            shuffleBtn.classList.toggle('active', this.player.shuffleActive);
-        };
-
-        repeatBtn.onclick = async () => {
-            const mode = await this.player.toggleRepeat();
-            repeatBtn.classList.toggle('active', mode !== 0);
-            if (mode === 2) {
-                repeatBtn.innerHTML = SVG_REPEAT_ONE(24);
-            } else {
-                repeatBtn.innerHTML = SVG_REPEAT(24);
-            }
-        };
-
-        if (backgroundButton) {
-            backgroundButton.onclick = async () => {
-                const currentMode = getFullscreenBackgroundMode(this.fullscreenBackgroundMode);
-                const nextMode = getNextFullscreenBackgroundMode(currentMode);
-                await this.applyFullscreenBackgroundMode(nextMode.key);
-            };
-            this.updateFullscreenBackgroundButton(
-                this.fullscreenBackgroundMode,
-                this.player?.currentTrack?.type === 'video'
-            );
-        }
-
-        // Progress bar with drag support
-        let isFsSeeking = false;
-        let wasFsPlaying = false;
-        let lastFsSeekPosition = 0;
-
-        const updateFsSeekUI = (position) => {
-            const activeEl = this.player.activeElement;
-            if (!isNaN(activeEl.duration)) {
-                progressFill.style.width = `${position * 100}%`;
-                if (currentTimeEl) {
-                    currentTimeEl.textContent = formatTime(position * activeEl.duration);
-                }
-            }
-        };
-
-        progressBar.addEventListener('mousedown', (e) => {
-            const activeEl = this.player.activeElement;
-            isFsSeeking = true;
-            wasFsPlaying = !activeEl.paused;
-            if (wasFsPlaying) activeEl.pause();
-
-            const rect = progressBar.getBoundingClientRect();
-            const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            lastFsSeekPosition = pos;
-            updateFsSeekUI(pos);
-        });
-
-        progressBar.addEventListener(
-            'touchstart',
-            (e) => {
-                const activeEl = this.player.activeElement;
-                e.preventDefault();
-                isFsSeeking = true;
-                wasFsPlaying = !activeEl.paused;
-                if (wasFsPlaying) activeEl.pause();
-
-                const touch = e.touches[0];
-                const rect = progressBar.getBoundingClientRect();
-                const pos = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
-                lastFsSeekPosition = pos;
-                updateFsSeekUI(pos);
-            },
-            { passive: false }
-        );
-
-        document.addEventListener('mousemove', (e) => {
-            if (isFsSeeking) {
-                const rect = progressBar.getBoundingClientRect();
-                const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                lastFsSeekPosition = pos;
-                updateFsSeekUI(pos);
-            }
-        });
-
-        document.addEventListener(
-            'touchmove',
-            (e) => {
-                if (isFsSeeking) {
-                    const touch = e.touches[0];
-                    const rect = progressBar.getBoundingClientRect();
-                    const pos = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
-                    lastFsSeekPosition = pos;
-                    updateFsSeekUI(pos);
-                }
-            },
-            { passive: false }
-        );
-
-        document.addEventListener('mouseup', () => {
-            if (isFsSeeking) {
-                const activeEl = this.player.activeElement;
-                if (!isNaN(activeEl.duration)) {
-                    activeEl.currentTime = lastFsSeekPosition * activeEl.duration;
-                    if (wasFsPlaying) activeEl.play();
-                }
-                isFsSeeking = false;
-            }
-        });
-
-        document.addEventListener('touchend', () => {
-            if (isFsSeeking) {
-                const activeEl = this.player.activeElement;
-                if (!isNaN(activeEl.duration)) {
-                    activeEl.currentTime = lastFsSeekPosition * activeEl.duration;
-                    if (wasFsPlaying) activeEl.play();
-                }
-                isFsSeeking = false;
-            }
-        });
-
-        if (fsLikeBtn) {
-            fsLikeBtn.onclick = () => document.getElementById('now-playing-like-btn')?.click();
-        }
-        if (fsDownloadBtn) {
-            fsDownloadBtn.onclick = () => document.getElementById('download-current-btn')?.click();
-        }
-        if (fsCastBtn) {
-            fsCastBtn.onclick = () => document.getElementById('cast-btn')?.click();
-        }
-        if (fsQueueBtn) {
-            fsQueueBtn.onclick = () => {
-                this.showFullscreenQueue?.();
-            };
-        }
-
-        shuffleBtn.classList.toggle('active', this.player.shuffleActive);
-        const mode = this.player.repeatMode;
-        repeatBtn.classList.toggle('active', mode !== 0);
-        if (mode === 2) {
-            repeatBtn.innerHTML = SVG_REPEAT_ONE(24);
-        }
-
-        // Fullscreen volume controls
-        const fsVolumeBtn = document.getElementById('fs-volume-btn');
-        const fsVolumeBar = document.getElementById('fs-volume-bar');
-        const fsVolumeFill = document.getElementById('fs-volume-fill');
-
-        if (fsVolumeBtn && fsVolumeBar && fsVolumeFill) {
-            const updateFsVolumeUI = () => {
-                const activeEl = this.player.activeElement;
-                const { muted } = activeEl;
-                const volume = this.player.userVolume;
-                fsVolumeBtn.innerHTML = muted || volume === 0 ? SVG_MUTE(20) : SVG_VOLUME(20);
-                fsVolumeBtn.classList.toggle('muted', muted || volume === 0);
-                const effectiveVolume = muted ? 0 : volume * 100;
-                fsVolumeFill.style.setProperty('--fs-volume-level', `${effectiveVolume}%`);
-                fsVolumeFill.style.width = `${effectiveVolume}%`;
-            };
-
-            fsVolumeBtn.onclick = () => {
-                const activeEl = this.player.activeElement;
-                activeEl.muted = !activeEl.muted;
-                localStorage.setItem('muted', activeEl.muted);
-                updateFsVolumeUI();
-            };
-
-            const handleFsVolumeWheel = (e) => {
-                e.preventDefault();
-
-                const delta = e.deltaY > 0 ? -0.05 : 0.05;
-                const currentVolume = this.player.userVolume;
-                const newVolume = Math.max(0, Math.min(1, currentVolume + delta));
-
-                const activeEl = this.player.activeElement;
-                if (delta > 0 && activeEl.muted) {
-                    activeEl.muted = false;
-                    localStorage.setItem('muted', false);
-                }
-
-                this.player.setVolume(newVolume);
-                updateFsVolumeUI();
-            };
-
-            [fsVolumeBar, fsVolumeBtn].forEach((el) => {
-                if (el._fsVolumeWheelHandler) {
-                    el.removeEventListener('wheel', el._fsVolumeWheelHandler);
-                }
-                el._fsVolumeWheelHandler = handleFsVolumeWheel;
-                el.addEventListener('wheel', handleFsVolumeWheel, { passive: false });
-            });
-
-            const setFsVolume = (e) => {
-                const rect = fsVolumeBar.getBoundingClientRect();
-                const position = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                const newVolume = position;
-                this.player.setVolume(newVolume);
-                const activeEl = this.player.activeElement;
-                if (activeEl.muted && newVolume > 0) {
-                    activeEl.muted = false;
-                    localStorage.setItem('muted', false);
-                }
-                updateFsVolumeUI();
-            };
-
-            let isAdjustingFsVolume = false;
-
-            fsVolumeBar.addEventListener('mousedown', (e) => {
-                isAdjustingFsVolume = true;
-                setFsVolume(e);
-            });
-
-            fsVolumeBar.addEventListener(
-                'touchstart',
-                (e) => {
-                    e.preventDefault();
-                    isAdjustingFsVolume = true;
-                    const touch = e.touches[0];
-                    setFsVolume({ clientX: touch.clientX });
-                },
-                { passive: false }
-            );
-
-            document.addEventListener('mousemove', (e) => {
-                if (isAdjustingFsVolume) {
-                    setFsVolume(e);
-                }
-            });
-
-            document.addEventListener(
-                'touchmove',
-                (e) => {
-                    if (isAdjustingFsVolume) {
-                        const touch = e.touches[0];
-                        setFsVolume({ clientX: touch.clientX });
-                    }
-                },
-                { passive: false }
-            );
-
-            document.addEventListener('mouseup', () => {
-                isAdjustingFsVolume = false;
-            });
-
-            document.addEventListener('touchend', () => {
-                isAdjustingFsVolume = false;
-            });
-
-            this.player.activeElement.addEventListener('volumechange', updateFsVolumeUI);
-            window.addEventListener('volume-change', updateFsVolumeUI);
-            updateFsVolumeUI();
-        }
-
-        const update = () => {
-            if (document.getElementById('fullscreen-cover-overlay').style.display === 'none') return;
-
-            const activeEl = this.player.activeElement;
-            const duration = activeEl.duration || 0;
-            const current = activeEl.currentTime || 0;
-
-            if (duration > 0) {
-                // Only update progress if not currently seeking (user is dragging)
-                if (!isFsSeeking) {
-                    const percent = (current / duration) * 100;
-                    progressFill.style.width = `${percent}%`;
-                    currentTimeEl.textContent = formatTime(current);
-                }
-                totalDurationEl.textContent = formatTime(duration);
-            }
-
-            updatePlayBtn();
-            this.fullscreenUpdateInterval = requestAnimationFrame(update);
-        };
-
-        if (this.fullscreenUpdateInterval) cancelAnimationFrame(this.fullscreenUpdateInterval);
-        this.fullscreenUpdateInterval = requestAnimationFrame(update);
     }
 
     async showPage(pageId) {

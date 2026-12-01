@@ -1,0 +1,2140 @@
+/* Fullscreen player (js/fullscreen-player.js, js/fullscreen-canvas-stage.js).
+   Shaped after Spicy Lyrics' fullscreen view: the player on one side, the lyrics on the other,
+   the song's Canvas filling the player side when it has one. Sizes are in em off .fsp-content,
+   whose font size follows the interface scale, so one variable resizes the whole chrome for TVs.
+   Layout states (stacked, video, side) are grouped by feature rather than by specificity. */
+
+/* stylelint-disable no-descending-specificity */
+
+#fullscreen-cover-overlay {
+    --fsp-scale: 1;
+    --fsp-cover-scale: 1;
+    --fsp-stage-brightness: 0.8;
+    --fsp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --fsp-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --fsp-canvas-fade: 900ms;
+    --fsp-safe-top: max(env(safe-area-inset-top), clamp(1rem, 3.2vh, 2.5rem));
+    --fsp-safe-bottom: max(env(safe-area-inset-bottom), clamp(1rem, 3.6vh, 2.75rem));
+    --fsp-safe-x: max(env(safe-area-inset-left), clamp(1rem, 3vw, 3.5rem));
+    --fsp-text: #fff;
+    --fsp-text-soft: rgb(255 255 255 / 0.68);
+    --fsp-text-faint: rgb(255 255 255 / 0.46);
+    --fsp-glass: rgb(255 255 255 / 0.08);
+    --fsp-glass-strong: rgb(255 255 255 / 0.16);
+    --fsp-hairline: rgb(255 255 255 / 0.14);
+    --fullscreen-drag-progress: 0;
+
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    overflow: hidden;
+    color: var(--fsp-text);
+    background: rgb(11 13 17);
+    animation: fsp-overlay-in 360ms var(--fsp-ease);
+    -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes fsp-overlay-in {
+    from {
+        opacity: 0;
+    }
+}
+
+#fullscreen-cover-overlay[data-background-mode='solid'] {
+    background: color-mix(in srgb, var(--fs-accent, rgb(60 64 72)) 26%, rgb(8 9 12));
+}
+
+/* ---- Backgrounds: Kawarp, the visualizer, the Canvas backdrop and stage ---------------------- */
+
+#fullscreen-cover-overlay #visualizer-container,
+#fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms var(--fsp-ease);
+}
+
+#visualizer-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#fullscreen-cover-overlay[data-background-mode='light'] #visualizer-container {
+    opacity: 0.85;
+    filter: blur(8px) saturate(0.9) brightness(0.8);
+    transform: scale(1.03);
+}
+
+#fullscreen-cover-overlay.ui-hidden[data-background-mode='light'] #visualizer-container {
+    opacity: 1;
+    filter: none;
+    transform: none;
+}
+
+#fullscreen-cover-overlay[data-background-mode='spicy'] .spicy-lyrics-fullscreen-bg,
+#fullscreen-cover-overlay[data-background-mode='fluid'] .spicy-lyrics-fullscreen-bg {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg .spicy-dynamic-bg,
+#fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg .spicy-dynamic-bg-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg .spicy-dynamic-bg {
+    filter: saturate(2.5) brightness(0.58);
+    opacity: 0;
+    transition: opacity 600ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg.has-kawarp-background .spicy-dynamic-bg {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay .spicy-lyrics-fullscreen-bg .spicy-dynamic-bg-shade {
+    background:
+        linear-gradient(180deg, rgb(4 6 9 / 0.14), rgb(4 6 9 / 0.5)),
+        radial-gradient(circle at 68% 18%, rgb(255 255 255 / 0.07), transparent 34%);
+}
+
+/* Canvas backdrop: an 80px render of the frame stretched over the page. Kawarp sits below it in
+   the stacking order and fades out, which makes the crossfade. */
+#fullscreen-cover-overlay .fsp-canvas-ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--fsp-canvas-fade) var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay.fsp-canvas-active .fsp-canvas-ambient {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay.fsp-canvas-active .spicy-lyrics-fullscreen-bg {
+    opacity: 0;
+    transition-duration: var(--fsp-canvas-fade);
+}
+
+/* Stage: the player's side edge to edge, feathered only where it meets the lyrics, with eased stops
+   so the ramp leaves no visible line. js/fullscreen-canvas-stage.js sizes it over the column. */
+#fullscreen-cover-overlay .fsp-canvas-stage {
+    --fsp-stage-feather: 30vw;
+    --fsp-stage-fade:
+        transparent, rgb(0 0 0 / 0.1) calc(var(--fsp-stage-feather) * 0.18),
+        rgb(0 0 0 / 0.36) calc(var(--fsp-stage-feather) * 0.38),
+        rgb(0 0 0 / 0.85) calc(var(--fsp-stage-feather) * 0.72), #000 var(--fsp-stage-feather);
+
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    mask-image: linear-gradient(to left, var(--fsp-stage-fade));
+    transition: opacity var(--fsp-canvas-fade) var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-canvas-stage[data-fade='left'] {
+    mask-image: linear-gradient(to right, var(--fsp-stage-fade));
+}
+
+#fullscreen-cover-overlay .fsp-canvas-stage[data-fade='both'] {
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        rgb(0 0 0 / 0.1) calc(var(--fsp-stage-feather) * 0.18),
+        rgb(0 0 0 / 0.36) calc(var(--fsp-stage-feather) * 0.38),
+        rgb(0 0 0 / 0.85) calc(var(--fsp-stage-feather) * 0.72),
+        #000 var(--fsp-stage-feather),
+        #000 calc(100% - var(--fsp-stage-feather)),
+        rgb(0 0 0 / 0.85) calc(100% - var(--fsp-stage-feather) * 0.72),
+        rgb(0 0 0 / 0.36) calc(100% - var(--fsp-stage-feather) * 0.38),
+        rgb(0 0 0 / 0.1) calc(100% - var(--fsp-stage-feather) * 0.18),
+        transparent
+    );
+}
+
+/* Translucent, so the blurred backdrop carries through the video and the two read as one surface. */
+#fullscreen-cover-overlay.fsp-canvas-active .fsp-canvas-stage {
+    opacity: 0.78;
+}
+
+#fullscreen-cover-overlay .fsp-canvas-frame {
+    position: absolute;
+    inset: 0;
+}
+
+#fullscreen-cover-overlay .fsp-canvas-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--fsp-canvas-fade) var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-canvas-layer.is-current {
+    z-index: 1;
+    opacity: 1;
+}
+
+/* The outgoing loop holds under the incoming one, so a song change never shows the backdrop. */
+#fullscreen-cover-overlay .fsp-canvas-layer.is-leaving {
+    opacity: 1;
+    transition: none;
+}
+
+#fullscreen-cover-overlay .fsp-canvas-layer > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    /* Faces sit in the upper half of most canvases; a centered crop cuts them off. */
+    object-position: 50% 40%;
+}
+
+#fullscreen-cover-overlay .fsp-canvas-layer[data-source='motion'] > video {
+    object-position: 50% 50%;
+}
+
+/* A black veil at 1 - b over the frame is brightness(b) without a filter pass per video frame. */
+#fullscreen-cover-overlay .fsp-canvas-layer::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: #000;
+    opacity: calc(1 - var(--fsp-stage-brightness));
+    transition: opacity 600ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay.fsp-idle .fsp-canvas-layer::after {
+    opacity: calc(1 - min(1, var(--fsp-stage-brightness) + 0.12));
+}
+
+/* Keeps the dock legible over bright frames. */
+#fullscreen-cover-overlay .fsp-canvas-frame::after {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    content: '';
+    background: linear-gradient(to top, rgb(0 0 0 / 0.62) 0%, rgb(0 0 0 / 0.5) 26%, transparent 56%);
+}
+
+/* ---- Content shell ------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-content {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    font-size: calc(16px * var(--fsp-scale));
+    transition:
+        transform 280ms var(--fsp-ease),
+        opacity 280ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay.fullscreen-dragging .fsp-content {
+    transform: translateY(var(--fullscreen-drag-offset, 0));
+    opacity: calc(1 - var(--fullscreen-drag-progress) * 0.35);
+    transition: none;
+}
+
+#fullscreen-cover-overlay.fullscreen-dismissing .fsp-content {
+    transform: translateY(calc(100% + 3rem));
+    opacity: 0;
+}
+
+#fullscreen-cover-overlay.fsp-idle,
+#fullscreen-cover-overlay.fsp-idle * {
+    cursor: none;
+}
+
+#fullscreen-video-container {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+}
+
+#fullscreen-video-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#fullscreen-cover-overlay.is-video-mode #fullscreen-video-container {
+    display: flex;
+}
+
+#fullscreen-dismiss-handle {
+    position: absolute;
+    top: calc(0.5rem + env(safe-area-inset-top));
+    left: 50%;
+    z-index: 6;
+    display: none;
+    width: 4rem;
+    height: 1.4rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+    transform: translateX(-50%);
+}
+
+#fullscreen-dismiss-handle::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.6rem;
+    height: 0.3rem;
+    content: '';
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.32);
+    transform: translate(-50%, -50%);
+}
+
+/* ---- Toolbar --------------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-toolbar {
+    position: absolute;
+    top: var(--fsp-safe-top);
+    left: var(--fsp-safe-x);
+    z-index: 5;
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    transition:
+        opacity 420ms var(--fsp-ease),
+        translate 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-toolbar {
+    right: var(--fsp-safe-x);
+    left: auto;
+    flex-direction: row-reverse;
+}
+
+#fullscreen-cover-overlay .fsp-tool {
+    display: grid;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    padding: 0;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 999px;
+    color: rgb(255 255 255 / 0.86);
+    background: rgb(255 255 255 / 0.05);
+    backdrop-filter: blur(14px) saturate(1.4);
+    cursor: pointer;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        border-color 160ms ease,
+        scale 220ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-tool[hidden] {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-tool svg {
+    width: 1.2em;
+    height: 1.2em;
+}
+
+#fullscreen-cover-overlay .fsp-tool:active {
+    scale: 0.92;
+}
+
+#fullscreen-cover-overlay .fsp-tool.active,
+#fullscreen-cover-overlay .fsp-tool[aria-expanded='true'],
+#fullscreen-cover-overlay .fsp-tool[aria-pressed='true'] {
+    color: #111;
+    border-color: transparent;
+    background: rgb(255 255 255 / 0.92);
+}
+
+/* Grouped: one capsule, the buttons sit inside it. */
+#fullscreen-cover-overlay.fsp-grouped-tools .fsp-toolbar {
+    gap: 0.15em;
+    padding: 0.3em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 999px;
+    background: rgb(20 22 28 / 0.36);
+    backdrop-filter: blur(18px) saturate(1.5);
+}
+
+#fullscreen-cover-overlay.fsp-grouped-tools .fsp-tool {
+    width: 2.5em;
+    height: 2.5em;
+    border-color: transparent;
+    background: transparent;
+    backdrop-filter: none;
+}
+
+#fullscreen-cover-overlay.fsp-grouped-tools .fsp-tool:is(.active, [aria-expanded='true'], [aria-pressed='true']) {
+    background: rgb(255 255 255 / 0.92);
+}
+
+#fullscreen-cover-overlay .fsp-clock {
+    position: absolute;
+    top: var(--fsp-safe-top);
+    right: var(--fsp-safe-x);
+    z-index: 4;
+    display: block;
+    font-size: 1.9em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.82);
+    text-shadow: 0 1px 18px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-clock {
+    right: auto;
+    left: var(--fsp-safe-x);
+}
+
+#fullscreen-cover-overlay.fsp-no-clock .fsp-clock {
+    display: none;
+}
+
+/* ---- Layout grid ----------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-layout {
+    --fsp-column: calc(min(30vw, 50vh) * var(--fsp-cover-scale));
+    --fsp-dock-width: max(var(--fsp-column), 26em);
+
+    position: absolute;
+    inset: calc(var(--fsp-safe-top) + 3.5em) var(--fsp-safe-x) var(--fsp-safe-bottom);
+    display: grid;
+    grid-template-areas: 'media lyrics';
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 4vw, 5rem);
+    transition:
+        grid-template-columns 520ms var(--fsp-ease-in-out),
+        column-gap 520ms var(--fsp-ease-in-out);
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-layout {
+    grid-template-areas: 'lyrics media';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+}
+
+#fullscreen-cover-overlay.lyrics-hidden .fsp-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    column-gap: 0;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'].lyrics-hidden .fsp-layout {
+    grid-template-columns: minmax(0, 0fr) minmax(0, 1fr);
+}
+
+/* ---- Media column: cover and dock -------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-media {
+    grid-area: media;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* The cover fills the space above the dock; the dock rests on the bottom edge. */
+#fullscreen-cover-overlay .fsp-art {
+    position: relative;
+    display: grid;
+    flex: 1 1 auto;
+    place-items: center;
+    width: 100%;
+    min-height: 0;
+    transition:
+        opacity var(--fsp-canvas-fade) var(--fsp-ease),
+        scale var(--fsp-canvas-fade) var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-art-surface {
+    position: relative;
+    width: min(var(--fsp-column), 100%);
+    max-height: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.35em;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow:
+        0 0.2em 0.6em rgb(0 0 0 / 0.18),
+        0 1.6em 4.5em rgb(0 0 0 / 0.42);
+    transform-style: preserve-3d;
+    transition:
+        border-radius 420ms var(--fsp-ease),
+        box-shadow 420ms var(--fsp-ease),
+        width 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-art.is-rounded .fsp-art-surface {
+    border-radius: 1em;
+}
+
+#fullscreen-cover-overlay .fsp-art-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+#fullscreen-cover-overlay .fsp-art-glare,
+#fullscreen-cover-overlay .fsp-art-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* 3D tilt: the TIDAL spring in js/spring-tilt.js writes the transform and the glare. */
+#fullscreen-cover-overlay .fsp-art[data-cover-style='tilt'] .fsp-art-surface {
+    will-change: transform;
+    transition:
+        border-radius 420ms var(--fsp-ease),
+        width 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-art[data-cover-style='tilt'] .fsp-art-glare {
+    z-index: 2;
+    mix-blend-mode: soft-light;
+}
+
+/* CD: a disc with a spindle hole, grooves catching the light, spinning while the song plays. */
+#fullscreen-cover-overlay .fsp-art[data-cover-style='cd'] .fsp-art-surface {
+    border-radius: 50%;
+    mask-image: radial-gradient(circle at center, transparent 0 7.2%, #000 calc(7.2% + 0.5px));
+    box-shadow: none;
+    filter: drop-shadow(0 1.4em 3em rgb(0 0 0 / 0.45));
+}
+
+#fullscreen-cover-overlay .fsp-art[data-cover-style='cd'] .fsp-art-disc {
+    z-index: 1;
+    background:
+        radial-gradient(circle at center, rgb(255 255 255 / 0.55) 0 7.4%, transparent 7.6% 15.5%, rgb(0 0 0 / 0.2) 15.7% 16.4%, transparent 16.6%),
+        repeating-radial-gradient(circle at center, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+        conic-gradient(
+            from 20deg,
+            transparent 0deg,
+            rgb(255 255 255 / 0.16) 30deg,
+            transparent 70deg,
+            transparent 180deg,
+            rgb(255 255 255 / 0.12) 215deg,
+            transparent 255deg
+        );
+    opacity: 1;
+    mix-blend-mode: screen;
+}
+
+#fullscreen-cover-overlay .fsp-art.is-spinning .fsp-art-media {
+    animation: fsp-disc-spin 9s linear infinite;
+    animation-play-state: paused;
+}
+
+#fullscreen-cover-overlay.fsp-playing .fsp-art.is-spinning .fsp-art-media {
+    animation-play-state: running;
+}
+
+@keyframes fsp-disc-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+/* The cover dissolves into the Canvas stage instead of sitting on top of it. */
+#fullscreen-cover-overlay.fsp-canvas-active .fsp-art {
+    opacity: 0;
+    scale: 1.04;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay.fsp-no-cover .fsp-art {
+    display: none;
+}
+
+/* ---- Dock ------------------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-dock {
+    --fsp-transport-height: 3.6em;
+    --fsp-actions-height: 2.6em;
+    --fsp-dock-gap: 0.9em;
+
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--fsp-dock-gap);
+    width: min(var(--fsp-dock-width), 100%);
+    padding-top: 1.6em;
+}
+
+/* Under the cover: the cover and the dock sit together in the middle of the column. */
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active) .fsp-media {
+    justify-content: center;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active) .fsp-art {
+    flex: 0 1 auto;
+}
+
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active) .fsp-art-surface {
+    width: min(var(--fsp-column), 100%, 52vh);
+}
+
+/* Over the Canvas the dock reads like a video player: pinned to the stage's outer corner. */
+#fullscreen-cover-overlay.fsp-canvas-active .fsp-media {
+    align-items: flex-start;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'].fsp-canvas-active .fsp-media {
+    align-items: flex-end;
+}
+
+#fullscreen-cover-overlay.fsp-canvas-active .fsp-dock {
+    width: min(max(var(--fsp-column) * 1.1, 26em), 100%);
+}
+
+#fullscreen-cover-overlay .fsp-meta {
+    min-width: 0;
+    transition:
+        opacity 420ms var(--fsp-ease),
+        translate 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fullscreen-track-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    min-width: 0;
+}
+
+#fullscreen-cover-overlay #fullscreen-track-title {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.65em;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--fsp-text);
+}
+
+#fullscreen-cover-overlay #fullscreen-track-artist {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 1.05em;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+    color: var(--fsp-text-soft);
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay #fullscreen-track-artist.is-overflowing {
+    mask-image: linear-gradient(to right, transparent, #000 0.6em, #000 calc(100% - 1.5em), transparent);
+}
+
+#fullscreen-cover-overlay #fullscreen-track-artist:hover {
+    color: var(--fsp-text);
+}
+
+#fullscreen-cover-overlay .fullscreen-marquee-window {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* Only a title that runs past its box fades at the edge (set by the marquee in ui.js). */
+#fullscreen-cover-overlay .fullscreen-marquee-window.is-overflowing {
+    mask-image: linear-gradient(to right, transparent, #000 0.6em, #000 calc(100% - 1.5em), transparent);
+}
+
+#fullscreen-cover-overlay .fullscreen-marquee-text {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+#fullscreen-cover-overlay #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge) {
+    flex: 0 0 auto;
+    font-size: 0.42em;
+}
+
+#fullscreen-cover-overlay.fsp-no-quality #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge) {
+    display: none !important;
+}
+
+#fullscreen-cover-overlay.fsp-no-meta .fsp-meta {
+    display: none;
+}
+
+/* Timeline: bar on top, both times under it, like a video player. */
+#fullscreen-cover-overlay .fsp-timeline {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 0.45em;
+    transition:
+        opacity 420ms var(--fsp-ease),
+        translate 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-track-shell {
+    position: relative;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    height: 0.9em;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-bar {
+    position: relative;
+    width: 100%;
+    height: 0.3em;
+    overflow: visible;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.2);
+    cursor: pointer;
+    transition:
+        height 200ms var(--fsp-ease),
+        background-color 200ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-bar::before {
+    position: absolute;
+    inset: -0.7em 0;
+    content: '';
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-bar:is(:hover, .is-scrubbing, :focus-visible) {
+    height: 0.55em;
+    background: rgb(255 255 255 / 0.26);
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-fill,
+#fullscreen-cover-overlay .fsp-timeline .progress-hover-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-fill {
+    z-index: 1;
+    background: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-fill::after {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-hover-fill {
+    z-index: 0;
+    background: rgb(255 255 255 / 0.32);
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-bar.is-previewing .progress-hover-fill {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-hover-time {
+    position: absolute;
+    bottom: calc(100% + 0.55em);
+    left: 0;
+    z-index: 3;
+    padding: 0.3em 0.5em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 0.45em;
+    font-size: 0.72em;
+    font-weight: 650;
+    line-height: 1;
+    color: #fff;
+    background: rgb(18 20 26 / 0.86);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 0.3em) scale(0.94);
+    transition:
+        opacity 140ms ease,
+        transform 180ms var(--ease-out-back);
+}
+
+#fullscreen-cover-overlay .fsp-timeline .progress-track-shell:has(.progress-bar.is-previewing) .progress-hover-time {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+#fullscreen-cover-overlay .fsp-time {
+    font-size: 0.78em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--fsp-text-faint);
+}
+
+#fullscreen-cover-overlay .fsp-time-total {
+    text-align: right;
+}
+
+#fullscreen-cover-overlay.fsp-no-timeline .fsp-timeline {
+    display: none;
+}
+
+/* Transport: like on the left, playback in the middle, volume on the right. */
+#fullscreen-cover-overlay .fsp-transport {
+    display: flex;
+    gap: 0.4em;
+    align-items: center;
+    height: var(--fsp-transport-height);
+    transition:
+        opacity 420ms var(--fsp-ease),
+        translate 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-transport-start,
+#fullscreen-cover-overlay .fsp-transport-end {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+#fullscreen-cover-overlay .fsp-transport-main {
+    display: flex;
+    flex: 1 0 auto;
+    gap: 0.3em;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Without volume, the playback row centres on the dock. */
+#fullscreen-cover-overlay.fsp-no-volume .fsp-transport-end,
+#fullscreen-cover-overlay.fsp-no-like .fsp-transport-start {
+    flex-basis: 2.6em;
+}
+
+#fullscreen-cover-overlay .fsp-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.6em;
+    height: 2.6em;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    color: rgb(255 255 255 / 0.84);
+    background: transparent;
+    cursor: pointer;
+    transition:
+        color 160ms ease,
+        background-color 160ms ease,
+        scale 200ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-button svg {
+    width: 1.4em;
+    height: 1.4em;
+    transform-origin: center;
+}
+
+#fullscreen-cover-overlay .fsp-button:active {
+    scale: 0.9;
+}
+
+#fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn).active {
+    color: #fff;
+}
+
+/* The active state is a dot under the glyph, as on the player bar. */
+#fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn)::after {
+    position: absolute;
+    bottom: 0.18em;
+    left: 50%;
+    width: 0.26em;
+    height: 0.26em;
+    content: '';
+    border-radius: 50%;
+    background: currentcolor;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4);
+    transition:
+        opacity 160ms ease,
+        transform 260ms var(--ease-out-back);
+}
+
+#fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn).active::after {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+#fullscreen-cover-overlay :is(#fs-shuffle-btn, #fs-repeat-btn):not(.active) {
+    color: rgb(255 255 255 / 0.6);
+}
+
+#fullscreen-cover-overlay .fsp-play {
+    width: 3.6em;
+    height: 3.6em;
+    color: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-play .morph-play-icon {
+    width: 2.2em;
+    height: 2.2em;
+}
+
+#fullscreen-cover-overlay #fs-like-btn svg {
+    width: 1.55em;
+    height: 1.55em;
+}
+
+#fullscreen-cover-overlay.fsp-no-like #fs-like-btn {
+    visibility: hidden;
+}
+
+#fullscreen-cover-overlay.fsp-no-transport .fsp-transport {
+    display: none;
+}
+
+/* Volume: the elastic slider from the player bar; js/elastic-volume.js drives its size. */
+#fullscreen-cover-overlay .fsp-volume {
+    display: flex;
+    gap: 0.35em;
+    align-items: center;
+    min-width: 0;
+}
+
+#fullscreen-cover-overlay #fs-volume-btn {
+    flex: 0 0 auto;
+    width: 2.2em;
+    height: 2.2em;
+}
+
+#fullscreen-cover-overlay #fs-volume-btn svg {
+    width: 1.2em;
+    height: 1.2em;
+}
+
+#fullscreen-cover-overlay .fsp-volume-bar {
+    position: relative;
+    flex: 0 1 5.5em;
+    width: 5.5em;
+    min-width: 2.5em;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.22);
+    cursor: grab;
+    opacity: 0.7;
+    touch-action: none;
+}
+
+#fullscreen-cover-overlay .fsp-volume-bar[data-dragging] {
+    cursor: grabbing;
+}
+
+#fullscreen-cover-overlay .fsp-volume-bar::before {
+    position: absolute;
+    inset: -0.7em 0;
+    content: '';
+}
+
+#fullscreen-cover-overlay .fsp-volume-fill,
+#fullscreen-cover-overlay .fsp-volume-hover-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay .fsp-volume-fill {
+    z-index: 1;
+    overflow: hidden;
+    background: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-volume-hover-fill {
+    width: 0;
+    background: rgb(255 255 255 / 0.32);
+    opacity: 0;
+    transition: opacity 100ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-volume-bar.is-previewing .fsp-volume-hover-fill {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay #fs-volume-slider {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay .fsp-volume-bar:focus-within {
+    outline: 2px solid rgb(255 255 255 / 0.85);
+    outline-offset: 4px;
+}
+
+#fullscreen-cover-overlay.fsp-no-volume .fsp-volume {
+    visibility: hidden;
+}
+
+/* Extra actions: download, cast and the video quality menu. */
+#fullscreen-cover-overlay .fsp-actions {
+    display: flex;
+    gap: 0.4em;
+    align-items: center;
+    justify-content: center;
+    height: var(--fsp-actions-height);
+    transition: opacity 420ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-actions .fsp-button {
+    width: 2.3em;
+    height: 2.3em;
+    color: rgb(255 255 255 / 0.62);
+}
+
+#fullscreen-cover-overlay .fsp-actions .fsp-button svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+
+#fullscreen-cover-overlay.fsp-no-actions .fsp-actions {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-quality {
+    position: relative;
+}
+
+#fullscreen-cover-overlay .fs-quality-btn {
+    display: flex;
+    gap: 0.3em;
+    width: auto;
+    padding: 0 0.7em;
+    font-size: 0.8em;
+    font-weight: 650;
+}
+
+#fullscreen-cover-overlay .fs-quality-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5em);
+    z-index: 10;
+    min-width: 8em;
+    padding: 0.3em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 0.7em;
+    background: rgb(18 20 26 / 0.94);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 1em 2.5em rgb(0 0 0 / 0.45);
+}
+
+#fullscreen-cover-overlay .fs-quality-option {
+    display: block;
+    width: 100%;
+    padding: 0.55em 0.8em;
+    border: 0;
+    border-radius: 0.45em;
+    font-size: 0.85em;
+    text-align: left;
+    color: #fff;
+    background: transparent;
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fs-quality-option:hover {
+    background: var(--fsp-glass);
+}
+
+#fullscreen-cover-overlay .fs-quality-option.active {
+    color: #111;
+    background: #fff;
+}
+
+/* ---- Hover and focus ---------------------------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+    #fullscreen-cover-overlay .fsp-tool:hover {
+        color: #fff;
+        border-color: rgb(255 255 255 / 0.26);
+        background: rgb(255 255 255 / 0.14);
+    }
+
+    #fullscreen-cover-overlay .fsp-tool:is(.active, [aria-expanded='true'], [aria-pressed='true']):hover {
+        color: #000;
+        background: #fff;
+    }
+
+    #fullscreen-cover-overlay .fsp-button:hover {
+        color: #fff;
+        background: rgb(255 255 255 / 0.1);
+    }
+
+    #fullscreen-cover-overlay .fsp-play:hover {
+        background: transparent;
+        scale: 1.06;
+    }
+}
+
+#fullscreen-cover-overlay :is(.fsp-tool, .fsp-button, .progress-bar):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* ---- Idle: the chrome steps aside and the title settles into its place ------------------------- */
+
+#fullscreen-cover-overlay.fsp-idle .fsp-toolbar {
+    opacity: 0;
+    translate: 0 -0.6em;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay.fsp-idle :is(.fsp-transport, .fsp-actions) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* At the bottom of the column, the title and timeline drop into the room the controls leave. */
+#fullscreen-cover-overlay.fsp-idle:not(.fsp-dock-below-cover, .fsp-stacked) :is(.fsp-meta, .fsp-timeline),
+#fullscreen-cover-overlay.fsp-idle.fsp-canvas-active:not(.fsp-stacked) :is(.fsp-meta, .fsp-timeline) {
+    translate: 0 calc(var(--fsp-transport-height) + var(--fsp-actions-height) + var(--fsp-dock-gap) * 2);
+}
+
+#fullscreen-cover-overlay.fsp-idle.fsp-no-actions:not(.fsp-dock-below-cover, .fsp-stacked) :is(.fsp-meta, .fsp-timeline),
+#fullscreen-cover-overlay.fsp-idle.fsp-no-actions.fsp-canvas-active:not(.fsp-stacked) :is(.fsp-meta, .fsp-timeline) {
+    translate: 0 calc(var(--fsp-transport-height) + var(--fsp-dock-gap));
+}
+
+/* Hidden interface: only the background and the button that brings it back. */
+#fullscreen-cover-overlay.ui-hidden :is(.fsp-layout, .fsp-clock) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay.ui-hidden .fsp-tool:not(#toggle-ui-btn) {
+    display: none;
+}
+
+#fullscreen-cover-overlay.ui-hidden.fsp-grouped-tools .fsp-toolbar {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+}
+
+#fullscreen-cover-overlay.ui-hidden.fsp-canvas-active .fsp-canvas-stage {
+    opacity: 1;
+}
+
+#fullscreen-cover-overlay.ui-hidden .fsp-canvas-layer::after,
+#fullscreen-cover-overlay.ui-hidden .fsp-canvas-frame::after {
+    opacity: 0;
+}
+
+/* ---- Lyrics and queue -------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-lyrics {
+    position: relative;
+    grid-area: lyrics;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    margin-top: -3.5em;
+    overflow: hidden;
+    opacity: 1;
+    transition:
+        opacity 320ms var(--fsp-ease),
+        translate 420ms var(--fsp-ease),
+        visibility 0s linear 0s;
+}
+
+#fullscreen-cover-overlay.lyrics-hidden .fsp-lyrics {
+    opacity: 0;
+    translate: 2em 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 240ms var(--fsp-ease),
+        translate 320ms var(--fsp-ease),
+        visibility 0s linear 320ms;
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'].lyrics-hidden .fsp-lyrics {
+    translate: -2em 0;
+}
+
+#fullscreen-cover-overlay .fullscreen-lyrics-content {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: transparent;
+}
+
+#fullscreen-cover-overlay .fullscreen-lyrics-content > spicy-lyrics {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: transparent;
+}
+
+#fullscreen-cover-overlay .fullscreen-lyrics-content[hidden] {
+    display: none;
+}
+
+#fullscreen-cover-overlay :is(.fullscreen-lyrics-empty, .lyrics-loading, .lyrics-error) {
+    padding: clamp(4rem, 16vh, 8rem) 0 0;
+    font-size: 1.6em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--fsp-text-faint);
+    background: none;
+    border: 0;
+}
+
+#fullscreen-cover-overlay .fsp-queue {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 3.5em;
+}
+
+#fullscreen-cover-overlay .fsp-queue[hidden] {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-queue-header {
+    display: flex;
+    gap: 0.8em;
+    align-items: baseline;
+    padding: 0 0.5em 0.8em;
+}
+
+#fullscreen-cover-overlay .fsp-queue-header h2 {
+    margin: 0;
+    font-size: 2em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+#fullscreen-cover-overlay .fsp-queue-count {
+    font-size: 0.95em;
+    font-weight: 600;
+    color: var(--fsp-text-faint);
+}
+
+#fullscreen-cover-overlay .fsp-queue ol {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.15em;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 4em;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 5em), transparent);
+}
+
+#fullscreen-cover-overlay .fsp-queue ol button {
+    display: grid;
+    grid-template-columns: 3.2em minmax(0, 1fr) auto;
+    gap: 0.9em;
+    align-items: center;
+    width: 100%;
+    padding: 0.5em;
+    border: 0;
+    border-radius: 0.8em;
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-queue ol button:is(:hover, :focus-visible) {
+    background: var(--fsp-glass);
+    outline: none;
+}
+
+#fullscreen-cover-overlay .fsp-queue ol button:focus-visible {
+    box-shadow: inset 0 0 0 2px #fff;
+}
+
+#fullscreen-cover-overlay .fsp-queue img {
+    width: 3.2em;
+    height: 3.2em;
+    border-radius: 0.45em;
+    object-fit: cover;
+    background: var(--fsp-glass);
+}
+
+#fullscreen-cover-overlay .fsp-queue button > span:not(.fsp-queue-duration) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    min-width: 0;
+}
+
+#fullscreen-cover-overlay .fsp-queue :is(strong, small) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#fullscreen-cover-overlay .fsp-queue strong {
+    font-size: 1.05em;
+    font-weight: 650;
+}
+
+#fullscreen-cover-overlay .fsp-queue small {
+    font-size: 0.88em;
+    color: var(--fsp-text-soft);
+}
+
+#fullscreen-cover-overlay .fsp-queue-duration {
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fsp-text-faint);
+}
+
+#fullscreen-cover-overlay .fsp-queue-empty {
+    padding: 1em 0.5em;
+    color: var(--fsp-text-faint);
+}
+
+/* Footer: the next track card and the button that scrolls back to the sung line. */
+#fullscreen-cover-overlay .fsp-lyrics-footer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+#fullscreen-cover-overlay .fsp-lyrics-footer[hidden] {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-lyrics-footer > * {
+    pointer-events: auto;
+}
+
+#fullscreen-cover-overlay .fsp-next {
+    display: flex;
+    gap: 0.7em;
+    align-items: center;
+    max-width: 22em;
+    padding: 0.45em 1em 0.45em 0.45em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 999px;
+    background: rgb(20 22 28 / 0.5);
+    backdrop-filter: blur(18px) saturate(1.4);
+    animation: fsp-next-in 520ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-next[hidden] {
+    display: none;
+}
+
+@keyframes fsp-next-in {
+    from {
+        opacity: 0;
+        translate: 0 0.8em;
+    }
+}
+
+#fullscreen-cover-overlay .fsp-next img {
+    width: 2.5em;
+    height: 2.5em;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#fullscreen-cover-overlay .fsp-next > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+#fullscreen-cover-overlay .fsp-next .label {
+    font-size: 0.66em;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fsp-text-faint);
+}
+
+#fullscreen-cover-overlay .fsp-next :is(strong, small) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#fullscreen-cover-overlay .fsp-next strong {
+    font-size: 0.92em;
+}
+
+#fullscreen-cover-overlay .fsp-next small {
+    font-size: 0.8em;
+    color: var(--fsp-text-soft);
+}
+
+#fullscreen-cover-overlay .fsp-resync {
+    display: grid;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 50%;
+    color: #fff;
+    background: rgb(20 22 28 / 0.5);
+    backdrop-filter: blur(18px);
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-resync[hidden] {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-resync svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+
+/* ---- Settings sheet ----------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay .fsp-settings {
+    position: absolute;
+    top: var(--fsp-safe-top);
+    right: var(--fsp-safe-x);
+    bottom: var(--fsp-safe-bottom);
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    width: min(25em, calc(100vw - 2rem));
+    overflow: hidden;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 1.4em;
+    color: #fff;
+    background: rgb(18 20 26 / 0.84);
+    backdrop-filter: blur(32px) saturate(1.6);
+    box-shadow:
+        0 0.1em 0 rgb(255 255 255 / 0.06) inset,
+        0 2em 5em rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transform: translateX(1.2em) scale(0.985);
+    transform-origin: top right;
+    transition:
+        opacity 220ms var(--fsp-ease),
+        transform 320ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay[data-fsp-side='right'] .fsp-settings {
+    right: auto;
+    left: var(--fsp-safe-x);
+    transform: translateX(-1.2em) scale(0.985);
+    transform-origin: top left;
+}
+
+#fullscreen-cover-overlay .fsp-settings[hidden] {
+    display: none;
+}
+
+#fullscreen-cover-overlay .fsp-settings.is-open {
+    opacity: 1;
+    transform: none;
+}
+
+#fullscreen-cover-overlay .fsp-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1em 1.1em 0.6em 1.4em;
+}
+
+#fullscreen-cover-overlay .fsp-settings-header h2 {
+    margin: 0;
+    font-size: 1.3em;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+}
+
+#fullscreen-cover-overlay .fsp-settings-close {
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    height: 2.2em;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--fsp-text-soft);
+    background: var(--fsp-glass);
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-settings-close svg {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+#fullscreen-cover-overlay .fsp-settings-close:hover {
+    color: #fff;
+    background: var(--fsp-glass-strong);
+}
+
+#fullscreen-cover-overlay .fsp-settings-tabs {
+    --fsp-tab-index: 0;
+    --fsp-tab-count: 4;
+
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0 1.1em 0.4em;
+    padding: 0.25em;
+    border-radius: 0.8em;
+    background: rgb(255 255 255 / 0.06);
+}
+
+#fullscreen-cover-overlay .fsp-settings-tabs button {
+    position: relative;
+    z-index: 1;
+    padding: 0.55em 0.3em;
+    border: 0;
+    border-radius: 0.6em;
+    font: inherit;
+    font-size: 0.86em;
+    font-weight: 650;
+    color: var(--fsp-text-soft);
+    background: transparent;
+    cursor: pointer;
+    transition: color 200ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-settings-tabs button[aria-selected='true'] {
+    color: #111;
+}
+
+#fullscreen-cover-overlay .fsp-settings-tab-indicator {
+    position: absolute;
+    top: 0.25em;
+    bottom: 0.25em;
+    left: 0.25em;
+    width: calc((100% - 0.5em) / var(--fsp-tab-count));
+    border-radius: 0.6em;
+    background: #fff;
+    transform: translateX(calc(100% * var(--fsp-tab-index)));
+    transition: transform 320ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-settings-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0.2em 1.1em 1.4em;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+}
+
+#fullscreen-cover-overlay .fsp-settings-group {
+    margin-top: 1.1em;
+}
+
+#fullscreen-cover-overlay .fsp-settings-group h3 {
+    margin: 0 0 0.35em 0.3em;
+    font-size: 0.72em;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fsp-text-faint);
+}
+
+#fullscreen-cover-overlay .fsp-setting {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.9em;
+    padding: 0.55em 0.3em;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+
+#fullscreen-cover-overlay .fsp-setting:last-child {
+    border-bottom: 0;
+}
+
+#fullscreen-cover-overlay .fsp-setting.is-stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6em;
+}
+
+#fullscreen-cover-overlay .fsp-setting-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.15em;
+    min-width: 0;
+    cursor: default;
+}
+
+#fullscreen-cover-overlay label.fsp-setting-info {
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-setting-label {
+    font-size: 0.92em;
+    font-weight: 600;
+}
+
+#fullscreen-cover-overlay .fsp-setting-hint {
+    font-size: 0.78em;
+    line-height: 1.35;
+    color: var(--fsp-text-faint);
+}
+
+/* Switch */
+#fullscreen-cover-overlay .fsp-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.6em;
+    height: 1.55em;
+}
+
+#fullscreen-cover-overlay .fsp-switch input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.18);
+    transition: background-color 200ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-switch-track::after {
+    position: absolute;
+    top: 0.18em;
+    left: 0.18em;
+    width: 1.19em;
+    height: 1.19em;
+    content: '';
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0.1em 0.3em rgb(0 0 0 / 0.3);
+    transition: transform 260ms var(--ease-out-back);
+}
+
+#fullscreen-cover-overlay .fsp-switch input:checked + .fsp-switch-track {
+    background: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-switch input:checked + .fsp-switch-track::after {
+    background: #111;
+    transform: translateX(1.05em);
+}
+
+
+
+#fullscreen-cover-overlay .fsp-switch input:focus-visible + .fsp-switch-track {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Segmented */
+#fullscreen-cover-overlay .fsp-segmented {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.25em;
+    padding: 0.25em;
+    border-radius: 0.75em;
+    background: rgb(255 255 255 / 0.06);
+}
+
+#fullscreen-cover-overlay .fsp-segmented button {
+    padding: 0.55em 0.4em;
+    border: 0;
+    border-radius: 0.55em;
+    font: inherit;
+    font-size: 0.85em;
+    font-weight: 650;
+    color: var(--fsp-text-soft);
+    background: transparent;
+    cursor: pointer;
+    transition:
+        color 160ms ease,
+        background-color 160ms ease;
+}
+
+#fullscreen-cover-overlay .fsp-segmented button:hover {
+    color: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-segmented button[aria-checked='true'] {
+    color: #111;
+    background: #fff;
+}
+
+/* Select */
+#fullscreen-cover-overlay .fsp-setting select {
+    flex: 0 0 auto;
+    max-width: 55%;
+    padding: 0.45em 2em 0.45em 0.75em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 0.6em;
+    font: inherit;
+    font-size: 0.85em;
+    color: #fff;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+            no-repeat right 0.6em center / 1em,
+        rgb(255 255 255 / 0.06);
+    appearance: none;
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-setting select option {
+    color: #fff;
+    background: rgb(24 26 32);
+}
+
+/* Range */
+#fullscreen-cover-overlay .fsp-range {
+    display: flex;
+    gap: 0.8em;
+    align-items: center;
+}
+
+#fullscreen-cover-overlay .fsp-range input {
+    --fsp-range-fill: 50%;
+
+    flex: 1 1 auto;
+    height: 0.35em;
+    margin: 0;
+    border-radius: 999px;
+    background: linear-gradient(to right, #fff var(--fsp-range-fill), rgb(255 255 255 / 0.18) var(--fsp-range-fill));
+    appearance: none;
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-range input::-webkit-slider-thumb {
+    width: 1.1em;
+    height: 1.1em;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0.1em 0.4em rgb(0 0 0 / 0.35);
+    appearance: none;
+}
+
+#fullscreen-cover-overlay .fsp-range input::-moz-range-thumb {
+    width: 1.1em;
+    height: 1.1em;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+}
+
+#fullscreen-cover-overlay .fsp-range output {
+    min-width: 3.2em;
+    font-size: 0.85em;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--fsp-text-soft);
+}
+
+/* Presets */
+#fullscreen-cover-overlay .fsp-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5em;
+}
+
+#fullscreen-cover-overlay .fsp-preset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    padding: 0.75em 0.85em;
+    border: 1px solid var(--fsp-hairline);
+    border-radius: 0.8em;
+    font: inherit;
+    text-align: left;
+    color: #fff;
+    background: rgb(255 255 255 / 0.04);
+    cursor: pointer;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        scale 200ms var(--fsp-ease);
+}
+
+#fullscreen-cover-overlay .fsp-preset:hover {
+    border-color: rgb(255 255 255 / 0.3);
+    background: rgb(255 255 255 / 0.09);
+}
+
+#fullscreen-cover-overlay .fsp-preset:active {
+    scale: 0.97;
+}
+
+#fullscreen-cover-overlay .fsp-preset strong {
+    font-size: 0.92em;
+}
+
+#fullscreen-cover-overlay .fsp-preset span {
+    font-size: 0.74em;
+    line-height: 1.35;
+    color: var(--fsp-text-faint);
+}
+
+#fullscreen-cover-overlay .fsp-preset-reset {
+    align-self: flex-start;
+    padding: 0.4em 0.2em;
+    border: 0;
+    font: inherit;
+    font-size: 0.82em;
+    font-weight: 650;
+    color: var(--fsp-text-soft);
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+/* Offset */
+#fullscreen-cover-overlay .fsp-offset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    align-items: center;
+}
+
+#fullscreen-cover-overlay .fsp-offset select {
+    max-width: none;
+}
+
+#fullscreen-cover-overlay .fsp-offset-steps {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 0.25em;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25em;
+    border-radius: 0.7em;
+    background: rgb(255 255 255 / 0.06);
+}
+
+#fullscreen-cover-overlay .fsp-offset-steps button {
+    padding: 0.4em 0.55em;
+    border: 0;
+    border-radius: 0.5em;
+    font: inherit;
+    font-size: 0.8em;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    background: transparent;
+    cursor: pointer;
+}
+
+#fullscreen-cover-overlay .fsp-offset-steps button:hover {
+    background: var(--fsp-glass-strong);
+}
+
+#fullscreen-cover-overlay .fsp-offset-steps output {
+    min-width: 4.5em;
+    font-size: 0.85em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+#fullscreen-cover-overlay .fsp-settings :is(button, select, input):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* ---- Video tracks --------------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay.is-video-mode {
+    background: #000;
+}
+
+#fullscreen-cover-overlay.is-video-mode :is(.fsp-art, .fsp-lyrics, .fsp-clock) {
+    display: none;
+}
+
+#fullscreen-cover-overlay.is-video-mode .fsp-layout {
+    grid-template-areas: 'media';
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#fullscreen-cover-overlay.is-video-mode .fsp-media {
+    justify-content: flex-end;
+}
+
+#fullscreen-cover-overlay.is-video-mode .fsp-dock {
+    width: min(46em, 100%);
+    padding: 1.2em 1.4em 0.6em;
+    border-radius: 1.4em;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.66), rgb(0 0 0 / 0.3));
+    backdrop-filter: blur(12px);
+}
+
+/* ---- TV and cast screens --------------------------------------------------------------------- */
+
+#fullscreen-cover-overlay.fsp-tv {
+    --fsp-safe-top: max(env(safe-area-inset-top), 5vh);
+    --fsp-safe-bottom: max(env(safe-area-inset-bottom), 5vh);
+    --fsp-safe-x: max(env(safe-area-inset-left), 5vw);
+}
+
+/* A remote has no hover, so focus has to be unmistakable from across the room. */
+#fullscreen-cover-overlay.fsp-tv :is(.fsp-tool, .fsp-button, .fsp-queue ol button):focus-visible {
+    outline: none;
+    color: #111;
+    background: #fff;
+    box-shadow: 0 0 0 0.25em rgb(255 255 255 / 0.35);
+    scale: 1.08;
+}
+
+#fullscreen-cover-overlay.fsp-tv .fsp-timeline .progress-bar:focus-visible {
+    height: 0.7em;
+    outline: none;
+    box-shadow: 0 0 0 0.25em rgb(255 255 255 / 0.35);
+}
+
+#fullscreen-cover-overlay.fsp-tv #fullscreen-track-title {
+    font-size: 1.9em;
+}
+
+/* ---- Stacked: phones, portrait tablets and tall windows ------------------------------------------ */
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-layout {
+    inset: calc(var(--fsp-safe-top) + 3.4em) var(--fsp-safe-x) var(--fsp-safe-bottom);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-media {
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-art {
+    flex: 0 1 auto;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-art-surface {
+    width: min(100%, calc(46vh * var(--fsp-cover-scale)));
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-dock {
+    width: min(100%, 32em);
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-lyrics {
+    flex: 0 0 0;
+    margin-top: 0;
+}
+
+/* With the lyrics up, the player folds into a header row (small cover, title) and a footer
+   (timeline, transport) around them. The column and dock let their children join the grid. */
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-layout {
+    display: grid;
+    grid-template-areas:
+        'art meta'
+        'lyrics lyrics'
+        'timeline timeline'
+        'transport transport'
+        'actions actions';
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-columns: 3.6em minmax(0, 1fr);
+    column-gap: 0.9em;
+    row-gap: 0.6em;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) :is(.fsp-media, .fsp-dock) {
+    display: contents;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-art {
+    grid-area: art;
+    width: 3.6em;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-art-surface {
+    width: 3.6em;
+    border-radius: 0.5em;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-meta {
+    grid-area: meta;
+    align-self: center;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) #fullscreen-track-title {
+    font-size: 1.2em;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-lyrics {
+    grid-area: lyrics;
+    mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-timeline {
+    grid-area: timeline;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-transport {
+    grid-area: transport;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-actions {
+    grid-area: actions;
+}
+
+#fullscreen-cover-overlay.fsp-stacked:not(.lyrics-hidden, .is-video-mode) .fsp-queue {
+    padding-top: 0.5em;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-settings {
+    top: auto;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    left: 0.6rem;
+    width: auto;
+    max-height: min(80vh, 44em);
+    transform: translateY(1.5em);
+    transform-origin: bottom center;
+}
+
+#fullscreen-cover-overlay.fsp-stacked .fsp-settings.is-open {
+    transform: none;
+}
+
+#fullscreen-cover-overlay.fsp-stacked.fsp-canvas-active .fsp-media {
+    align-items: stretch;
+}
+
+/* The small header cover stays: the Canvas is behind everything on a phone. */
+#fullscreen-cover-overlay.fsp-stacked.fsp-canvas-active:not(.lyrics-hidden) .fsp-art {
+    opacity: 1;
+    scale: 1;
+}
+
+@media (max-width: 768px) {
+    #fullscreen-dismiss-handle {
+        display: block;
+    }
+
+    #fullscreen-cover-overlay .fsp-toolbar {
+        gap: 0.35em;
+    }
+
+    #fullscreen-cover-overlay .fsp-tool {
+        width: 2.5em;
+        height: 2.5em;
+    }
+
+    #fullscreen-cover-overlay #fsp-side-btn,
+    #fullscreen-cover-overlay #fsp-window-btn {
+        display: none;
+    }
+
+    #fullscreen-cover-overlay #close-fullscreen-cover-btn {
+        margin-inline-start: auto;
+    }
+
+    #fullscreen-cover-overlay .fsp-toolbar,
+    #fullscreen-cover-overlay[data-fsp-side='right'] .fsp-toolbar {
+        top: calc(var(--fsp-safe-top) + 0.8rem);
+        right: var(--fsp-safe-x);
+        left: var(--fsp-safe-x);
+        flex-direction: row;
+    }
+
+    #fullscreen-cover-overlay.fsp-stacked .fsp-layout {
+        top: calc(var(--fsp-safe-top) + 0.8rem + 3.4em);
+    }
+
+    #fullscreen-cover-overlay .fsp-clock {
+        display: none;
+    }
+}
+
+/* ---- Reduced motion ----------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    #fullscreen-cover-overlay,
+    #fullscreen-cover-overlay *,
+    #fullscreen-cover-overlay *::before,
+    #fullscreen-cover-overlay *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    #fullscreen-cover-overlay.fsp-idle :is(.fsp-meta, .fsp-timeline) {
+        translate: none !important;
+    }
+}
+
+/* stylelint-enable no-descending-specificity */

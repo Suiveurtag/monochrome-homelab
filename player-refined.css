@@ -3648,76 +3648,88 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
    takes a held pose through these transitions and eases back on leave; .is-clicking hands the
    icon to the click motion, so poses and transitions are off for its length. Geometry is in
    viewBox units (transform-box: view-box). */
-:is(.now-playing-bar, .now-playing-panel-header) [data-icon-motion] .motion-stage,
-:is(.now-playing-bar, .now-playing-panel-header) [data-icon-motion] .motion-stage * {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion] .motion-stage,
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion] .motion-stage * {
     transform-box: view-box;
     transition:
         transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
         d 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:is(.now-playing-bar, .now-playing-panel-header) [data-icon-motion].is-clicking .motion-stage,
-:is(.now-playing-bar, .now-playing-panel-header) [data-icon-motion].is-clicking .motion-stage * {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-clicking .motion-stage,
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-clicking .motion-stage * {
     transition: none;
 }
 
-:is(.now-playing-bar, .now-playing-panel-header) [data-icon-motion].is-staged:not(.is-clicking) .motion-stage {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-staged:not(.is-clicking) .motion-stage {
     opacity: 1;
 }
 
-:is(.now-playing-bar, .now-playing-panel-header) [data-icon-motion].is-staged:not(.is-clicking) .motion-original {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-staged:not(.is-clicking) .motion-original {
     opacity: 0;
 }
 
 /* Skip: the arrow leans into its bar, the bar braces. */
-.now-playing-bar #prev-btn.is-posed:not(.is-clicking) .m-arrow {
+.now-playing-bar #prev-btn.is-posed:not(.is-clicking) .m-arrow,
+#fullscreen-cover-overlay #fs-prev-btn.is-posed:not(.is-clicking) .m-arrow {
     transform: translateX(-3px);
 }
 
-.now-playing-bar #next-btn.is-posed:not(.is-clicking) .m-arrow {
+.now-playing-bar #next-btn.is-posed:not(.is-clicking) .m-arrow,
+#fullscreen-cover-overlay #fs-next-btn.is-posed:not(.is-clicking) .m-arrow {
     transform: translateX(3px);
 }
 
-.now-playing-bar #prev-btn .m-bar {
+.now-playing-bar #prev-btn .m-bar,
+#fullscreen-cover-overlay #fs-prev-btn .m-bar {
     transform-origin: 3px 12px;
 }
 
-.now-playing-bar #next-btn .m-bar {
+.now-playing-bar #next-btn .m-bar,
+#fullscreen-cover-overlay #fs-next-btn .m-bar {
     transform-origin: 21px 12px;
 }
 
-.now-playing-bar :is(#prev-btn, #next-btn).is-posed:not(.is-clicking) .m-bar {
+.now-playing-bar :is(#prev-btn, #next-btn).is-posed:not(.is-clicking) .m-bar,
+#fullscreen-cover-overlay :is(#fs-prev-btn, #fs-next-btn).is-posed:not(.is-clicking) .m-bar {
     transform: scaleY(1.18);
 }
 
 /* Shuffle: both arrowheads pull ahead, one after the other. */
-.now-playing-bar #shuffle-btn.is-posed:not(.is-clicking) .m-head {
+.now-playing-bar #shuffle-btn.is-posed:not(.is-clicking) .m-head,
+#fullscreen-cover-overlay #fs-shuffle-btn.is-posed:not(.is-clicking) .m-head {
     transform: translateX(2.5px);
 }
 
-.now-playing-bar #shuffle-btn .m-head-low {
+.now-playing-bar #shuffle-btn .m-head-low,
+#fullscreen-cover-overlay #fs-shuffle-btn .m-head-low {
     transition-delay: 60ms;
 }
 
 /* Repeat: both arrowheads glide on along the loop, the cycle about to run (the spin is for the click). */
-.now-playing-bar #repeat-btn.is-posed:not(.is-clicking) .m-head-top {
+.now-playing-bar #repeat-btn.is-posed:not(.is-clicking) .m-head-top,
+#fullscreen-cover-overlay #fs-repeat-btn.is-posed:not(.is-clicking) .m-head-top {
     transform: translateX(2.5px);
 }
 
-.now-playing-bar #repeat-btn.is-posed:not(.is-clicking) .m-head-bottom {
+.now-playing-bar #repeat-btn.is-posed:not(.is-clicking) .m-head-bottom,
+#fullscreen-cover-overlay #fs-repeat-btn.is-posed:not(.is-clicking) .m-head-bottom {
     transform: translateX(-2.5px);
 }
 
-.now-playing-bar #repeat-btn .m-head-bottom {
+.now-playing-bar #repeat-btn .m-head-bottom,
+#fullscreen-cover-overlay #fs-repeat-btn .m-head-bottom {
     transition-delay: 60ms;
 }
 
 /* Lyrics: the mic tips toward the singer, its head swells. */
-.now-playing-bar #toggle-lyrics-btn .m-mic {
+.now-playing-bar #toggle-lyrics-btn .m-mic,
+#fullscreen-cover-overlay #fsp-lyrics-btn .m-mic {
     transform-origin: 7px 17px;
 }
 
-.now-playing-bar #toggle-lyrics-btn .m-mic-head {
+.now-playing-bar #toggle-lyrics-btn .m-mic-head,
+#fullscreen-cover-overlay #fsp-lyrics-btn .m-mic-head {
     transform-origin: 16px 7px;
 }
 
@@ -3729,37 +3741,45 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     filter: drop-shadow(0 0 4px rgb(var(--highlight-rgb), 0.48));
 }
 
-.now-playing-bar #toggle-lyrics-btn.is-posed:not(.is-clicking) .m-mic {
+.now-playing-bar #toggle-lyrics-btn.is-posed:not(.is-clicking) .m-mic,
+#fullscreen-cover-overlay #fsp-lyrics-btn.is-posed:not(.is-clicking) .m-mic {
     transform: rotate(-16deg);
 }
 
-.now-playing-bar #toggle-lyrics-btn.is-posed:not(.is-clicking) .m-mic-head {
+.now-playing-bar #toggle-lyrics-btn.is-posed:not(.is-clicking) .m-mic-head,
+#fullscreen-cover-overlay #fsp-lyrics-btn.is-posed:not(.is-clicking) .m-mic-head {
     transform: scale(1.1);
 }
 
 /* Download: the arrow hangs over the tray. */
-.now-playing-bar #download-current-btn.is-posed:not(.is-clicking) .m-arrow {
+.now-playing-bar #download-current-btn.is-posed:not(.is-clicking) .m-arrow,
+#fullscreen-cover-overlay #fs-download-btn.is-posed:not(.is-clicking) .m-arrow {
     transform: translateY(3px);
 }
 
-.now-playing-bar #download-current-btn .m-tray {
+.now-playing-bar #download-current-btn .m-tray,
+#fullscreen-cover-overlay #fs-download-btn .m-tray {
     transform-origin: 12px 21px;
 }
 
-.now-playing-bar #download-current-btn.is-posed:not(.is-clicking) .m-tray {
+.now-playing-bar #download-current-btn.is-posed:not(.is-clicking) .m-tray,
+#fullscreen-cover-overlay #fs-download-btn.is-posed:not(.is-clicking) .m-tray {
     transform: scaleX(1.1);
 }
 
 /* Cast: the waves spread away from the source. */
-.now-playing-bar #cast-btn.is-posed:not(.is-clicking) .m-wave-small {
+.now-playing-bar #cast-btn.is-posed:not(.is-clicking) .m-wave-small,
+#fullscreen-cover-overlay #fs-cast-btn.is-posed:not(.is-clicking) .m-wave-small {
     transform: translate(1.2px, -1.2px);
 }
 
-.now-playing-bar #cast-btn.is-posed:not(.is-clicking) .m-wave-big {
+.now-playing-bar #cast-btn.is-posed:not(.is-clicking) .m-wave-big,
+#fullscreen-cover-overlay #fs-cast-btn.is-posed:not(.is-clicking) .m-wave-big {
     transform: translate(2.4px, -2.4px);
 }
 
-.now-playing-bar #cast-btn .m-wave-big {
+.now-playing-bar #cast-btn .m-wave-big,
+#fullscreen-cover-overlay #fs-cast-btn .m-wave-big {
     transition-delay: 50ms;
 }
 
@@ -3812,23 +3832,28 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 /* Volume: the cone pulls back and the waves open; muted, the cross turns and tightens. */
-.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-speaker {
+.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-speaker,
+#fullscreen-cover-overlay #fs-volume-btn.is-posed:not(.is-clicking) .m-speaker {
     transform: translateX(-1px);
 }
 
-.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-wave-1 {
+.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-wave-1,
+#fullscreen-cover-overlay #fs-volume-btn.is-posed:not(.is-clicking) .m-wave-1 {
     transform: translateX(1.5px);
 }
 
-.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-wave-2 {
+.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-wave-2,
+#fullscreen-cover-overlay #fs-volume-btn.is-posed:not(.is-clicking) .m-wave-2 {
     transform: translateX(2.5px);
 }
 
-.now-playing-bar #volume-btn .m-cross {
+.now-playing-bar #volume-btn .m-cross,
+#fullscreen-cover-overlay #fs-volume-btn .m-cross {
     transform-origin: 19px 12px;
 }
 
-.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-cross {
+.now-playing-bar #volume-btn.is-posed:not(.is-clicking) .m-cross,
+#fullscreen-cover-overlay #fs-volume-btn.is-posed:not(.is-clicking) .m-cross {
     transform: rotate(90deg) scale(0.8);
 }
 

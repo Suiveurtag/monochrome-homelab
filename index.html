@@ -82,6 +82,7 @@
         <link rel="stylesheet" href="/listening-recap.css" />
         <link rel="stylesheet" href="/player-refined.css" />
         <link rel="stylesheet" href="/now-playing-panel.css" />
+        <link rel="stylesheet" href="/fullscreen.css" />
         <link rel="stylesheet" href="/sidebar.css" />
         <link rel="stylesheet" href="/community.css" />
         <link rel="stylesheet" href="/soggy-easter-egg.css" />
@@ -481,181 +482,283 @@
             </div>
         </div>
 
-        <div id="fullscreen-cover-overlay" style="display: none">
+        <div id="fullscreen-cover-overlay" class="fsp" style="display: none" data-fsp-side="left">
             <div id="visualizer-container">
                 <canvas id="visualizer-canvas"></canvas>
             </div>
-            <div class="fullscreen-cover-content">
-                <div
-                    id="fullscreen-video-container"
-                    style="
-                        display: none;
-                        position: absolute;
-                        inset: 0;
-                        width: 100%;
-                        height: 100%;
-                        justify-content: center;
-                        align-items: center;
-                        background: black;
-                        z-index: 0;
-                    "
-                ></div>
+            <div class="fullscreen-cover-content fsp-content">
+                <div id="fullscreen-video-container"></div>
                 <button id="fullscreen-dismiss-handle" type="button" aria-label="Dismiss fullscreen"></button>
-                <button
-                    id="toggle-fullscreen-lyrics-mobile-btn"
-                    class="fullscreen-mobile-lyrics-toggle"
-                    title="Hide Lyrics"
-                >
-                    <use svg="!lucide/mic-vocal.svg" size="18" />
-                </button>
-                <button id="toggle-ui-btn" class="fullscreen-ui-toggle" title="Toggle UI">
-                    <use svg="!lucide/eye-off.svg" size="24" />
-                </button>
-                <div class="fullscreen-top-actions">
-                    <button id="toggle-fullscreen-lyrics-btn" class="fullscreen-lyrics-toggle" title="Hide Lyrics">
+                <div class="fsp-toolbar" role="toolbar" aria-label="Fullscreen controls" data-fsp-row="toolbar">
+                    <button
+                        id="fsp-lyrics-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="lyrics"
+                        aria-pressed="true"
+                        aria-controls="fullscreen-lyrics-pane"
+                        title="Hide lyrics"
+                        aria-label="Hide lyrics"
+                    >
                         <use svg="!lucide/mic-vocal.svg" size="20" />
                     </button>
                     <button
-                        id="fs-background-btn"
-                        class="fs-background-btn"
+                        id="fsp-queue-btn"
+                        class="fsp-tool"
                         type="button"
-                        title="Background: Fluid · Next: Solid"
-                        aria-label="Change fullscreen background. Current: Fluid"
-                        data-background-label="Fluid"
+                        data-fsp-action="queue"
+                        aria-pressed="false"
+                        aria-controls="fullscreen-queue-content"
+                        title="Queue"
+                        aria-label="Show queue"
                     >
-                        <use svg="./images/ow_wave.svg" size="22" />
+                        <use svg="!lucide/list.svg" size="20" />
                     </button>
-                    <button id="close-fullscreen-cover-btn" title="Close"><use svg="!lucide/x.svg" size="24" /></button>
+                    <button
+                        id="fs-lyrics-popup"
+                        class="fsp-tool"
+                        type="button"
+                        title="Open floating lyrics"
+                        aria-label="Open floating lyrics"
+                        hidden
+                    >
+                        <use svg="!lucide/picture-in-picture-2.svg" size="20" />
+                    </button>
+                    <button
+                        id="fsp-side-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="swap-side"
+                        title="Move the player to the right"
+                        aria-label="Move the player to the right"
+                    >
+                        <use svg="!lucide/arrow-left-right.svg" size="20" />
+                    </button>
+                    <button
+                        id="toggle-ui-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="hide-ui"
+                        aria-pressed="false"
+                        title="Hide the interface"
+                        aria-label="Hide the interface"
+                    >
+                        <use svg="!lucide/eye-off.svg" size="20" />
+                    </button>
+                    <button
+                        id="fsp-window-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="window"
+                        aria-pressed="false"
+                        title="Full screen"
+                        aria-label="Full screen"
+                    >
+                        <use svg="!lucide/maximize.svg" size="20" />
+                    </button>
+                    <button
+                        id="fsp-settings-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="settings"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        aria-controls="fsp-settings"
+                        title="Fullscreen settings"
+                        aria-label="Fullscreen settings"
+                    >
+                        <use svg="!lucide/settings.svg" size="20" />
+                    </button>
+                    <button
+                        id="close-fullscreen-cover-btn"
+                        class="fsp-tool"
+                        type="button"
+                        title="Close"
+                        aria-label="Close fullscreen"
+                    >
+                        <use svg="!lucide/x.svg" size="20" />
+                    </button>
                 </div>
-                <div class="fullscreen-shell">
-                    <div class="fullscreen-main-view">
-                        <div class="fullscreen-media-column">
-                            <div class="fullscreen-artwork-card" id="fullscreen-artwork-card">
+                <time id="fsp-clock" class="fsp-clock" aria-hidden="true"></time>
+                <div class="fsp-layout">
+                    <section class="fsp-media" aria-label="Now playing">
+                        <div class="fsp-art" id="fullscreen-artwork-card" data-cover-style="square">
+                            <div class="fsp-art-surface">
                                 <img
                                     id="fullscreen-cover-image"
+                                    class="fsp-art-media"
                                     src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                                    alt="Album Cover"
+                                    alt="Album cover"
                                 />
-                                <div class="cd-ring" id="cd-ring"></div>
-                                <svg width="0" height="0">
-                                    <defs>
-                                        <clipPath id="cd-hole-clip" clipPathUnits="objectBoundingBox">
-                                            <path
-                                                fill-rule="evenodd"
-                                                d="M0,0 H1 V1 H0 Z
-                                                M0.5,0.5
-                                                m-0.069,0
-                                                a0.069,0.069 0 1,0 0.138,0
-                                                a0.069,0.069 0 1,0 -0.138,0 Z"
-                                            />
-                                        </clipPath>
-                                    </defs>
-                                </svg>
+                                <span class="fsp-art-disc" aria-hidden="true"></span>
+                                <span class="fsp-art-glare" aria-hidden="true"></span>
                             </div>
-
-                            <div class="fullscreen-track-info">
+                        </div>
+                        <div class="fsp-dock">
+                            <div class="fsp-meta">
                                 <div class="fullscreen-track-text">
                                     <h2 id="fullscreen-track-title"></h2>
                                     <h3 id="fullscreen-track-artist"></h3>
                                 </div>
-                                <div class="fullscreen-actions">
-                                    <button
-                                        id="fs-like-btn"
-                                        class="btn-icon like-btn track-save-btn"
-                                        data-action="toggle-like"
-                                        data-type="track"
-                                        title="Add to Liked Songs"
-                                    >
-                                        <use svg="./images/unliked.svg" class="track-save-icon" size="20" />
-                                    </button>
-                                    <button id="fs-download-btn" class="btn-icon" title="Download">
-                                        <use svg="!lucide/download.svg" size="24" />
-                                    </button>
-                                    <button id="fs-cast-btn" class="btn-icon" title="Cast">
-                                        <use svg="!lucide/cast.svg" size="24" />
-                                    </button>
-                                    <button id="fs-queue-btn" class="btn-icon" title="Queue">
-                                        <use svg="!lucide/list.svg" size="24" />
-                                    </button>
-                                </div>
                             </div>
-
-                            <div class="fullscreen-controls">
-                                <div
-                                    id="fullscreen-mobile-quality"
-                                    class="fullscreen-mobile-quality"
-                                    aria-hidden="true"
-                                ></div>
-                                <div class="fullscreen-progress-container">
-                                    <span id="fs-current-time">0:00</span>
-                                    <div id="fs-progress-bar" class="progress-bar">
+                            <div class="fsp-timeline" data-fsp-row="timeline">
+                                <div class="progress-track-shell">
+                                    <span id="fs-progress-hover-time" class="progress-hover-time" aria-hidden="true"
+                                        >0:00</span
+                                    >
+                                    <div
+                                        id="fs-progress-bar"
+                                        class="progress-bar"
+                                        role="slider"
+                                        tabindex="0"
+                                        aria-label="Playback position"
+                                        aria-valuemin="0"
+                                        aria-valuemax="0"
+                                        aria-valuenow="0"
+                                        aria-valuetext="0:00 of 0:00"
+                                    >
+                                        <div id="fs-progress-hover-fill" class="progress-hover-fill"></div>
                                         <div id="fs-progress-fill" class="progress-fill"></div>
                                     </div>
-                                    <span id="fs-total-duration">0:00</span>
                                 </div>
-                                <div class="fullscreen-buttons">
-                                    <button id="fs-shuffle-btn" title="Shuffle">
-                                        <use svg="!lucide/shuffle.svg" size="24" />
+                                <span id="fs-current-time" class="fsp-time">0:00</span>
+                                <span id="fs-total-duration" class="fsp-time fsp-time-total">0:00</span>
+                            </div>
+                            <div class="fsp-transport" data-fsp-row="transport">
+                                <div class="fsp-transport-start">
+                                    <button
+                                        id="fs-like-btn"
+                                        class="fsp-button like-btn track-save-btn"
+                                        type="button"
+                                        data-type="track"
+                                        title="Add to Liked Songs"
+                                        aria-label="Add to Liked Songs"
+                                    >
+                                        <use svg="./images/unliked.svg" class="track-save-icon" size="22" />
                                     </button>
-                                    <button id="fs-prev-btn" title="Previous">
+                                </div>
+                                <div class="fsp-transport-main">
+                                    <button
+                                        id="fs-shuffle-btn"
+                                        class="fsp-button"
+                                        type="button"
+                                        title="Shuffle off"
+                                        aria-label="Turn shuffle on"
+                                        aria-pressed="false"
+                                    >
+                                        <use svg="!lucide/shuffle.svg" size="22" />
+                                    </button>
+                                    <button id="fs-prev-btn" class="fsp-button" type="button" title="Previous" aria-label="Previous track">
                                         <use svg="!lucide/arrow-left-to-line.svg" size="24" />
                                     </button>
-                                    <button id="fs-play-pause-btn" class="play-pause-btn" title="Play">
-                                        <use svg="./images/play-large.svg" size="32" />
+                                    <button
+                                        id="fs-play-pause-btn"
+                                        class="fsp-button fsp-play play-pause-btn"
+                                        type="button"
+                                        title="Play"
+                                        aria-label="Play"
+                                        aria-pressed="false"
+                                    >
+                                        <svg class="morph-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path class="morph-play-triangle" d="M8 5.5L19 12L8 18.5Z"></path>
+                                            <path class="morph-pause-left" d="M7 5.5H10.5V18.5H7Z"></path>
+                                            <path class="morph-pause-right" d="M13.5 5.5H17V18.5H13.5Z"></path>
+                                        </svg>
                                     </button>
-                                    <button id="fs-next-btn" title="Next">
+                                    <button id="fs-next-btn" class="fsp-button" type="button" title="Next" aria-label="Next track">
                                         <use svg="!lucide/arrow-right-to-line.svg" size="24" />
                                     </button>
-                                    <button id="fs-repeat-btn" title="Repeat">
-                                        <use svg="!lucide/repeat.svg" size="24" />
+                                    <button
+                                        id="fs-repeat-btn"
+                                        class="fsp-button"
+                                        type="button"
+                                        title="Repeat off"
+                                        aria-label="Repeat off"
+                                        aria-pressed="false"
+                                    >
+                                        <use svg="!lucide/repeat.svg" size="22" />
                                     </button>
+                                </div>
+                                <div class="fsp-transport-end">
+                                    <div class="fsp-volume">
+                                        <button id="fs-volume-btn" class="fsp-button" type="button" title="Mute" aria-label="Mute"></button>
+                                        <div id="fs-volume-bar" class="fsp-volume-bar">
+                                            <div id="fs-volume-hover-fill" class="fsp-volume-hover-fill" aria-hidden="true"></div>
+                                            <div id="fs-volume-fill" class="fsp-volume-fill"></div>
+                                            <input
+                                                id="fs-volume-slider"
+                                                type="range"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                value="70"
+                                                aria-label="Volume"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="fsp-actions" data-fsp-row="actions">
+                                <button id="fs-download-btn" class="fsp-button" type="button" title="Download" aria-label="Download current track">
+                                    <use svg="!lucide/download.svg" size="20" />
+                                </button>
+                                <button id="fs-cast-btn" class="fsp-button" type="button" title="Cast" aria-label="Cast playback">
+                                    <use svg="!lucide/cast.svg" size="20" />
+                                </button>
+                                <div class="fsp-quality">
                                     <button
                                         id="fs-quality-btn"
-                                        class="fs-quality-btn"
-                                        title="Quality"
+                                        class="fs-quality-btn fsp-button"
+                                        type="button"
+                                        title="Video quality"
                                         style="display: none"
                                     >
-                                        <use svg="!lucide/pencil-line.svg" size="20" />
+                                        <use svg="!lucide/settings-2.svg" size="18" />
                                         <span class="fs-quality-label">Auto</span>
                                     </button>
                                     <div id="fs-quality-menu" class="fs-quality-menu" style="display: none"></div>
                                 </div>
-                                <div class="fullscreen-volume-container">
-                                    <button id="fs-volume-btn" class="fs-volume-btn" title="Mute">
-                                        <use svg="!lucide/volume-1.svg" size="24" />
-                                    </button>
-                                    <div id="fs-volume-bar" class="fs-volume-bar">
-                                        <div id="fs-volume-fill" class="fs-volume-fill"></div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
+                    </section>
 
-                        <aside id="fullscreen-lyrics-pane" class="fullscreen-lyrics-pane">
-                            <div class="fullscreen-lyrics-shell">
-                                <div id="fullscreen-lyrics-content" class="fullscreen-lyrics-content">
-                                    <div class="fullscreen-lyrics-empty">Lyrics appear here.</div>
-                                </div>
-                                <section id="fullscreen-queue-content" class="fullscreen-queue-content" aria-label="Play queue" hidden>
-                                    <h2>Queue</h2>
-                                    <ol></ol>
-                                </section>
-                                <div class="fullscreen-lyrics-footer">
-                                    <div id="fullscreen-next-track" class="fullscreen-next-track" hidden>
-                                        <img alt="" />
-                                        <div><span class="label">Up next</span><strong></strong><small></small></div>
-                                    </div>
-                                    <div class="fullscreen-lyrics-view-controls" role="group" aria-label="Now playing view">
-                                        <button type="button" id="fs-lyrics-view" aria-controls="fullscreen-lyrics-content" aria-pressed="true">Lyrics</button>
-                                        <button type="button" id="fs-queue-view" aria-controls="fullscreen-queue-content" aria-pressed="false">Queue</button>
-                                        <button type="button" id="fs-lyrics-resync" aria-label="Scroll to active lyric" title="Scroll to active lyric" hidden><use svg="!lucide/locate-fixed.svg" size="18" /></button>
-                                        <button type="button" id="fs-lyrics-popup" aria-label="Open floating lyrics" title="Open floating lyrics" hidden><use svg="!lucide/picture-in-picture.svg" size="18" /></button>
-                                    </div>
-                                </div>
+                    <aside id="fullscreen-lyrics-pane" class="fsp-lyrics fullscreen-lyrics-pane" aria-label="Lyrics">
+                        <div id="fullscreen-lyrics-content" class="fullscreen-lyrics-content">
+                            <div class="fullscreen-lyrics-empty">Lyrics appear here.</div>
+                        </div>
+                        <section id="fullscreen-queue-content" class="fsp-queue" aria-labelledby="fsp-queue-title" hidden>
+                            <header class="fsp-queue-header">
+                                <h2 id="fsp-queue-title">Up next</h2>
+                                <span class="fsp-queue-count"></span>
+                            </header>
+                            <ol data-fsp-row="queue" data-fsp-axis="vertical"></ol>
+                        </section>
+                        <div class="fullscreen-lyrics-footer fsp-lyrics-footer">
+                            <div id="fullscreen-next-track" class="fullscreen-next-track fsp-next" hidden>
+                                <img alt="" />
+                                <div><span class="label">Up next</span><strong></strong><small></small></div>
                             </div>
-                        </aside>
-                    </div>
+                            <button
+                                type="button"
+                                id="fs-lyrics-resync"
+                                class="fsp-resync"
+                                aria-label="Scroll to active lyric"
+                                title="Scroll to active lyric"
+                                hidden
+                            >
+                                <use svg="!lucide/locate-fixed.svg" size="18" />
+                            </button>
+                        </div>
+                    </aside>
                 </div>
+                <div
+                    id="fsp-settings"
+                    class="fsp-settings"
+                    role="dialog"
+                    aria-modal="false"
+                    aria-label="Fullscreen settings"
+                    hidden
+                ></div>
             </div>
         </div>
 

@@ -1232,7 +1232,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!isOnCoverImage) return;
 
         const action = fullscreenCoverClickSettings.getAction();
-        const overlay = document.getElementById('fullscreen-cover-overlay');
         const playerInstance = Player.instance;
 
         switch (action) {
@@ -1240,32 +1239,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 void closeFullscreenOverlay();
                 break;
             case 'hide-ui':
-                if (overlay) {
-                    const isCurrentlyHidden = overlay.classList.contains('ui-hidden');
-                    if (isCurrentlyHidden) {
-                        overlay.classList.remove('ui-hidden');
-                        const toggleBtn = document.getElementById('toggle-ui-btn');
-                        if (toggleBtn) {
-                            toggleBtn.classList.remove('active');
-                            toggleBtn.classList.add('visible');
-                            toggleBtn.title = 'Hide UI';
-                        }
-                    } else {
-                        overlay.classList.add('ui-hidden');
-                        const toggleBtn = document.getElementById('toggle-ui-btn');
-                        if (toggleBtn) {
-                            toggleBtn.classList.add('active');
-                            toggleBtn.classList.remove('visible');
-                            toggleBtn.title = 'Show UI';
-                        }
-                    }
-                    if (UIRenderer.instance && typeof UIRenderer.instance.setupUIToggleButton === 'function') {
-                        if (UIRenderer.instance.uiToggleCleanup) {
-                            UIRenderer.instance.uiToggleCleanup();
-                        }
-                        UIRenderer.instance.setupUIToggleButton(overlay);
-                    }
-                }
+                UIRenderer.instance?.fullscreenPlayer?.toggleUiHidden();
                 break;
             case 'pause-resume':
                 if (playerInstance) playerInstance.handlePlayPause();
