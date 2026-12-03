@@ -18,7 +18,8 @@ async function requestJSON(url, options = {}) {
     const response = await fetch(url, options);
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
-        const message = body?.message || body?.data?.audio?.message || body?.data?.owner?.message || response.statusText;
+        const message =
+            body?.message || body?.data?.audio?.message || body?.data?.owner?.message || response.statusText;
         throw new Error(`${response.status} ${message}`);
     }
     return body;
@@ -60,78 +61,84 @@ const existing = await requestJSON(
     `${baseURL}/api/collections/music_tracks/records?perPage=500&filter=${encodeURIComponent("source_provider='monochrome-fixture'")}`,
     { headers }
 );
-const importedKeys = new Set(
-    (existing.items || [])
-        .map((record) => record.audio_info?.fixture_key)
-        .filter(Boolean)
-);
+const importedKeys = new Set((existing.items || []).map((record) => record.audio_info?.fixture_key).filter(Boolean));
 const pending = manifest.tracks.filter((track) => !importedKeys.has(keyFor(track)));
 let completed = 0;
 let failed = 0;
 
-console.log(`PocketBase: ${baseURL}; ${pending.length} fixture tracks to upload (${manifest.tracks.length - pending.length} already present).`);
+console.log(
+    `PocketBase: ${baseURL}; ${pending.length} fixture tracks to upload (${manifest.tracks.length - pending.length} already present).`
+);
 
 for await (const batch of batches(pending, concurrency)) {
-    const results = await Promise.allSettled(batch.map(async (track) => {
-        const audioPath = path.join(fixturesRoot, track.audio);
-        const audio = await readFile(audioPath);
-        const form = new FormData();
-        const fields = {
-            owner: '',
-            title: track.title,
-            artist: track.artist,
-            album: track.album || '',
-            album_artist: track.album_artist || track.artist,
-            release_date: track.release_date || '',
-            duration: String(track.duration_seconds || 0),
-            track_number: String(track.track_number || ''),
-            disc_number: String(track.disc_number || ''),
-            total_tracks: '',
-            total_discs: '',
-            explicit: String(Boolean(track.explicit_lyrics)),
-            spotify_id: '',
-            spotify_url: '',
-            isrc: track.isrc || '',
-            upc: '',
-            composer: '',
-            publisher: '',
-            copyright: '',
-            source_provider: 'monochrome-fixture',
-            audio_codec: 'MP3',
-            audio_bitrate: '24',
-            audio_quality: 'SILENT TEST FIXTURE',
-            lyrics: await readFile(path.join(fixturesRoot, track.lyrics_ttml), 'utf8'),
-            audio_info: JSON.stringify({
-                fixture_key: keyFor(track),
-                source: 'Deezer public API',
-                source_track_id: track.deezer_track_id,
-                source_album_id: track.source_album_id,
-                generated_silence: true,
-            }),
-        };
-        for (const [field, value] of Object.entries(fields)) form.set(field, value);
-        form.set('audio', new File([audio], path.basename(audioPath), { type: 'audio/mpeg' }));
-        if (track.artwork) {
-            const coverPath = path.join(fixturesRoot, track.artwork);
-            const cover = await readFile(coverPath);
-            form.set('cover', new File([cover], path.basename(coverPath), { type: extensionMime(coverPath) }));
-        }
-        const result = await requestJSON(`${baseURL}/api/collections/music_tracks/records`, {
-            method: 'POST',
-            headers,
-            body: form,
-        });
-        return result.id;
-    }));
+    const results = await Promise.allSettled(
+        batch.map(async (track) => {
+            const audioPath = path.join(fixturesRoot, track.audio);
+            const audio = await readFile(audioPath);
+            const form = new FormData();
+            const fields = {
+                owner: '',
+                title: track.title,
+                artist: track.artist,
+                album: track.album || '',
+                album_artist: track.album_artist || track.artist,
+                release_date: track.release_date || '',
+                duration: String(track.duration_seconds || 0),
+                track_number: String(track.track_number || ''),
+                disc_number: String(track.disc_number || ''),
+                total_tracks: '',
+                total_discs: '',
+                explicit: String(Boolean(track.explicit_lyrics)),
+                spotify_id: '',
+                spotify_url: '',
+                isrc: track.isrc || '',
+                upc: '',
+                composer: '',
+                publisher: '',
+                copyright: '',
+                source_provider: 'monochrome-fixture',
+                audio_codec: 'MP3',
+                audio_bitrate: '24',
+                audio_quality: 'SILENT TEST FIXTURE',
+                lyrics: await readFile(path.join(fixturesRoot, track.lyrics_ttml), 'utf8'),
+                audio_info: JSON.stringify({
+                    fixture_key: keyFor(track),
+                    source: 'Deezer public API',
+                    source_track_id: track.deezer_track_id,
+                    source_album_id: track.source_album_id,
+                    generated_silence: true,
+                }),
+            };
+            for (const [field, value] of Object.entries(fields)) form.set(field, value);
+            form.set('audio', new File([audio], path.basename(audioPath), { type: 'audio/mpeg' }));
+            if (track.artwork) {
+                const coverPath = path.join(fixturesRoot, track.artwork);
+                const cover = await readFile(coverPath);
+                form.set('cover', new File([cover], path.basename(coverPath), { type: extensionMime(coverPath) }));
+            }
+            const result = await requestJSON(`${baseURL}/api/collections/music_tracks/records`, {
+                method: 'POST',
+                headers,
+                body: form,
+            });
+            return result.id;
+        })
+    );
     for (const [index, result] of results.entries()) {
         if (result.status === 'fulfilled') completed += 1;
         else {
             failed += 1;
-            console.error(`Failed: ${batch[index].artist} — ${batch[index].title}: ${result.reason?.message || result.reason}`);
+            console.error(
+                `Failed: ${batch[index].artist} — ${batch[index].title}: ${result.reason?.message || result.reason}`
+            );
         }
     }
-    console.log(`Progress: ${completed + failed}/${pending.length} processed (${completed} uploaded, ${failed} failed).`);
+    console.log(
+        `Progress: ${completed + failed}/${pending.length} processed (${completed} uploaded, ${failed} failed).`
+    );
 }
 
-console.log(`Finished: ${completed} uploaded, ${failed} failed, ${manifest.tracks.length - pending.length} already present.`);
+console.log(
+    `Finished: ${completed} uploaded, ${failed} failed, ${manifest.tracks.length - pending.length} already present.`
+);
 if (failed) process.exitCode = 1;

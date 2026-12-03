@@ -61,7 +61,12 @@ import { containerFormats, customFormats } from './ffmpegFormats.ts';
 import { BulkDownloadMethod, modernSettings } from './ModernSettings.js';
 import { canvasSettings } from './canvas-settings.js';
 import { initializeSettingsShell } from './settings-shell.js';
-import { getSpicyLyricsSetting, normalizeSpicyLyricsOffset, setSpicyLyricsSetting, SPICY_LYRICS_VERSION } from './spicy-lyrics-settings.js';
+import {
+    getSpicyLyricsSetting,
+    normalizeSpicyLyricsOffset,
+    setSpicyLyricsSetting,
+    SPICY_LYRICS_VERSION,
+} from './spicy-lyrics-settings.js';
 
 async function getButterchurnPresets(...args) {
     const butterchurnModule = await import('./visualizers/butterchurn.js');
@@ -100,9 +105,10 @@ export async function initializeSettings(scrobbler, player, api, ui) {
             const id = player.currentTrack?.id;
             offsetScope.options[1].disabled = id == null;
             if (id == null) offsetScope.value = 'global';
-            offsetInput.value = offsetScope.value === 'track'
-                ? normalizeSpicyLyricsOffset(localStorage.getItem(`lyrics-offset-${id}`))
-                : getSpicyLyricsSetting('offset', { saved: true });
+            offsetInput.value =
+                offsetScope.value === 'track'
+                    ? normalizeSpicyLyricsOffset(localStorage.getItem(`lyrics-offset-${id}`))
+                    : getSpicyLyricsSetting('offset', { saved: true });
         };
         const commitOffset = (value) => {
             const offset = normalizeSpicyLyricsOffset(value);
@@ -115,9 +121,11 @@ export async function initializeSettings(scrobbler, player, api, ui) {
             }
             refreshOffset();
         };
-        controls.forEach((button) => button.addEventListener('click', () =>
-            commitOffset(Number(offsetInput.value) + Number(button.dataset.spicyOffset))
-        ));
+        controls.forEach((button) =>
+            button.addEventListener('click', () =>
+                commitOffset(Number(offsetInput.value) + Number(button.dataset.spicyOffset))
+            )
+        );
         offsetInput.addEventListener('change', () => commitOffset(offsetInput.value));
         offsetScope.addEventListener('change', refreshOffset);
         window.addEventListener('player-track-changed', refreshOffset);
@@ -131,7 +139,9 @@ export async function initializeSettings(scrobbler, player, api, ui) {
         const report = [
             `Spicy Lyrics ${SPICY_LYRICS_VERSION}`,
             navigator.userAgent,
-            ...spicyInputs.map(({ dataset }) => `${dataset.spicySetting} = ${getSpicyLyricsSetting(dataset.spicySetting)}`),
+            ...spicyInputs.map(
+                ({ dataset }) => `${dataset.spicySetting} = ${getSpicyLyricsSetting(dataset.spicySetting)}`
+            ),
         ].join('\n');
         try {
             await navigator.clipboard.writeText(report);
@@ -176,7 +186,9 @@ export async function initializeSettings(scrobbler, player, api, ui) {
     const canvasBackgroundSelect = document.getElementById('canvas-background-source-select');
     if (canvasBackgroundSelect) {
         canvasBackgroundSelect.value = canvasSettings.getBackgroundSource();
-        canvasBackgroundSelect.addEventListener('change', (event) => canvasSettings.setBackgroundSource(event.target.value));
+        canvasBackgroundSelect.addEventListener('change', (event) =>
+            canvasSettings.setBackgroundSource(event.target.value)
+        );
     }
     const canvasPauseSelect = document.getElementById('canvas-pause-behavior-select');
     if (canvasPauseSelect) {

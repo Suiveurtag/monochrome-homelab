@@ -17,8 +17,8 @@
         from 0deg,
         transparent 0deg,
         transparent 140deg,
-        color-mix(in srgb, currentColor 35%, transparent) 290deg,
-        currentColor 352deg,
+        color-mix(in srgb, currentcolor 35%, transparent) 290deg,
+        currentcolor 352deg,
         transparent 360deg
     );
     mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
@@ -29,7 +29,7 @@
     position: absolute;
     inset: 4px;
     border-radius: inherit;
-    background: radial-gradient(closest-side, color-mix(in srgb, currentColor 22%, transparent), transparent);
+    background: radial-gradient(closest-side, color-mix(in srgb, currentcolor 22%, transparent), transparent);
 }
 
 /* Charge: fills clockwise while the spam holds, drains when it slows. */
@@ -40,15 +40,15 @@
     pointer-events: none;
     opacity: min(1, calc(var(--loop-charge, 0) * 4));
     background: conic-gradient(
-        currentColor calc(var(--loop-charge, 0) * 360deg),
-        color-mix(in srgb, currentColor 12%, transparent) 0
+        currentcolor calc(var(--loop-charge, 0) * 360deg),
+        color-mix(in srgb, currentcolor 12%, transparent) 0
     );
     mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-    filter: drop-shadow(0 0 calc(var(--loop-charge, 0) * 5px) currentColor);
+    filter: drop-shadow(0 0 calc(var(--loop-charge, 0) * 5px) currentcolor);
 }
 
 #repeat-btn.is-winding > svg {
-    filter: drop-shadow(0 0 calc(var(--loop-level, 0) * 7px) currentColor);
+    filter: drop-shadow(0 0 calc(var(--loop-level, 0) * 7px) currentcolor);
 }
 
 .loop-vortex-canvas,

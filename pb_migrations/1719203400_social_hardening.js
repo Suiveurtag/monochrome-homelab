@@ -16,8 +16,12 @@ const unchanged = (...fields) => fields.map((field) => `@request.body.${field}:i
 migrate(
     (app) => {
         const conversations = app.findCollectionByNameOrId('social_conversations');
-        conversations.updateRule = gated(`members.id ?= @request.auth.id && ${unchanged('type', 'members', 'created_by')}`);
-        conversations.deleteRule = gated('members.id ?= @request.auth.id && (created_by = @request.auth.id || type = "dm")');
+        conversations.updateRule = gated(
+            `members.id ?= @request.auth.id && ${unchanged('type', 'members', 'created_by')}`
+        );
+        conversations.deleteRule = gated(
+            'members.id ?= @request.auth.id && (created_by = @request.auth.id || type = "dm")'
+        );
         app.save(conversations);
 
         const messages = app.findCollectionByNameOrId('social_messages');

@@ -24,10 +24,13 @@ describe('Sidebar Recents', () => {
 
     test('falls back to the playing track artwork and keeps 30 entries', () => {
         recordRecent(album('x'), { album: { cover: 'cover-x' } });
-        recordRecent({ kind: 'artist', id: '7', label: 'Artist', href: '/artist/7' }, {
-            album: { cover: 'not-an-artist-picture' },
-            artists: [{ id: 7, picture: 'pic-7' }],
-        });
+        recordRecent(
+            { kind: 'artist', id: '7', label: 'Artist', href: '/artist/7' },
+            {
+                album: { cover: 'not-an-artist-picture' },
+                artists: [{ id: 7, picture: 'pic-7' }],
+            }
+        );
         expect(recents().map((entry) => entry.cover)).toEqual(['pic-7', 'cover-x']);
 
         for (let i = 0; i < 40; i++) recordRecent(album(String(i)), null);

@@ -90,7 +90,9 @@ async function getEntries({ filter, sort }) {
 
     const byName = (a, b) => String(a.title).localeCompare(String(b.title), undefined, { sensitivity: 'base' });
     const groups = sort === 'name' ? [pinned.sort(byName), recents.sort(byName)] : [pinned, recents];
-    return groups.flat().filter((item) => !filter || item.kind === filter || (filter === 'playlist' && item.kind === 'liked'));
+    return groups
+        .flat()
+        .filter((item) => !filter || item.kind === filter || (filter === 'playlist' && item.kind === 'liked'));
 }
 
 function artHtml(entry) {
@@ -105,7 +107,11 @@ function artHtml(entry) {
         return `<span class="sidebar-library-art is-collage">${tiles}</span>`;
     }
     if (!entry.cover) {
-        return `<span class="sidebar-library-art is-empty">${escapeHtml(String(entry.title || '').trim().charAt(0))}</span>`;
+        return `<span class="sidebar-library-art is-empty">${escapeHtml(
+            String(entry.title || '')
+                .trim()
+                .charAt(0)
+        )}</span>`;
     }
     const isArtist = entry.kind === 'artist';
     const src = isArtist ? api.getArtistPictureUrl(entry.cover, '160') : api.getCoverUrl(entry.cover, '160');
@@ -203,7 +209,6 @@ function syncFilters() {
             pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
         }
     }
-
 }
 
 function syncRecentsHidden() {

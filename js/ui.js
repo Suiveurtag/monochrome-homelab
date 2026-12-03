@@ -1477,11 +1477,13 @@ export class UIRenderer {
             if (qualityMenu) qualityMenu.style.display = 'none';
 
             const album = getTrackDisplayAlbum(track);
-            const motion = getSpicyLyricsSetting('motionArtwork') === 'true'
-                ? track.animatedCover || album?.videoCoverUrl || album?.animatedCover : null;
+            const motion =
+                getSpicyLyricsSetting('motionArtwork') === 'true'
+                    ? track.animatedCover || album?.videoCoverUrl || album?.animatedCover
+                    : null;
             const canvas = canvasSettings.isEnabled() ? getTrackPlayerCanvas(track) : null;
-            const preferredArtwork = getSpicyLyricsSetting('canvasPreference') === 'motion'
-                ? motion || canvas : canvas || motion;
+            const preferredArtwork =
+                getSpicyLyricsSetting('canvasPreference') === 'motion' ? motion || canvas : canvas || motion;
             const artworkSources = getArtworkSources({
                 cover: track.image || track.cover || track.album?.cover,
                 animatedCover: preferredArtwork,
@@ -1490,13 +1492,12 @@ export class UIRenderer {
             });
             const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
             // An animated GIF is an image, so it lives in the cover slot; only video sources take the video path.
-            const animated = preferredArtwork || (getSpicyLyricsSetting('motionArtwork') === 'true' ? artworkSources.animated : null);
-            const gifCover = !reducedMotion && /(?:\.gif(?:$|[?#])|^data:image\/gif)/i.test(animated || '')
-                ? animated
-                : '';
-            const coverCandidate = reducedMotion
-                ? null
-                : (gifCover ? null : animated) || null;
+            const animated =
+                preferredArtwork ||
+                (getSpicyLyricsSetting('motionArtwork') === 'true' ? artworkSources.animated : null);
+            const gifCover =
+                !reducedMotion && /(?:\.gif(?:$|[?#])|^data:image\/gif)/i.test(animated || '') ? animated : '';
+            const coverCandidate = reducedMotion ? null : (gifCover ? null : animated) || null;
             const staticCover = gifCover || artworkSources.static || '/assets/appicon.png';
             const coverUrl = /^(?:data:|blob:|https?:|\/)/i.test(String(staticCover))
                 ? staticCover
@@ -1507,9 +1508,12 @@ export class UIRenderer {
                 cover: coverCandidate,
             };
             const videoCoverUrl = placement.cover;
-            this.fullscreenVideoBackground = Boolean(videoCoverUrl && canvasSettings.isEnabled() &&
+            this.fullscreenVideoBackground = Boolean(
+                videoCoverUrl &&
+                canvasSettings.isEnabled() &&
                 canvasSettings.getBackgroundSource() === 'canvas' &&
-                (preferredArtwork === canvas || getSpicyLyricsSetting('motionOnStage') === 'true'));
+                (preferredArtwork === canvas || getSpicyLyricsSetting('motionOnStage') === 'true')
+            );
             overlay.classList.toggle('has-fullscreen-canvas', this.fullscreenVideoBackground);
 
             const fsLikeBtn = document.getElementById('fs-like-btn');
@@ -1604,8 +1608,12 @@ export class UIRenderer {
             const placement = getSpicyLyricsSetting('releaseYear');
             const label = document.createElement('span');
             label.className = 'fullscreen-marquee-text';
-            label.textContent = year && placement === 'before' ? `${year} · ${artists}`
-                : year && placement === 'after' ? `${artists} · ${year}` : artists;
+            label.textContent =
+                year && placement === 'before'
+                    ? `${year} · ${artists}`
+                    : year && placement === 'after'
+                      ? `${artists} · ${year}`
+                      : artists;
             artist.replaceChildren(label);
         }
     }
@@ -1942,7 +1950,7 @@ export class UIRenderer {
                 }
             }
             this.setupFullscreenSpicyViews(overlay, lyricsElement, fullscreenAudioElement, {
-                showQueue: track.type !== 'video' && (restoreQueueView || !lyricsElement && showQueueOnEmpty),
+                showQueue: track.type !== 'video' && (restoreQueueView || (!lyricsElement && showQueueOnEmpty)),
             });
             this.updateFullscreenLyricsVisibility(overlay);
 
@@ -2002,7 +2010,9 @@ export class UIRenderer {
         const QUEUE_LIMIT = 80;
 
         const coverFor = (track) => {
-            const source = getArtworkSources({ cover: getTrackDisplayAlbum(track)?.cover || track.cover || track.image }).static;
+            const source = getArtworkSources({
+                cover: getTrackDisplayAlbum(track)?.cover || track.cover || track.image,
+            }).static;
             if (!source) return '/assets/appicon.png';
             return /^(?:data:|blob:|https?:|\/)/i.test(source) ? source : this.api.getCoverUrl(source, '160');
         };
@@ -2014,11 +2024,17 @@ export class UIRenderer {
             const paneBox = pane?.getBoundingClientRect();
             const line = lyrics?.shadowRoot?.querySelector('.LyricsContent .line');
             if (paneBox && line) {
-                next.style.setProperty('--fsp-next-left', `${Math.max(0, Math.round(line.getBoundingClientRect().left - paneBox.left))}px`);
+                next.style.setProperty(
+                    '--fsp-next-left',
+                    `${Math.max(0, Math.round(line.getBoundingClientRect().left - paneBox.left))}px`
+                );
             }
             const viewSwitch = overlay.querySelector('.fsp-viewswitch');
             if (paneBox && viewSwitch && !viewSwitch.hidden) {
-                next.style.setProperty('--fsp-switch-end', `${Math.round(viewSwitch.getBoundingClientRect().right - paneBox.left)}px`);
+                next.style.setProperty(
+                    '--fsp-switch-end',
+                    `${Math.round(viewSwitch.getBoundingClientRect().right - paneBox.left)}px`
+                );
             }
             const content = lyrics?.shadowRoot?.querySelector('.LyricsContent');
             if (content) {
@@ -2029,8 +2045,14 @@ export class UIRenderer {
         const updateNext = () => {
             const track = this.player.repeatMode === REPEAT_MODE.ONE ? null : this.player.getNextTrack?.();
             const remaining = audio.duration - audio.currentTime;
-            const visible = Boolean(track && lyrics && !this.fullscreenQueueVisible && remaining > 0 && remaining <= 30 &&
-                getSpicyLyricsSetting('upNext') === 'true');
+            const visible = Boolean(
+                track &&
+                lyrics &&
+                !this.fullscreenQueueVisible &&
+                remaining > 0 &&
+                remaining <= 30 &&
+                getSpicyLyricsSetting('upNext') === 'true'
+            );
             nextUp.update(
                 track && {
                     id: String(track.id),
@@ -2047,7 +2069,10 @@ export class UIRenderer {
             const queue = this.player.getCurrentQueue?.() ?? [];
             const start = Math.max(0, (this.player.currentQueueIndex ?? -1) + 1);
             const upcoming = queue.slice(start);
-            if (count) count.textContent = upcoming.length ? `${upcoming.length} ${upcoming.length === 1 ? 'song' : 'songs'}` : '';
+            if (count)
+                count.textContent = upcoming.length
+                    ? `${upcoming.length} ${upcoming.length === 1 ? 'song' : 'songs'}`
+                    : '';
             const rows = upcoming.slice(0, QUEUE_LIMIT).map((track, index) => {
                 const row = document.createElement('li');
                 if (reveal) {
@@ -2083,7 +2108,9 @@ export class UIRenderer {
             }
             list.replaceChildren(...rows);
         };
-        const updateResync = () => { syncButton.hidden = this.fullscreenQueueVisible || !lyrics?.isOffSync(); };
+        const updateResync = () => {
+            syncButton.hidden = this.fullscreenQueueVisible || !lyrics?.isOffSync();
+        };
         const showView = (queue) => {
             const changed = Boolean(this.fullscreenQueueVisible) !== queue;
             this.fullscreenQueueVisible = queue;
@@ -2093,9 +2120,7 @@ export class UIRenderer {
             queueContent.hidden = !queue;
             footer.hidden = !lyrics && !queue;
             const animate =
-                changed &&
-                overlay.isConnected &&
-                !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                changed && overlay.isConnected && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
             if (queue) updateQueue(animate);
             if (animate) {
                 // The incoming view eases in; the queue rows then stagger in like the history list.
@@ -2127,35 +2152,56 @@ export class UIRenderer {
         };
         popupButton.hidden = !lyrics || !window.documentPictureInPicture;
         syncButton.addEventListener('click', () => lyrics?.resync(), { signal });
-        popupButton.addEventListener('click', () => {
-            void openSpicyLyricsPopup(this.player, this.fullscreenLyricsManager)
-                .catch((error) => showNotification(error.message));
-        }, { signal });
+        popupButton.addEventListener(
+            'click',
+            () => {
+                void openSpicyLyricsPopup(this.player, this.fullscreenLyricsManager).catch((error) =>
+                    showNotification(error.message)
+                );
+            },
+            { signal }
+        );
         lyrics?.addEventListener('lyrics-sync-change', updateResync, { signal });
-        list.addEventListener('click', (event) => {
-            const button = event.target.closest('button[data-index]');
-            if (button) void this.player.playAtIndex(Number(button.dataset.index));
-        }, { signal });
+        list.addEventListener(
+            'click',
+            (event) => {
+                const button = event.target.closest('button[data-index]');
+                if (button) void this.player.playAtIndex(Number(button.dataset.index));
+            },
+            { signal }
+        );
         audio.addEventListener('timeupdate', updateNext, { signal });
-        window.addEventListener('player-queue-changed', () => {
-            if (this.fullscreenQueueVisible) updateQueue();
-            updateNext();
-        }, { signal });
+        window.addEventListener(
+            'player-queue-changed',
+            () => {
+                if (this.fullscreenQueueVisible) updateQueue();
+                updateNext();
+            },
+            { signal }
+        );
         window.addEventListener('player-repeat-changed', updateNext, { signal });
-        window.addEventListener('spicy-lyrics-settings-changed', (event) => {
-            updateNext();
-            if (event.detail?.key === 'showQueueWithoutLyrics' && !lyrics && !overlay.classList.contains('is-video-mode')) {
-                const queueOn = getSpicyLyricsSetting('showQueueWithoutLyrics') === 'true';
-                showView(queueOn);
-                if (!queueOn) {
-                    this.fullscreenLyricsVisible = false;
-                    this.updateFullscreenLyricsVisibility(overlay);
+        window.addEventListener(
+            'spicy-lyrics-settings-changed',
+            (event) => {
+                updateNext();
+                if (
+                    event.detail?.key === 'showQueueWithoutLyrics' &&
+                    !lyrics &&
+                    !overlay.classList.contains('is-video-mode')
+                ) {
+                    const queueOn = getSpicyLyricsSetting('showQueueWithoutLyrics') === 'true';
+                    showView(queueOn);
+                    if (!queueOn) {
+                        this.fullscreenLyricsVisible = false;
+                        this.updateFullscreenLyricsVisibility(overlay);
+                    }
                 }
-            }
-            if (['motionArtwork', 'canvasPreference', 'motionOnStage', 'releaseYear'].includes(event.detail?.key)) {
-                void this.updateFullscreenMetadata(this.player.currentTrack);
-            }
-        }, { signal });
+                if (['motionArtwork', 'canvasPreference', 'motionOnStage', 'releaseYear'].includes(event.detail?.key)) {
+                    void this.updateFullscreenMetadata(this.player.currentTrack);
+                }
+            },
+            { signal }
+        );
         const visible = this.fullscreenLyricsVisible;
         showView(showQueue);
         this.fullscreenLyricsVisible = visible;
@@ -2170,23 +2216,28 @@ export class UIRenderer {
             animations.forEach((animation) => animation.cancel());
             animations = [];
             if (motion.matches || signal.aborted) return;
-            const rows = [...container.querySelectorAll('.fullscreen-marquee-text')].map((text) => {
-                const overflow = Math.ceil(text.scrollWidth - text.parentElement.clientWidth);
-                text.parentElement.classList.toggle('is-overflowing', overflow > 1);
-                return { text, overflow };
-            }).filter(({ overflow }) => overflow > 1);
+            const rows = [...container.querySelectorAll('.fullscreen-marquee-text')]
+                .map((text) => {
+                    const overflow = Math.ceil(text.scrollWidth - text.parentElement.clientWidth);
+                    text.parentElement.classList.toggle('is-overflowing', overflow > 1);
+                    return { text, overflow };
+                })
+                .filter(({ overflow }) => overflow > 1);
             if (!rows.length) return;
             const pixelsPerSecond = 32;
             const hold = 1200;
-            const duration = 2 * hold + Math.max(...rows.map(({ overflow }) => overflow)) * 1000 / pixelsPerSecond;
+            const duration = 2 * hold + (Math.max(...rows.map(({ overflow }) => overflow)) * 1000) / pixelsPerSecond;
             animations = rows.map(({ text, overflow }) => {
                 const end = `translateX(${-overflow}px)`;
-                return text.animate([
-                    { transform: 'translateX(0)', offset: 0 },
-                    { transform: 'translateX(0)', offset: hold / duration },
-                    { transform: end, offset: (hold + overflow * 1000 / pixelsPerSecond) / duration },
-                    { transform: end, offset: 1 },
-                ], { duration, iterations: Infinity });
+                return text.animate(
+                    [
+                        { transform: 'translateX(0)', offset: 0 },
+                        { transform: 'translateX(0)', offset: hold / duration },
+                        { transform: end, offset: (hold + (overflow * 1000) / pixelsPerSecond) / duration },
+                        { transform: end, offset: 1 },
+                    ],
+                    { duration, iterations: Infinity }
+                );
             });
         };
         const resize = new ResizeObserver(refresh);
@@ -2194,11 +2245,15 @@ export class UIRenderer {
         const mutation = new MutationObserver(refresh);
         mutation.observe(container, { childList: true, subtree: true });
         motion.addEventListener('change', refresh, { signal });
-        signal.addEventListener('abort', () => {
-            resize.disconnect();
-            mutation.disconnect();
-            animations.forEach((animation) => animation.cancel());
-        }, { once: true });
+        signal.addEventListener(
+            'abort',
+            () => {
+                resize.disconnect();
+                mutation.disconnect();
+                animations.forEach((animation) => animation.cancel());
+            },
+            { once: true }
+        );
         void document.fonts?.ready.then(refresh);
     }
 

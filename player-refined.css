@@ -2621,7 +2621,9 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     }
 
     .now-playing-bar .player-controls .buttons:has(.play-pause-btn:hover, .play-pause-btn:focus-visible) #shuffle-btn,
-    .now-playing-bar .player-controls .buttons:has(#shuffle-btn:is(:hover, :focus-visible, .is-shuffle-picker-visible))
+    .now-playing-bar
+        .player-controls
+        .buttons:has(#shuffle-btn:is(:hover, :focus-visible, .is-shuffle-picker-visible))
         #shuffle-btn {
         opacity: 1;
         pointer-events: auto;
@@ -3053,7 +3055,9 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     }
 
     .now-playing-bar .player-controls .buttons:has(.play-pause-btn:hover, .play-pause-btn:focus-visible) #shuffle-btn,
-    .now-playing-bar .player-controls .buttons:has(#shuffle-btn:is(:hover, :focus-visible, .is-shuffle-picker-visible))
+    .now-playing-bar
+        .player-controls
+        .buttons:has(#shuffle-btn:is(:hover, :focus-visible, .is-shuffle-picker-visible))
         #shuffle-btn {
         display: flex;
         opacity: 1;
@@ -3148,31 +3152,58 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 @keyframes sana-reveal {
-    from { opacity: 0; transform: translateY(-6px) scale(0.98); filter: blur(3px); }
-    to { opacity: 1; transform: none; filter: none; }
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
 }
 
 @keyframes sana-sweep {
-    0%, 55% { transform: translateX(-120%); }
-    100% { transform: translateX(380%); }
+    0%,
+    55% {
+        transform: translateX(-120%);
+    }
+    100% {
+        transform: translateX(380%);
+    }
 }
 
 @keyframes sana-wave {
-    0% { stroke-dashoffset: 1; }
-    45%, 80% { stroke-dashoffset: 0; }
-    100% { stroke-dashoffset: -1; }
+    0% {
+        stroke-dashoffset: 1;
+    }
+    45%,
+    80% {
+        stroke-dashoffset: 0;
+    }
+    100% {
+        stroke-dashoffset: -1;
+    }
 }
 
 @keyframes sana-pulse {
-    0% { box-shadow: 0 0 0 0 rgb(255 65 75 / 0.45); }
-    70%, 100% { box-shadow: 0 0 0 9px rgb(255 65 75 / 0); }
+    0% {
+        box-shadow: 0 0 0 0 rgb(255 65 75 / 0.45);
+    }
+    70%,
+    100% {
+        box-shadow: 0 0 0 9px rgb(255 65 75 / 0);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .quality-radio-option.is-sana,
     .quality-radio-option.is-sana::after,
     .quality-radio-option.is-sana .quality-tier-icon,
-    .quality-radio-option.is-sana .quality-tier-icon svg path { animation: none; }
+    .quality-radio-option.is-sana .quality-tier-icon svg path {
+        animation: none;
+    }
 }
 
 /* ---- Wave tiers: the SMIL animation inside each icon is started from JS on selection ---- */
@@ -3200,7 +3231,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
         rgb(var(--quality-tier-rgb) / 0.5) 78%,
         transparent 90%
     );
-    -webkit-mask: radial-gradient(circle, transparent 0 24%, #000 26% 62%, transparent 66%);
+    mask: radial-gradient(circle, transparent 0 24%, #000 26% 62%, transparent 66%);
     mask: radial-gradient(circle, transparent 0 24%, #000 26% 62%, transparent 66%);
     opacity: 0;
     pointer-events: none;
@@ -3216,9 +3247,17 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 @keyframes quality-cd-refract {
-    0% { opacity: 0; transform: rotate(-200deg); }
-    25% { opacity: 1; }
-    100% { opacity: 0; transform: rotate(160deg); }
+    0% {
+        opacity: 0;
+        transform: rotate(-200deg);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: rotate(160deg);
+    }
 }
 
 /* ---- Hi-Res Lossless: a golden vinyl, visually apart from the CD ---- */
@@ -3322,18 +3361,36 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 @keyframes vinyl-ripple {
-    from { transform: scale(0.6); opacity: 1; }
-    to { transform: scale(9); opacity: 0; border-width: 0.5px; }
+    from {
+        transform: scale(0.6);
+        opacity: 1;
+    }
+    to {
+        transform: scale(9);
+        opacity: 0;
+        border-width: 0.5px;
+    }
 }
 
 @keyframes vinyl-wash {
-    0%, 100% { border-color: rgb(var(--quality-tier-rgb) / 0.2); box-shadow: none; }
-    30% { border-color: rgb(var(--quality-tier-rgb) / 0.7); box-shadow: 0 10px 34px rgb(var(--quality-tier-rgb) / 0.28); }
+    0%,
+    100% {
+        border-color: rgb(var(--quality-tier-rgb) / 0.2);
+        box-shadow: none;
+    }
+    30% {
+        border-color: rgb(var(--quality-tier-rgb) / 0.7);
+        box-shadow: 0 10px 34px rgb(var(--quality-tier-rgb) / 0.28);
+    }
 }
 
 @keyframes vinyl-foil {
-    from { background-position: 130% 0; }
-    to { background-position: -40% 0; }
+    from {
+        background-position: 130% 0;
+    }
+    to {
+        background-position: -40% 0;
+    }
 }
 
 /* ---- Now-playing badge: Sana and Hi-Res get a small signature ---- */
@@ -3378,13 +3435,23 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 @keyframes badge-gold-glint {
-    from { background-position: 160% 0; }
-    to { background-position: -60% 0; }
+    from {
+        background-position: 160% 0;
+    }
+    to {
+        background-position: -60% 0;
+    }
 }
 
 @keyframes badge-sana-blink {
-    0%, 60% { opacity: 1; }
-    61%, 100% { opacity: 0.15; }
+    0%,
+    60% {
+        opacity: 1;
+    }
+    61%,
+    100% {
+        opacity: 0.15;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3406,11 +3473,14 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 .scrub-lyrics {
     --scrub-ink: var(--foreground);
     --scrub-ink-dim: color-mix(in srgb, var(--foreground) 50%, transparent);
+
     position: fixed;
     z-index: 2110;
     left: 0;
     bottom: 0;
+
     --scrub-halo: color-mix(in srgb, var(--background) 82%, transparent);
+
     box-sizing: border-box;
     padding: 0.4rem 1.25rem;
     color: var(--scrub-ink);
@@ -3419,6 +3489,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     visibility: hidden;
     transform: translateY(10px) scale(0.97);
     transform-origin: 50% 100%;
+
     /* No opacity here: on the parent it would switch the fog's backdrop blur off mid-fade. */
     transition:
         transform 180ms var(--ease-out),
@@ -3432,10 +3503,11 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     inset: -2.4rem -4.5rem;
     content: '';
     background: color-mix(in srgb, var(--background) 80%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(1.1);
     backdrop-filter: blur(22px) saturate(1.1);
+    backdrop-filter: blur(22px) saturate(1.1);
+
     /* Dense core under the text, then a long soft falloff so no edge reads as a box. */
-    -webkit-mask-image: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.55) 78%, transparent);
+    mask-image: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.55) 78%, transparent);
     mask-image: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.55) 78%, transparent);
     opacity: 0;
     transition: opacity 150ms ease;
@@ -3462,8 +3534,9 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     align-items: stretch;
     gap: 0.2rem;
     padding-block: 0.55rem;
+
     /* Lines leaving the reel fade at its top and bottom edges instead of being cut. */
-    -webkit-mask-image: linear-gradient(transparent, #000 0.55rem, #000 calc(100% - 0.55rem), transparent);
+    mask-image: linear-gradient(transparent, #000 0.55rem, #000 calc(100% - 0.55rem), transparent);
     mask-image: linear-gradient(transparent, #000 0.55rem, #000 calc(100% - 0.55rem), transparent);
     opacity: 0;
     transition: opacity 150ms ease;
@@ -3495,6 +3568,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 .scrub-lyrics-text {
     display: block;
     max-width: 100%;
+
     /* Halo in the page color keeps glyphs readable over busy artwork. */
     filter: drop-shadow(0 0 0.3em var(--scrub-halo)) drop-shadow(0 0 0.08em var(--scrub-halo));
     transition:
@@ -3540,6 +3614,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 
 .scrub-lyrics-word {
     --p: 0;
+
     display: inline-block;
     transition: transform 220ms var(--ease-out);
 }
@@ -3559,7 +3634,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
         var(--scrub-ink) calc(var(--p) * (100% + 0.55em) - 0.55em),
         var(--scrub-ink-dim) calc(var(--p) * (100% + 0.55em))
     );
-    -webkit-background-clip: text;
+    background-clip: text;
     background-clip: text;
 }
 
@@ -3578,6 +3653,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 
 .scrub-lyrics-dot {
     --p: 0;
+
     width: 0.42rem;
     height: 0.42rem;
     border-radius: 50%;
@@ -3656,16 +3732,25 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
         d 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-clicking .motion-stage,
-:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-clicking .motion-stage * {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay)
+    [data-icon-motion].is-clicking
+    .motion-stage,
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay)
+    [data-icon-motion].is-clicking
+    .motion-stage
+    * {
     transition: none;
 }
 
-:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-staged:not(.is-clicking) .motion-stage {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay)
+    [data-icon-motion].is-staged:not(.is-clicking)
+    .motion-stage {
     opacity: 1;
 }
 
-:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay) [data-icon-motion].is-staged:not(.is-clicking) .motion-original {
+:is(.now-playing-bar, .now-playing-panel-header, #fullscreen-cover-overlay)
+    [data-icon-motion].is-staged:not(.is-clicking)
+    .motion-original {
     opacity: 0;
 }
 

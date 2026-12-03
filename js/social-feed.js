@@ -9,15 +9,7 @@ import { showNotification } from './downloads.js';
 import { icon } from './social-icons.js';
 import { splitFeedPosts } from './social-state.js';
 import { canUsePermission } from './access-control.js';
-import {
-    applyTints,
-    cachedCoverColor,
-    drawWave,
-    patchKeyed,
-    pulse,
-    reducedMotion,
-    trackPeaks,
-} from './social-dom.js';
+import { applyTints, cachedCoverColor, drawWave, patchKeyed, pulse, reducedMotion, trackPeaks } from './social-dom.js';
 import {
     avatarFor,
     dayKey,
@@ -246,7 +238,8 @@ export class SocialFeed {
         results.innerHTML = '<p class="social-picker-hint is-busy" role="status">Searching the library</p>';
         const found = await this.manager.api.search(query.trim()).catch(() => undefined);
         if (found === undefined) {
-            results.innerHTML = '<p class="social-picker-hint">The search failed. Check the connection and try again.</p>';
+            results.innerHTML =
+                '<p class="social-picker-hint">The search failed. Check the connection and try again.</p>';
             return;
         }
         const groups = [
@@ -793,7 +786,9 @@ export class SocialFeed {
         }
         this.expandedComments.add(postId);
         this.render();
-        const panel = document.querySelector(`#social-feed [data-post-id="${CSS.escape(postId)}"] .social-post-comments`);
+        const panel = document.querySelector(
+            `#social-feed [data-post-id="${CSS.escape(postId)}"] .social-post-comments`
+        );
         pulse(panel, 'is-opening');
         panel?.querySelector('.social-comment-input')?.focus({ preventScroll: true });
     }

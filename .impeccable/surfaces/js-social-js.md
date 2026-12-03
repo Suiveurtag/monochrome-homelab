@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "js-social-js"
-primary_target: "js/social.js"
-related_targets: ["index.html","js/social-feed.js","js/social-band.js","social.css"]
+slug: 'js-social-js'
+primary_target: 'js/social.js'
+related_targets: ['index.html', 'js/social-feed.js', 'js/social-band.js', 'social.css']
 ---
 
 # Social — Le Livret commun (the shared booklet)

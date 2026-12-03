@@ -1,4 +1,5 @@
 # Soft Aurora
+
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 import { useEffect, useRef } from 'react';
 
@@ -10,7 +11,7 @@ return [
 parseInt(h.slice(0, 2), 16) / 255,
 parseInt(h.slice(2, 4), 16) / 255,
 parseInt(h.slice(4, 6), 16) / 255
- ];
+];
 }
 
 const vertexShader = attribute vec2 uv; attribute vec2 position; varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 0, 1); };
@@ -44,25 +45,25 @@ dot(p, vec3(127.1, 311.7, 234.6)),
 dot(p, vec3(269.5, 183.3, 198.3)),
 dot(p, vec3(169.5, 283.3, 156.9))
 );
-vec3 h = fract(sin(p) * 43758.5453123);
-float phi = acos(2.0 * h.x - 1.0);
-float theta = TAU * h.y;
-return vec3(cos(theta) * sin(phi), sin(theta) * cos(phi), cos(phi));
+vec3 h = fract(sin(p) _ 43758.5453123);
+float phi = acos(2.0 _ h.x - 1.0);
+float theta = TAU _ h.y;
+return vec3(cos(theta) _ sin(phi), sin(theta) \* cos(phi), cos(phi));
 }
 
 float quinticSmooth(float t) {
-float t2 = t * t;
-float t3 = t * t2;
-return 6.0 * t3 * t2 - 15.0 * t2 * t2 + 10.0 * t3;
+float t2 = t _ t;
+float t3 = t _ t2;
+return 6.0 _ t3 _ t2 - 15.0 _ t2 _ t2 + 10.0 \* t3;
 }
 
 vec3 cosineGradient(float t, vec3 a, vec3 b, vec3 c, vec3 d) {
-return a + b * cos(TAU * (c * t + d));
+return a + b _ cos(TAU _ (c \* t + d));
 }
 
 float perlin3D(float amplitude, float frequency, float px, float py, float pz) {
-float x = px * frequency;
-float y = py * frequency;
+float x = px _ frequency;
+float y = py _ frequency;
 
 float fx = floor(x); float fy = floor(y); float fz = floor(pz);
 float cx = ceil(x); float cy = ceil(y); float cz = ceil(pz);
@@ -97,7 +98,7 @@ float lx11 = mix(d011, d111, sx);
 float ly0 = mix(lx00, lx10, sy);
 float ly1 = mix(lx01, lx11, sy);
 
-return amplitude * mix(ly0, ly1, sz);
+return amplitude \* mix(ly0, ly1, sz);
 }
 
 float auroraGlow(float t, vec2 shift) {
@@ -107,32 +108,32 @@ uv += shift;
 float noiseVal = 0.0;
 float freq = uNoiseFreq;
 float amp = uNoiseAmp;
-vec2 samplePos = uv * uScale;
+vec2 samplePos = uv \* uScale;
 
 for (float i = 0.0; i < 3.0; i += 1.0) {
 noiseVal += perlin3D(amp, freq, samplePos.x, samplePos.y, t);
-amp *= uOctaveDecay;
-freq *= 2.0;
+amp _= uOctaveDecay;
+freq _= 2.0;
 }
 
-float yBand = uv.y * 10.0 - uBandHeight * 10.0;
-return 0.3 * max(exp(uBandSpread * (1.0 - 1.1 * abs(noiseVal + yBand))), 0.0);
+float yBand = uv.y _ 10.0 - uBandHeight _ 10.0;
+return 0.3 _ max(exp(uBandSpread _ (1.0 - 1.1 \* abs(noiseVal + yBand))), 0.0);
 }
 
 void main() {
 vec2 uv = gl_FragCoord.xy / uResolution.xy;
-float t = uSpeed * 0.4 * uTime;
+float t = uSpeed _ 0.4 _ uTime;
 
 vec2 shift = vec2(0.0);
 if (uEnableMouse) {
-shift = (uMouse - 0.5) * uMouseInfluence;
+shift = (uMouse - 0.5) \* uMouseInfluence;
 }
 
 vec3 col = vec3(0.0);
-col += 0.99 * auroraGlow(t, shift) * cosineGradient(uv.x + uTime * uSpeed * 0.2 * uColorSpeed, vec3(0.5), vec3(0.5), vec3(1.0), vec3(0.3, 0.20, 0.20)) * uColor1;
-col += 0.99 * auroraGlow(t + uLayerOffset, shift) * cosineGradient(uv.x + uTime * uSpeed * 0.1 * uColorSpeed, vec3(0.5), vec3(0.5), vec3(2.0, 1.0, 0.0), vec3(0.5, 0.20, 0.25)) * uColor2;
+col += 0.99 _ auroraGlow(t, shift) _ cosineGradient(uv.x + uTime _ uSpeed _ 0.2 _ uColorSpeed, vec3(0.5), vec3(0.5), vec3(1.0), vec3(0.3, 0.20, 0.20)) _ uColor1;
+col += 0.99 _ auroraGlow(t + uLayerOffset, shift) _ cosineGradient(uv.x + uTime _ uSpeed _ 0.1 _ uColorSpeed, vec3(0.5), vec3(0.5), vec3(2.0, 1.0, 0.0), vec3(0.5, 0.20, 0.25)) _ uColor2;
 
-col *= uBrightness;
+col \*= uBrightness;
 float alpha = clamp(length(col), 0.0, 1.0);
 gl_FragColor = vec4(col, alpha);
 }
@@ -172,7 +173,7 @@ const rect = gl.canvas.getBoundingClientRect();
 targetMouse = [
 (e.clientX - rect.left) / rect.width,
 1.0 - (e.clientY - rect.top) / rect.height
- ];
+];
 }
 
 function handleMouseLeave() {
@@ -225,11 +226,11 @@ let animationFrameId;
 
 function update(time) {
 animationFrameId = requestAnimationFrame(update);
-program.uniforms.uTime.value = time * 0.001;
+program.uniforms.uTime.value = time \* 0.001;
 
 if (enableMouseInteraction) {
-currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0]);
-currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1]);
+currentMouse[0] += 0.05 _ (targetMouse[0] - currentMouse[0]);
+currentMouse[1] += 0.05 _ (targetMouse[1] - currentMouse[1]);
 program.uniforms.uMouse.value[0] = currentMouse[0];
 program.uniforms.uMouse.value[1] = currentMouse[1];
 } else {
@@ -281,6 +282,7 @@ mouseInfluence={0.25}
 />
 
 # Side rays
+
 import SideRays from './SideRays';
 
 <div style={{ width: '100%', height: '600px', position: 'relative' }}>
@@ -414,9 +416,9 @@ float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA,
 vec2 sourceToCoord = coord - raySource;
 float cosAngle = dot(normalize(sourceToCoord), rayRefDirection);
 return clamp(
-(0.45 + 0.15 * sin(cosAngle * seedA + iTime * speed)) +
-(0.3 + 0.2 * cos(-cosAngle * seedB + iTime * speed)),
-0.0, 1.0) *
+(0.45 + 0.15 _ sin(cosAngle _ seedA + iTime _ speed)) +
+(0.3 + 0.2 _ cos(-cosAngle _ seedB + iTime _ speed)),
+0.0, 1.0) \*
 clamp((iResolution.x - length(sourceToCoord)) / iResolution.x, 0.5, 1.0);
 }
 
@@ -426,31 +428,31 @@ if (iFlipX > 0.5) fragCoord.x = iResolution.x - fragCoord.x;
 if (iFlipY > 0.5) fragCoord.y = iResolution.y - fragCoord.y;
 
 vec2 coord = vec2(fragCoord.x, iResolution.y - fragCoord.y);
-vec2 rayPos = vec2(iResolution.x * 1.1, -0.5 * iResolution.y);
+vec2 rayPos = vec2(iResolution.x _ 1.1, -0.5 _ iResolution.y);
 
-float tiltRad = iTilt * 3.14159265 / 180.0;
+float tiltRad = iTilt _ 3.14159265 / 180.0;
 float cs = cos(tiltRad);
 float sn = sin(tiltRad);
 vec2 rel = coord - rayPos;
-vec2 tiltedCoord = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs) + rayPos;
+vec2 tiltedCoord = vec2(rel.x _ cs - rel.y _ sn, rel.x _ sn + rel.y \* cs) + rayPos;
 
-float halfSpread = iSpread * 0.275;
+float halfSpread = iSpread \* 0.275;
 vec2 rayRefDir1 = normalize(vec2(cos(0.785398 + halfSpread), sin(0.785398 + halfSpread)));
 vec2 rayRefDir2 = normalize(vec2(cos(0.785398 - halfSpread), sin(0.785398 - halfSpread)));
 
-vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
-vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed * 0.2);
+vec4 rays1 = vec4(iRayColor1, 1.0) _ rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
+vec4 rays2 = vec4(iRayColor2, 1.0) _ rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed \* 0.2);
 
-vec4 color = rays1 * (1.0 - iBlend) * 0.9 + rays2 * iBlend * 0.9;
+vec4 color = rays1 _ (1.0 - iBlend) _ 0.9 + rays2 _ iBlend _ 0.9;
 
 float distanceToLight = length(fragCoord.xy - vec2(rayPos.x, iResolution.y - rayPos.y)) / iResolution.y;
-float brightness = iIntensity * 0.4 / pow(max(distanceToLight, 0.001), iFalloff);
-color.rgb *= brightness;
+float brightness = iIntensity _ 0.4 / pow(max(distanceToLight, 0.001), iFalloff);
+color.rgb _= brightness;
 
 float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
 color.rgb = mix(vec3(gray), color.rgb, iSaturation);
 
-color.a = max(color.r, max(color.g, color.b)) * iOpacity;
+color.a = max(color.r, max(color.g, color.b)) \* iOpacity;
 gl_FragColor = color;
 }`;
 
@@ -488,7 +490,7 @@ uniforms.iResolution.value = [w * renderer.dpr, h * renderer.dpr];
 
 const loop = t => {
 if (!rendererRef.current || !uniformsRef.current || !meshRef.current) return;
-uniforms.iTime.value = t * 0.001;
+uniforms.iTime.value = t \* 0.001;
 try {
 renderer.render({ scene: mesh });
 animationIdRef.current = requestAnimationFrame(loop);
@@ -575,7 +577,7 @@ noiseIntensity={4.2}
 rotation={0}
 />
 
-/* eslint-disable react/no-unknown-property */
+/_ eslint-disable react/no-unknown-property _/
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { forwardRef, useRef, useMemo, useLayoutEffect } from 'react';
 import { Color } from 'three';
@@ -586,7 +588,7 @@ return [
 parseInt(hex.slice(0, 2), 16) / 255,
 parseInt(hex.slice(2, 4), 16) / 255,
 parseInt(hex.slice(4, 6), 16) / 255
- ];
+];
 };
 
 const vertexShader = `
@@ -596,7 +598,7 @@ varying vec3 vPosition;
 void main() {
 vPosition = position;
 vUv = uv;
-gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+gl_Position = projectionMatrix _ modelViewMatrix _ vec4(position, 1.0);
 }
 `;
 
@@ -615,32 +617,32 @@ const float e = 2.71828182845904523536;
 
 float noise(vec2 texCoord) {
 float G = e;
-vec2 r = (G * sin(G * texCoord));
-return fract(r.x * r.y * (1.0 + texCoord.x));
+vec2 r = (G _ sin(G _ texCoord));
+return fract(r.x _ r.y _ (1.0 + texCoord.x));
 }
 
 vec2 rotateUvs(vec2 uv, float angle) {
 float c = cos(angle);
 float s = sin(angle);
 mat2 rot = mat2(c, -s, s, c);
-return rot * uv;
+return rot \* uv;
 }
 
 void main() {
 float rnd = noise(gl_FragCoord.xy);
-vec2 uv = rotateUvs(vUv * uScale, uRotation);
-vec2 tex = uv * uScale;
-float tOffset = uSpeed * uTime;
+vec2 uv = rotateUvs(vUv _ uScale, uRotation);
+vec2 tex = uv _ uScale;
+float tOffset = uSpeed \* uTime;
 
-tex.y += 0.03 * sin(8.0 * tex.x - tOffset);
+tex.y += 0.03 _ sin(8.0 _ tex.x - tOffset);
 
 float pattern = 0.6 +
-0.4 * sin(5.0 * (tex.x + tex.y +
-cos(3.0 * tex.x + 5.0 * tex.y) +
-0.02 * tOffset) +
-sin(20.0 * (tex.x + tex.y - 0.1 * tOffset)));
+0.4 _ sin(5.0 _ (tex.x + tex.y +
+cos(3.0 _ tex.x + 5.0 _ tex.y) +
+0.02 _ tOffset) +
+sin(20.0 _ (tex.x + tex.y - 0.1 \* tOffset)));
 
-vec4 col = vec4(uColor, 1.0) * vec4(pattern) - rnd / 15.0 * uNoiseIntensity;
+vec4 col = vec4(uColor, 1.0) _ vec4(pattern) - rnd / 15.0 _ uNoiseIntensity;
 col.a = 1.0;
 gl_FragColor = col;
 }
@@ -655,8 +657,8 @@ ref.current.scale.set(viewport.width, viewport.height, 1);
 }
 }, [ref, viewport]);
 
-useFrame((_, delta) => {
-ref.current.material.uniforms.uTime.value += 0.1 * delta;
+useFrame((\_, delta) => {
+ref.current.material.uniforms.uTime.value += 0.1 \* delta;
 });
 
 return (
@@ -692,7 +694,7 @@ return (
 
 export default Silk;
 
-# Strands 
+# Strands
 
 import Strands from './Strands';
 
@@ -755,12 +757,12 @@ out vec4 fragColor;
 const float PI = 3.14159265;
 
 vec3 spectrum(float t) {
-return 0.5 + 0.5 * cos(2.0 * PI * (t + vec3(0.00, 0.33, 0.67)));
+return 0.5 + 0.5 _ cos(2.0 _ PI \* (t + vec3(0.00, 0.33, 0.67)));
 }
 
 vec3 samplePalette(float t) {
 t = fract(t);
-float scaled = t * float(uColorCount);
+float scaled = t \* float(uColorCount);
 int idx = int(floor(scaled));
 float blend = fract(scaled);
 int nextIdx = idx + 1;
@@ -774,11 +776,11 @@ return spectrum(t);
 }
 
 void main() {
-vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+vec2 uv = (gl_FragCoord.xy - 0.5 \* uResolution) / uResolution.y;
 uv /= max(uScale, 0.0001);
 
-float e = 0.06 + uIntensity * 0.94;
-float env = pow(max(cos(uv.x * PI * 1.3), 0.0), uTaper);
+float e = 0.06 + uIntensity _ 0.94;
+float env = pow(max(cos(uv.x _ PI \* 1.3), 0.0), uTaper);
 
 vec3 col = vec3(0.0);
 
@@ -786,36 +788,37 @@ for (int i = 0; i < `${MAX_STRANDS}; i++) {
 if (i >= uStrandCount) break;
 
 float fi = float(i);
-float ph = fi * 1.7 * uSpread;
-float freq = (2.0 + fi * 0.35) * uWaviness;
-float spd = 1.4 + fi * 1.2;
+float ph = fi _ 1.7 _ uSpread;
+float freq = (2.0 + fi _ 0.35) _ uWaviness;
+float spd = 1.4 + fi \* 1.2;
 
-float tt = uTime * uSpeed;
-float w = sin(uv.x * freq + tt * spd + ph) * 0.60
-+ sin(uv.x * freq * 1.1 - tt * spd * 0.7 + ph * 1.7) * 0.40;
+float tt = uTime _ uSpeed;
+float w = sin(uv.x _ freq + tt _ spd + ph) _ 0.60
 
-float amp = (0.1 + 0.02 * e) * env * uAmplitude;
-float y = w * amp;
+- sin(uv.x _ freq _ 1.1 - tt _ spd _ 0.7 + ph _ 1.7) _ 0.40;
+
+float amp = (0.1 + 0.02 _ e) _ env _ uAmplitude;
+float y = w _ amp;
 
 float d = abs(uv.y - y);
-float thick = (0.001 + 0.05 * e) * (0.35 + env) * uThickness;
-float g = thick / (d + thick * 0.45);
-g = g * g;
+float thick = (0.001 + 0.05 _ e) _ (0.35 + env) _ uThickness;
+float g = thick / (d + thick _ 0.45);
+g = g \* g;
 
-float h = fi / float(uStrandCount) + uv.x * 0.30 + uTime * 0.04 + uHueShift;
-col += strandColor(h) * g * env;
+float h = fi / float(uStrandCount) + uv.x _ 0.30 + uTime _ 0.04 + uHueShift;
+col += strandColor(h) _ g _ env;
 }
 
-col *= 0.45 + 0.7 * e;
-col = 1.0 - exp(-col * uGlow);
+col _= 0.45 + 0.7 _ e;
+col = 1.0 - exp(-col \* uGlow);
 
 float gray = dot(col, vec3(0.2126, 0.7152, 0.0722));
 col = max(mix(vec3(gray), col, uSaturation), 0.0);
 
 float lum = max(max(col.r, col.g), col.b);
-float alpha = clamp(lum, 0.0, 1.0) * uOpacity;
+float alpha = clamp(lum, 0.0, 1.0) \* uOpacity;
 
-fragColor = vec4(col * uOpacity, alpha);
+fragColor = vec4(col \* uOpacity, alpha);
 }
 `;
 
@@ -831,15 +834,15 @@ uniform float uDispersion;
 out vec4 fragColor;
 
 vec2 toUv(vec2 p) {
-return p * (uResolution.y / uResolution) + 0.5;
+return p \* (uResolution.y / uResolution) + 0.5;
 }
 
 void main() {
-vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+vec2 p = (gl_FragCoord.xy - 0.5 \* uResolution) / uResolution.y;
 float d = length(p);
 float r = uRadius;
 
-float edge = fwidth(d) * 1.5;
+float edge = fwidth(d) \* 1.5;
 float mask = 1.0 - smoothstep(r - edge, r + edge, d);
 if (mask <= 0.0) {
 fragColor = vec4(0.0);
@@ -847,14 +850,14 @@ return;
 }
 
 // sphere height: 0 at the rim, 1 at the center
-float z = sqrt(max(r * r - d * d, 0.0)) / r;
+float z = sqrt(max(r _ r - d _ d, 0.0)) / r;
 float nd = d / r; // 0 at the center, 1 at the rim
 
 // refraction is confined to a narrow band near the rim; the rest stays undistorted
 vec2 dir = d > 0.0 ? p / d : vec2(0.0);
-float lens = smoothstep(0.85, 1.0, nd) * pow(nd, 6.0);
-vec2 offset = -dir * lens * uRefraction * 0.15;
-vec2 disp = -dir * lens * uDispersion * 0.012;
+float lens = smoothstep(0.85, 1.0, nd) _ pow(nd, 6.0);
+vec2 offset = -dir _ lens _ uRefraction _ 0.15;
+vec2 disp = -dir _ lens _ uDispersion \* 0.012;
 
 vec3 light;
 light.r = texture(uScene, toUv(p + offset - disp)).r;
@@ -863,25 +866,25 @@ light.b = texture(uScene, toUv(p + offset + disp)).b;
 
 // neutral fresnel rim (no color tint so the glass stays clear)
 float fres = pow(1.0 - z, 3.0);
-vec3 rim = vec3(1.0) * fres * 0.18;
+vec3 rim = vec3(1.0) _ fres _ 0.18;
 
 // specular highlight from the upper-left
 vec2 lightDir = normalize(vec2(-0.55, 0.6));
 float spec = pow(max(dot(p / max(r, 1e-4), lightDir), 0.0), 6.0);
-spec *= smoothstep(r, r * 0.55, d);
+spec _= smoothstep(r, r _ 0.55, d);
 
-vec3 emissive = light + rim + vec3(spec) * 0.4;
+vec3 emissive = light + rim + vec3(spec) \* 0.4;
 float emissiveA = clamp(max(max(emissive.r, emissive.g), emissive.b), 0.0, 1.0);
 
 // almost clear glass body: only a faint neutral darkening, mostly near the rim
-float bodyA = 0.05 + fres * 0.05;
+float bodyA = 0.05 + fres \* 0.05;
 
 // composite emissive light over the clear body (premultiplied)
-float outA = emissiveA + bodyA * (1.0 - emissiveA);
+float outA = emissiveA + bodyA \* (1.0 - emissiveA);
 vec3 outRGB = emissive;
 
-outRGB *= mask;
-outA *= mask;
+outRGB _= mask;
+outA _= mask;
 
 fragColor = vec4(outRGB, outA);
 }
@@ -1001,7 +1004,7 @@ fragment: GLASS_FRAG,
 uniforms: {
 uScene: { value: renderTarget.texture },
 uResolution: { value: [ctn.offsetWidth, ctn.offsetHeight] },
-uRadius: { value: 0.46 * glassSize },
+uRadius: { value: 0.46 \* glassSize },
 uRefraction: { value: refraction },
 uDispersion: { value: dispersion }
 }
@@ -1026,7 +1029,7 @@ let animateId = 0;
 const update = t => {
 animateId = requestAnimationFrame(update);
 const current = propsRef.current;
-program.uniforms.uTime.value = t * 0.001;
+program.uniforms.uTime.value = t \* 0.001;
 program.uniforms.uColors.value = buildPalette(current.colors);
 program.uniforms.uColorCount.value = Math.min(current.colors.length, MAX_COLORS);
 program.uniforms.uStrandCount.value = Math.min(Math.max(Math.round(current.count), 1), MAX_STRANDS);
@@ -1048,7 +1051,7 @@ renderer.render({ scene: mesh, target: renderTarget });
 glassProgram.uniforms.uScene.value = renderTarget.texture;
 glassProgram.uniforms.uRefraction.value = current.refraction;
 glassProgram.uniforms.uDispersion.value = current.dispersion;
-glassProgram.uniforms.uRadius.value = 0.46 * current.glassSize;
+glassProgram.uniforms.uRadius.value = 0.46 \* current.glassSize;
 renderer.render({ scene: glassMesh });
 } else {
 renderer.render({ scene: mesh });
@@ -1084,6 +1087,7 @@ height: 100%;
 }
 
 # Dark veil
+
 import DarkVeil from './DarkVeil';
 
 <div style={{ width: '100%', height: '600px', position: 'relative' }}>
@@ -1118,7 +1122,7 @@ uniform float uWarp;
 #define iResolution uResolution
 
 vec4 buf[8];
-float rand(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}
+float rand(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))\*43758.5453);}
 
 mat3 rgb2yiq=mat3(0.299,0.587,0.114,0.596,-0.274,-0.322,0.211,-0.523,0.312);
 mat3 yiq2rgb=mat3(1.0,0.956,0.621,1.0,-0.272,-0.647,1.0,-1.106,1.703);
@@ -1211,7 +1215,7 @@ const mesh = new Mesh(gl, { geometry, program });
 const resize = () => {
 const w = parent.clientWidth,
 h = parent.clientHeight;
-renderer.setSize(w * resolutionScale, h * resolutionScale);
+renderer.setSize(w _ resolutionScale, h _ resolutionScale);
 program.uniforms.uResolution.value.set(w, h);
 };
 
@@ -1222,7 +1226,7 @@ const start = performance.now();
 let frame = 0;
 
 const loop = () => {
-program.uniforms.uTime.value = ((performance.now() - start) / 1000) * speed;
+program.uniforms.uTime.value = ((performance.now() - start) / 1000) \* speed;
 program.uniforms.uHueShift.value = hueShift;
 program.uniforms.uNoise.value = noiseIntensity;
 program.uniforms.uScan.value = scanlineIntensity;
@@ -1281,6 +1285,7 @@ leftIcon = <Icon as={RiVolumeDownFill} />,
 rightIcon = <Icon as={RiVolumeUpFill} />
 }) {
 return (
+
 <div className={slider-container ${className}`}>
 <Slider
 defaultValue={defaultValue}
@@ -1330,10 +1335,10 @@ overflow.jump(decay(newValue, MAX_OVERFLOW));
 const handlePointerMove = e => {
 if (e.buttons > 0 && sliderRef.current) {
 const { left, width } = sliderRef.current.getBoundingClientRect();
-let newValue = startingValue + ((e.clientX - left) / width) * (maxValue - startingValue);
+let newValue = startingValue + ((e.clientX - left) / width) \* (maxValue - startingValue);
 
 if (isStepped) {
-newValue = Math.round(newValue / stepSize) * stepSize;
+newValue = Math.round(newValue / stepSize) \* stepSize;
 }
 
 newValue = Math.min(Math.max(newValue, startingValue), maxValue);
@@ -1355,7 +1360,7 @@ const getRangePercentage = () => {
 const totalRange = maxValue - startingValue;
 if (totalRange === 0) return 0;
 
-return ((value - startingValue) / totalRange) * 100;
+return ((value - startingValue) / totalRange) \* 100;
 };
 
 return (
@@ -1370,18 +1375,18 @@ scale,
 opacity: useTransform(scale, [1, 1.2], [0.7, 1])
 }}
 className="slider-wrapper"
+
+> <motion.div
+> animate={{
+> scale: region === 'left' ? [1, 1.4, 1] : 1,
+> transition: { duration: 0.25 }
+> }}
+> style={{
+> x: useTransform(() => (region === 'left' ? -overflow.get() / scale.get() : 0))
+> }}
 >
-<motion.div
-animate={{
-scale: region === 'left' ? [1, 1.4, 1] : 1,
-transition: { duration: 0.25 }
-}}
-style={{
-x: useTransform(() => (region === 'left' ? -overflow.get() / scale.get() : 0))
-}}
->
-{leftIcon}
-</motion.div>
+> {leftIcon}
+> </motion.div>
 
 <div
 ref={sliderRef}
@@ -1427,10 +1432,11 @@ transition: { duration: 0.25 }
 style={{
 x: useTransform(() => (region === 'right' ? overflow.get() / scale.get() : 0))
 }}
->
-{rightIcon}
-</motion.div>
-</motion.div>
+
+> {rightIcon}
+> </motion.div>
+> </motion.div>
+
 <p className="value-indicator">{Math.round(value)}</p>
 </>
 );
@@ -1442,9 +1448,9 @@ return 0;
 }
 
 const entry = value / max;
-const sigmoid = 2 * (1 / (1 + Math.exp(-entry)) - 0.5);
+const sigmoid = 2 \* (1 / (1 + Math.exp(-entry)) - 0.5);
 
-return sigmoid * max;
+return sigmoid \* max;
 }
 
 .slider-container {
@@ -1585,31 +1591,31 @@ type="button"
 onClick={() => setIsPlaying((prev) => !prev)}
 aria-label={isPlaying ? "Pause" : "Play"}
 className={group text-black dark:text-white ${className ?? ""}}
+
+> <svg
+> width={size}
+> height={size}
+> viewBox="0 0 24 24"
+> fill="currentColor"
+> stroke="currentColor"
+> strokeWidth={strokeWidth}
+> strokeLinejoin="round"
+> strokeLinecap="round"
 >
-<svg
-width={size}
-height={size}
-viewBox="0 0 24 24"
-fill="currentColor"
-stroke="currentColor"
-strokeWidth={strokeWidth}
-strokeLinejoin="round"
-strokeLinecap="round"
->
-<motion.path
-animate={{ d: target.left }}
-transition={spring}
-initial={false}
-/>
-<motion.path
-animate={{ d: target.right }}
-transition={spring}
-initial={false}
-/>
-</svg>
-</button>
-);
-}
+> <motion.path
+> animate={{ d: target.left }}
+> transition={spring}
+> initial={false}
+> />
+> <motion.path
+> animate={{ d: target.right }}
+> transition={spring}
+> initial={false}
+> />
+> </svg>
+> </button>
+> );
+> }
 
 export const controls = {
 size: [100, 16, 120, 2],
@@ -1620,6 +1626,7 @@ spring: { type: "spring", stiffness: 260, damping: 26, mass: 0.9 },
 
 export default function SvgPathMorphingDemo(props: SvgPathMorphingProps) {
 return (
+
 <div className="flex h-dvh w-full items-center justify-center bg-white dark:bg-black">
 <SvgPathMorphing {...props} />
 </div>

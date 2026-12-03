@@ -230,7 +230,12 @@ function updatePresence(e) {
 
     if (hidden || !track) {
         const wasLive = clearPresence(app, uid);
-        if (wasLive) push(app, (viewer) => (viewer !== uid && seesListening(ctx, viewer, uid) ? { type: 'presence', user: uid, presence: null } : null));
+        if (wasLive)
+            push(app, (viewer) =>
+                viewer !== uid && seesListening(ctx, viewer, uid)
+                    ? { type: 'presence', user: uid, presence: null }
+                    : null
+            );
         return { shared: false, reason: hidden ? (ghostActive(ctx, uid) ? 'ghost' : 'private') : 'idle' };
     }
 
@@ -259,7 +264,10 @@ function updatePresence(e) {
     app.save(record);
 
     const view = presenceView(record);
-    if (changed) push(app, (viewer) => (viewer !== uid && seesLive(ctx, viewer, uid) ? { type: 'presence', user: uid, presence: view } : null));
+    if (changed)
+        push(app, (viewer) =>
+            viewer !== uid && seesLive(ctx, viewer, uid) ? { type: 'presence', user: uid, presence: view } : null
+        );
     return { shared: true, playId: view.playId };
 }
 
@@ -283,7 +291,14 @@ function reactionsFor(app, ctx, viewer, keys) {
                 params[`id${n}`] = id;
                 return `target_id = {:id${n}}`;
             });
-            const records = app.findRecordsByFilter('social_reactions', `target_kind = {:kind} && (${ors.join(' || ')})`, 'created', 0, 0, params);
+            const records = app.findRecordsByFilter(
+                'social_reactions',
+                `target_kind = {:kind} && (${ors.join(' || ')})`,
+                'created',
+                0,
+                0,
+                params
+            );
             for (const record of records) {
                 const key = `${kind}:${record.getString('target_id')}`;
                 const by = record.getString('user');
@@ -313,7 +328,11 @@ function reactionTarget(app, ctx, viewer, kind, id) {
         if (kind === 'note') {
             const record = app.findRecordById('social_notes', id);
             const owner = record.getString('author');
-            if (ms(record, 'expires_at') <= ctx.now || !model.canSeeContent(ctx, viewer, owner, record.getString('audience'))) return null;
+            if (
+                ms(record, 'expires_at') <= ctx.now ||
+                !model.canSeeContent(ctx, viewer, owner, record.getString('audience'))
+            )
+                return null;
             return { owner, label: 'your note' };
         }
         if (kind === 'poll') {
@@ -372,7 +391,16 @@ function react(e) {
     push(app, (viewer) => {
         const visible = changed.filter((c) => reactionTarget(app, ctx, viewer, c.kind, c.id));
         if (!visible.length) return null;
-        return { type: 'reactions', reactions: reactionsFor(app, ctx, viewer, visible.map((c) => c.key)), keys: visible.map((c) => c.key) };
+        return {
+            type: 'reactions',
+            reactions: reactionsFor(
+                app,
+                ctx,
+                viewer,
+                visible.map((c) => c.key)
+            ),
+            keys: visible.map((c) => c.key),
+        };
     });
     if (emoji) {
         const by = userView(ctx, '', uid);
@@ -380,7 +408,9 @@ function react(e) {
         for (const c of changed) {
             if (!c.owner || c.owner === uid || notified.has(c.owner) || model.blocked(ctx, uid, c.owner)) continue;
             notified.add(c.owner);
-            push(app, (viewer) => (viewer === c.owner ? { type: 'reacted', by, emoji, label: c.label, key: c.key } : null));
+            push(app, (viewer) =>
+                viewer === c.owner ? { type: 'reacted', by, emoji, label: c.label, key: c.key } : null
+            );
         }
     }
     return { reactions: reactionsFor(app, ctx, uid, keys) };
@@ -416,7 +446,9 @@ function noteView(record) {
 }
 
 function notesFor(app, ctx, viewer) {
-    const records = app.findRecordsByFilter('social_notes', 'expires_at > {:now}', '-created', 200, 0, { now: stamp(ctx.now) });
+    const records = app.findRecordsByFilter('social_notes', 'expires_at > {:now}', '-created', 200, 0, {
+        now: stamp(ctx.now),
+    });
     const seen = new Set();
     const notes = [];
     for (const record of records) {
@@ -430,7 +462,9 @@ function notesFor(app, ctx, viewer) {
 }
 
 function notifyContent(app, ctx, owner, audiences, type) {
-    push(app, (viewer) => (audiences.some((audience) => model.canSeeContent(ctx, viewer, owner, audience)) ? { type } : null));
+    push(app, (viewer) =>
+        audiences.some((audience) => model.canSeeContent(ctx, viewer, owner, audience)) ? { type } : null
+    );
 }
 
 function postNote(e) {
@@ -472,12 +506,26 @@ function deleteNote(e) {
         deleteReactions(app, 'note', record.id);
         app.delete(record);
     }
-    if (previous.length) notifyContent(app, ctx, user.id, previous.map((r) => r.getString('audience')), 'notes');
+    if (previous.length)
+        notifyContent(
+            app,
+            ctx,
+            user.id,
+            previous.map((r) => r.getString('audience')),
+            'notes'
+        );
     return { deleted: previous.length };
 }
 
 function deleteReactions(app, kind, id) {
-    for (const record of app.findRecordsByFilter('social_reactions', 'target_kind = {:kind} && target_id = {:id}', '', 0, 0, { kind, id })) {
+    for (const record of app.findRecordsByFilter(
+        'social_reactions',
+        'target_kind = {:kind} && target_id = {:id}',
+        '',
+        0,
+        0,
+        { kind, id }
+    )) {
         app.delete(record);
     }
 }
@@ -517,7 +565,11 @@ function pollsFor(app, ctx, viewer) {
     const since = stamp(ctx.now - 14 * DAY);
     return app
         .findRecordsByFilter('social_polls', 'created >= {:since}', '-created', 50, 0, { since })
-        .filter((record) => ctx.active.has(record.getString('author')) && model.canSeeContent(ctx, viewer, record.getString('author'), record.getString('audience')))
+        .filter(
+            (record) =>
+                ctx.active.has(record.getString('author')) &&
+                model.canSeeContent(ctx, viewer, record.getString('author'), record.getString('audience'))
+        )
         .map((record) => pollView(app, record, viewer));
 }
 
@@ -560,7 +612,8 @@ function findPoll(app, ctx, viewer, id) {
     } catch {
         throw new NotFoundError('Poll not found.');
     }
-    if (!model.canSeeContent(ctx, viewer, record.getString('author'), record.getString('audience'))) throw new NotFoundError('Poll not found.');
+    if (!model.canSeeContent(ctx, viewer, record.getString('author'), record.getString('audience')))
+        throw new NotFoundError('Poll not found.');
     return record;
 }
 
@@ -573,7 +626,10 @@ function votePoll(e) {
     const view = pollView(app, record, uid);
     if (view.closed) throw new BadRequestError('This poll is closed.');
     const option = text(body(e).option, 16);
-    const existing = app.findRecordsByFilter('social_poll_votes', 'poll = {:poll} && user = {:uid}', '', 1, 0, { poll: record.id, uid })[0];
+    const existing = app.findRecordsByFilter('social_poll_votes', 'poll = {:poll} && user = {:uid}', '', 1, 0, {
+        poll: record.id,
+        uid,
+    })[0];
     if (!option) {
         if (existing) app.delete(existing);
     } else {
@@ -679,7 +735,9 @@ function lightTrack(track) {
         cover: track.cover || track.album?.cover || '',
         isSelfHosted: !!track.isSelfHosted,
         artists: (track.artists || []).slice(0, 3).map((a) => ({ id: a.id || '', name: a.name || '' })),
-        album: track.album ? { id: track.album.id || '', title: track.album.title || '', cover: track.album.cover || '' } : null,
+        album: track.album
+            ? { id: track.album.id || '', title: track.album.title || '', cover: track.album.cover || '' }
+            : null,
     };
 }
 
@@ -702,7 +760,9 @@ function home(e) {
     // Live listening.
     const live = [];
     const liveSince = stamp(now - model.LIVE_WINDOW_MS);
-    for (const record of app.findRecordsByFilter('social_presence', 'last_seen >= {:since}', '', 0, 0, { since: liveSince })) {
+    for (const record of app.findRecordsByFilter('social_presence', 'last_seen >= {:since}', '', 0, 0, {
+        since: liveSince,
+    })) {
         const view = presenceView(record);
         if (!view || !seesLive(ctx, viewer, view.user)) continue;
         live.push(view);
@@ -726,7 +786,9 @@ function home(e) {
             start: cluster.start,
             end: cluster.end,
             count: cluster.count,
-            album: cluster.album ? { id: cluster.album.id, title: cluster.album.title, cover: cluster.album.cover || '' } : null,
+            album: cluster.album
+                ? { id: cluster.album.id, title: cluster.album.title, cover: cluster.album.cover || '' }
+                : null,
             tracks: cluster.tracks.slice(0, 8).map((t) => ({ ...lightTrack(t), plays: t.plays })),
         });
     }
@@ -747,19 +809,32 @@ function home(e) {
             .slice(0, 3)
             .forEach(([user, entry]) => {
                 referenced.add(user);
-                stream.push({ kind: 'common', key: `common:${user}`, at: entry.at, user, tracks: [...entry.tracks.values()].slice(0, 3).map(lightTrack) });
+                stream.push({
+                    kind: 'common',
+                    key: `common:${user}`,
+                    at: entry.at,
+                    user,
+                    tracks: [...entry.tracks.values()].slice(0, 3).map(lightTrack),
+                });
             });
     }
 
     // New members and new friend requests.
     for (const user of ctx.users.values()) {
-        if (user.id === viewer || now - user.joined > NEW_MEMBER_DAYS * DAY || model.blocked(ctx, viewer, user.id)) continue;
+        if (user.id === viewer || now - user.joined > NEW_MEMBER_DAYS * DAY || model.blocked(ctx, viewer, user.id))
+            continue;
         referenced.add(user.id);
         stream.push({ kind: 'joined', key: `joined:${user.id}`, at: user.joined, user: user.id });
     }
     for (const [key, at] of ctx.followedAt) {
         const [follower, following] = key.split('>');
-        if (following !== viewer || now - at > NEW_MEMBER_DAYS * DAY || !ctx.active.has(follower) || model.blocked(ctx, viewer, follower)) continue;
+        if (
+            following !== viewer ||
+            now - at > NEW_MEMBER_DAYS * DAY ||
+            !ctx.active.has(follower) ||
+            model.blocked(ctx, viewer, follower)
+        )
+            continue;
         referenced.add(follower);
         stream.push({ kind: 'follow', key: `follow:${follower}`, at, user: follower });
     }
@@ -774,19 +849,31 @@ function home(e) {
     const chartRows = [];
     let chartSeconds = 0;
     for (const [user, profile] of weekTaste) {
-        if (!ctx.active.has(user) || model.visibilityOf(ctx, user) !== 'instance' || model.blocked(ctx, viewer, user)) continue;
-        for (const entry of profile.values()) chartRows.push({ user, plays: entry.plays, track: lightTrack(entry.track) });
+        if (!ctx.active.has(user) || model.visibilityOf(ctx, user) !== 'instance' || model.blocked(ctx, viewer, user))
+            continue;
+        for (const entry of profile.values())
+            chartRows.push({ user, plays: entry.plays, track: lightTrack(entry.track) });
     }
     const chartData = model.communityChart(chartRows);
     let chart = null;
     if (chartData) {
         for (const row of sessionsSince(app, now - 7 * DAY)) {
-            if (ctx.active.has(row.user) && model.visibilityOf(ctx, row.user) === 'instance') chartSeconds += Math.max(0, row.last - row.started) / 1000;
+            if (ctx.active.has(row.user) && model.visibilityOf(ctx, row.user) === 'instance')
+                chartSeconds += Math.max(0, row.last - row.started) / 1000;
         }
         chart = {
             key: `chart:${weekKey(now)}`,
-            tracks: chartData.tracks.map((t) => ({ track: t.track, plays: t.plays, listeners: t.listeners.slice(0, 5) })),
-            artists: chartData.artists.map((a) => ({ name: a.name, cover: a.cover, plays: a.plays, listeners: a.listeners.slice(0, 5) })),
+            tracks: chartData.tracks.map((t) => ({
+                track: t.track,
+                plays: t.plays,
+                listeners: t.listeners.slice(0, 5),
+            })),
+            artists: chartData.artists.map((a) => ({
+                name: a.name,
+                cover: a.cover,
+                plays: a.plays,
+                listeners: a.listeners.slice(0, 5),
+            })),
             contributors: chartData.contributors,
             hours: Math.round(chartSeconds / 360) / 10,
         };
@@ -804,7 +891,11 @@ function home(e) {
         const result = model.compatibility(own, profile);
         if (!result) continue;
         referenced.add(user);
-        matches.push({ user, ...result, tracks: result.tracks.map((t) => ({ id: t.id, title: t.title, artist: t.artist, cover: t.cover })) });
+        matches.push({
+            user,
+            ...result,
+            tracks: result.tracks.map((t) => ({ id: t.id, title: t.title, artist: t.artist, cover: t.cover })),
+        });
     }
     matches.sort((a, b) => b.score - a.score);
 
@@ -818,7 +909,9 @@ function home(e) {
     const reactions = reactionsFor(app, ctx, viewer, keys);
     Object.values(reactions).forEach((list) => list.forEach((r) => referenced.add(r.user)));
 
-    const members = [...ctx.users.values()].filter((u) => u.id !== viewer && !model.blocked(ctx, viewer, u.id)).map((u) => u.id);
+    const members = [...ctx.users.values()]
+        .filter((u) => u.id !== viewer && !model.blocked(ctx, viewer, u.id))
+        .map((u) => u.id);
     members.forEach((id) => referenced.add(id));
     const users = {};
     for (const id of referenced) {
@@ -840,7 +933,9 @@ function home(e) {
         users,
         members,
         live,
-        rooms: model.groupRooms(live).map((room) => ({ key: room.key, kind: room.kind, listeners: room.listeners.map((l) => l.user) })),
+        rooms: model
+            .groupRooms(live)
+            .map((room) => ({ key: room.key, kind: room.kind, listeners: room.listeners.map((l) => l.user) })),
         notes,
         stream: stream.slice(0, 60),
         chart,
@@ -864,7 +959,8 @@ function updateSettings(e) {
     const record = settingsRecord(app, uid) || new Record(app.findCollectionByNameOrId('social_settings'));
     record.set('user', uid);
     if (input.visibility !== undefined) {
-        if (!['private', 'friends', 'instance'].includes(input.visibility)) throw new BadRequestError('Unknown visibility.');
+        if (!['private', 'friends', 'instance'].includes(input.visibility))
+            throw new BadRequestError('Unknown visibility.');
         record.set('visibility', input.visibility);
     }
     if (input.ghost !== undefined) {
@@ -925,7 +1021,11 @@ function member(e) {
     if (target.id !== viewer && seesListening(ctx, viewer, target.id)) {
         const taste = tasteSince(app, ctx.now - MATCH_DAYS * DAY);
         const result = model.compatibility(taste.get(viewer) || new Map(), taste.get(target.id) || new Map());
-        if (result) match = { ...result, tracks: result.tracks.map((t) => ({ id: t.id, title: t.title, artist: t.artist, cover: t.cover })) };
+        if (result)
+            match = {
+                ...result,
+                tracks: result.tracks.map((t) => ({ id: t.id, title: t.title, artist: t.artist, cover: t.cover })),
+            };
         enough = !!result;
     }
     let friends = 0;
@@ -960,7 +1060,8 @@ function openDm(e) {
     const existing = dmBetween(app, user.id, other);
     if (model.blocked(ctx, user.id, other)) throw new ForbiddenError('You cannot message this member.');
     if (existing) return { conversation: existing.id };
-    if (!model.mutual(ctx, user.id, other)) throw new ForbiddenError('You can message friends: follow each other first.');
+    if (!model.mutual(ctx, user.id, other))
+        throw new ForbiddenError('You can message friends: follow each other first.');
     const record = new Record(app.findCollectionByNameOrId('social_conversations'));
     record.set('type', 'dm');
     record.set('created_by', user.id);
@@ -987,8 +1088,13 @@ function guardMessage(e) {
         const other = members.find((id) => id !== sender);
         const ctx = loadContext(app);
         if (!other || model.blocked(ctx, sender, other)) throw new ForbiddenError('You cannot message this member.');
-        const replied = app.findRecordsByFilter('social_messages', 'conversation = {:c} && sender = {:o}', '', 1, 0, { c: conversationId, o: other }).length > 0;
-        if (!model.mutual(ctx, sender, other) && !replied) throw new ForbiddenError('You can message friends: follow each other first.');
+        const replied =
+            app.findRecordsByFilter('social_messages', 'conversation = {:c} && sender = {:o}', '', 1, 0, {
+                c: conversationId,
+                o: other,
+            }).length > 0;
+        if (!model.mutual(ctx, sender, other) && !replied)
+            throw new ForbiddenError('You can message friends: follow each other first.');
         record.set('recipient', other);
     }
 }
@@ -1040,7 +1146,9 @@ function syncProfile(app, source) {
     } catch {
         return;
     }
-    const record = app.findRecordsByFilter('social_profiles', 'user = {:uid}', '', 1, 0, { uid })[0] || new Record(app.findCollectionByNameOrId('social_profiles'));
+    const record =
+        app.findRecordsByFilter('social_profiles', 'user = {:uid}', '', 1, 0, { uid })[0] ||
+        new Record(app.findCollectionByNameOrId('social_profiles'));
     record.set('user', uid);
     for (const field of ['username', 'display_name', 'avatar_url', 'banner', 'status', 'about', 'website']) {
         record.set(field, source.getString(field));
@@ -1060,7 +1168,14 @@ function sweep(app) {
     }
     // Reactions to live moments only matter while the moment is recent.
     const old = stamp(Date.now() - 7 * DAY);
-    for (const record of app.findRecordsByFilter('social_reactions', 'target_kind = "play" && created <= {:old}', '', 500, 0, { old })) {
+    for (const record of app.findRecordsByFilter(
+        'social_reactions',
+        'target_kind = "play" && created <= {:old}',
+        '',
+        500,
+        0,
+        { old }
+    )) {
         app.delete(record);
     }
 }
@@ -1080,7 +1195,9 @@ function onlineCount(e) {
     const { admin } = gate(e);
     if (!admin) throw new ForbiddenError('Admins only.');
     const since = stamp(Date.now() - model.LIVE_WINDOW_MS);
-    const live = e.app.findRecordsByFilter('social_presence', 'last_seen >= {:since}', '', 0, 0, { since }).filter((r) => json(r, 'track', null));
+    const live = e.app
+        .findRecordsByFilter('social_presence', 'last_seen >= {:since}', '', 0, 0, { since })
+        .filter((r) => json(r, 'track', null));
     e.response.header().set('Cache-Control', 'no-store, private');
     return { count: live.length };
 }

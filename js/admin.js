@@ -145,16 +145,23 @@ async function spicyAdminRequest(path, options = {}) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
         const details = Object.values(result.data || {})
-            .map((item) => typeof item === 'object' ? item?.message : item)
+            .map((item) => (typeof item === 'object' ? item?.message : item))
             .filter((item) => typeof item === 'string' && item.trim());
         const message = typeof result.message === 'string' ? result.message.trim() : '';
         const generic = !message || /^(something went wrong|an error occurred)\.?$/i.test(message);
-        const fallback = response.status === 401 ? 'Your session has expired. Sign in again.'
-            : response.status === 403 ? 'Administrator access is required.'
-            : response.status === 404 ? 'The Spicy Lyrics endpoint is unavailable. Check the server hooks and migrations.'
-            : response.status >= 500 ? 'The server could not process the request. Check the PocketBase logs for the underlying error.'
-            : 'The server rejected the request. Check the configuration and try again.';
-        throw new Error(`${generic ? fallback : message}${details.length ? ` ${details.join(' ')}` : ''} (HTTP ${response.status})`);
+        const fallback =
+            response.status === 401
+                ? 'Your session has expired. Sign in again.'
+                : response.status === 403
+                  ? 'Administrator access is required.'
+                  : response.status === 404
+                    ? 'The Spicy Lyrics endpoint is unavailable. Check the server hooks and migrations.'
+                    : response.status >= 500
+                      ? 'The server could not process the request. Check the PocketBase logs for the underlying error.'
+                      : 'The server rejected the request. Check the configuration and try again.';
+        throw new Error(
+            `${generic ? fallback : message}${details.length ? ` ${details.join(' ')}` : ''} (HTTP ${response.status})`
+        );
     }
     return result;
 }
@@ -172,7 +179,12 @@ async function refreshSpicyKeyStatus() {
     try {
         const result = await spicyAdminRequest('/api/monochrome/spicy-lyrics/status');
         spicyKeyConfigured = result.configured;
-        showSpicyKeyStatus(result.configured ? 'API key configured on this instance.' : 'No API key configured. Add one to enable lyrics.', result.configured ? 'success' : 'empty');
+        showSpicyKeyStatus(
+            result.configured
+                ? 'API key configured on this instance.'
+                : 'No API key configured. Add one to enable lyrics.',
+            result.configured ? 'success' : 'empty'
+        );
         const remove = document.getElementById('admin-spicy-lyrics-remove');
         if (remove) remove.hidden = !result.configured;
     } catch (error) {
@@ -592,7 +604,11 @@ async function loadInspectorTab(user, tab) {
                       .send(`/api/monochrome/social/presence/${encodeURIComponent(user.id)}`, { requestKey: null })
                       .then(({ presence }) =>
                           presence
-                              ? { track: presence.track, is_playing: presence.playing, last_seen: new Date(presence.at).toISOString() }
+                              ? {
+                                    track: presence.track,
+                                    is_playing: presence.playing,
+                                    last_seen: new Date(presence.at).toISOString(),
+                                }
                               : null
                       )
                       .catch(() => null)
@@ -705,7 +721,8 @@ function populateConfig(config) {
         const input = document.getElementById(id);
         if (!input) continue;
         if (input.type === 'checkbox') input.checked = Boolean(config[field]);
-        else if (field === 'storage_limit_bytes') input.value = config[field] ? Number(config[field]) / 1_000_000_000 : '';
+        else if (field === 'storage_limit_bytes')
+            input.value = config[field] ? Number(config[field]) / 1_000_000_000 : '';
         else input.value = config[field] || '';
     }
     setText('admin-instance-name-nav', config.instance_name?.trim() || 'Monochrome');
@@ -939,7 +956,14 @@ function bindPage() {
     const spicySave = document.getElementById('admin-spicy-lyrics-save');
     const spicyRemove = document.getElementById('admin-spicy-lyrics-remove');
     spicyKeyInput?.addEventListener('input', () => {
-        showSpicyKeyStatus(spicyKeyInput.value.trim() ? 'Key entered. Save to apply it to this instance.' : (spicyKeyConfigured ? 'API key configured on this instance.' : 'No API key configured. Add one to enable lyrics.'), spicyKeyInput.value.trim() ? 'unsaved' : (spicyKeyConfigured ? 'success' : 'empty'));
+        showSpicyKeyStatus(
+            spicyKeyInput.value.trim()
+                ? 'Key entered. Save to apply it to this instance.'
+                : spicyKeyConfigured
+                  ? 'API key configured on this instance.'
+                  : 'No API key configured. Add one to enable lyrics.',
+            spicyKeyInput.value.trim() ? 'unsaved' : spicyKeyConfigured ? 'success' : 'empty'
+        );
     });
     spicySave?.addEventListener('click', async () => {
         if (!spicyKeyInput?.value.trim()) {
@@ -951,7 +975,10 @@ function bindPage() {
         if (spicyRemove) spicyRemove.disabled = true;
         showSpicyKeyStatus('Saving API key…', 'loading');
         try {
-            await spicyAdminRequest('/api/monochrome/spicy-lyrics/key', { method: 'POST', body: JSON.stringify({ key: spicyKeyInput.value.trim() }) });
+            await spicyAdminRequest('/api/monochrome/spicy-lyrics/key', {
+                method: 'POST',
+                body: JSON.stringify({ key: spicyKeyInput.value.trim() }),
+            });
             spicyKeyInput.value = '';
             spicyKeyConfigured = true;
             if (spicyRemove) spicyRemove.hidden = false;

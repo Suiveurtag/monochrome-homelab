@@ -249,7 +249,20 @@ const DEBUG_ALBUMS = [
     ['Northbound (debug)', 'Paper Satellites', 7],
     ['Juno Park (debug)', 'Neon Margins', 2],
 ];
-const DEBUG_TITLES = ['Undertow', 'Lanterns', 'First Light', 'Static Bloom', 'Copper Sky', 'Night Bus', 'Driftwood', 'Afterglow', 'Halflife', 'Open Water', 'Sundial', 'Echo Park'];
+const DEBUG_TITLES = [
+    'Undertow',
+    'Lanterns',
+    'First Light',
+    'Static Bloom',
+    'Copper Sky',
+    'Night Bus',
+    'Driftwood',
+    'Afterglow',
+    'Halflife',
+    'Open Water',
+    'Sundial',
+    'Echo Park',
+];
 const DEBUG_CATALOGUE = DEBUG_TITLES.map((title, index) => {
     const [artist, album, cover] = DEBUG_ALBUMS[index % DEBUG_ALBUMS.length];
     const art = `/debug-covers/cover-${cover}.svg`;
@@ -313,7 +326,11 @@ function listen(app, user) {
     const social = require(`${__hooks}/social-service.cjs`);
     const ctx = social.loadContext(app);
     const view = social.presenceView(record);
-    social.push(app, (viewer) => (viewer !== user.id && social.seesLive(ctx, viewer, user.id) ? { type: 'presence', user: user.id, presence: view } : null));
+    social.push(app, (viewer) =>
+        viewer !== user.id && social.seesLive(ctx, viewer, user.id)
+            ? { type: 'presence', user: user.id, presence: view }
+            : null
+    );
 }
 
 // Fakes keep their presence fresh between actions so they stay "live".
@@ -333,7 +350,14 @@ function heartbeat(app, fakes) {
     }
 }
 
-const NOTE_LINES = ['This outro is unreal.', 'On repeat all day.', 'Anyone else up late with this?', 'Album of the year?', 'Headphones on, world off.', 'Found my new favourite song.'];
+const NOTE_LINES = [
+    'This outro is unreal.',
+    'On repeat all day.',
+    'Anyone else up late with this?',
+    'Album of the year?',
+    'Headphones on, world off.',
+    'Found my new favourite song.',
+];
 const REACTIONS = ['🔥', '❤️', '🤯', '🎧', '😭', '🕺'];
 
 function leaveNote(app, fake) {
@@ -343,20 +367,49 @@ function leaveNote(app, fake) {
     tryCreate(app, 'social_notes', {
         author: fake.id,
         body: pick(NOTE_LINES),
-        attachment: track && Math.random() < 0.6 ? { kind: 'track', id: track.id, title: track.title, subtitle: track.artists?.[0]?.name || '', cover: track.cover, isSelfHosted: true } : null,
+        attachment:
+            track && Math.random() < 0.6
+                ? {
+                      kind: 'track',
+                      id: track.id,
+                      title: track.title,
+                      subtitle: track.artists?.[0]?.name || '',
+                      cover: track.cover,
+                      isSelfHosted: true,
+                  }
+                : null,
         audience: 'instance',
         expires_at: stamp(Date.now() + 24 * 3600000),
     });
 }
 
 function reactToSomething(app, fake) {
-    const presence = pick(app.findRecordsByFilter('social_presence', `user != "${fake.id}" && play_id != ""`, '-last_seen', 10, 0));
+    const presence = pick(
+        app.findRecordsByFilter('social_presence', `user != "${fake.id}" && play_id != ""`, '-last_seen', 10, 0)
+    );
     const note = pick(app.findRecordsByFilter('social_notes', `author != "${fake.id}"`, '-created', 10, 0));
-    const target = Math.random() < 0.5 && presence ? { kind: 'play', id: presence.getString('play_id'), owner: presence.getString('user') } : note ? { kind: 'note', id: note.id, owner: note.getString('author') } : null;
+    const target =
+        Math.random() < 0.5 && presence
+            ? { kind: 'play', id: presence.getString('play_id'), owner: presence.getString('user') }
+            : note
+              ? { kind: 'note', id: note.id, owner: note.getString('author') }
+              : null;
     if (!target) return;
-    const existing = app.findRecordsByFilter('social_reactions', `user = "${fake.id}" && target_kind = "${target.kind}" && target_id = "${target.id}"`, '', 1, 0)[0];
+    const existing = app.findRecordsByFilter(
+        'social_reactions',
+        `user = "${fake.id}" && target_kind = "${target.kind}" && target_id = "${target.id}"`,
+        '',
+        1,
+        0
+    )[0];
     const record = existing || new Record(app.findCollectionByNameOrId('social_reactions'));
-    record.load({ user: fake.id, target_kind: target.kind, target_id: target.id, target_owner: target.owner, emoji: pick(REACTIONS) });
+    record.load({
+        user: fake.id,
+        target_kind: target.kind,
+        target_id: target.id,
+        target_owner: target.owner,
+        emoji: pick(REACTIONS),
+    });
     app.save(record);
 }
 
@@ -364,7 +417,8 @@ function votePolls(app, fake) {
     for (const poll of app.findRecordsByFilter('social_polls', 'closed = false', '-created', 5, 0)) {
         if (Date.parse(poll.getString('closes_at').replace(' ', 'T')) < Date.now()) continue;
         const options = JSON.parse(poll.getString('options') || '[]');
-        if (options.length) tryCreate(app, 'social_poll_votes', { poll: poll.id, user: fake.id, option: pick(options).id });
+        if (options.length)
+            tryCreate(app, 'social_poll_votes', { poll: poll.id, user: fake.id, option: pick(options).id });
     }
 }
 

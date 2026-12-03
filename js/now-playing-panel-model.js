@@ -19,9 +19,13 @@ export function normalizeSourceContext(value) {
 export function resolveArtwork(track, api) {
     const albumArtwork = getTrackDisplayAlbum(track) || {};
     const canvas = getTrackPlayerCanvas(track);
-    const motion = getSpicyLyricsSetting('motionArtwork') === 'true'
-        ? track?.animatedCover || (track?.useOriginalTrackAssets === false ? null : albumArtwork.videoCoverUrl || albumArtwork.animatedCover)
-        : null;
+    const motion =
+        getSpicyLyricsSetting('motionArtwork') === 'true'
+            ? track?.animatedCover ||
+              (track?.useOriginalTrackAssets === false
+                  ? null
+                  : albumArtwork.videoCoverUrl || albumArtwork.animatedCover)
+            : null;
     const preferred = getSpicyLyricsSetting('canvasPreference') === 'motion' ? motion || canvas : canvas || motion;
     const coverId = getTrackPlayerArtwork(track);
     const sources = getArtworkSources({
@@ -42,8 +46,11 @@ export function resolveArtwork(track, api) {
         staticSrc,
         animatedSrc,
         heroSrc: animatedSrc || staticSrc,
-        isVideo: Boolean(animatedSrc && !/\.gif(?:$|[?#])/i.test(animatedSrc) &&
-            (preferred || isVideoArtwork(animatedSrc) || /\.m3u8(?:$|[?#])/i.test(animatedSrc))),
+        isVideo: Boolean(
+            animatedSrc &&
+            !/\.gif(?:$|[?#])/i.test(animatedSrc) &&
+            (preferred || isVideoArtwork(animatedSrc) || /\.m3u8(?:$|[?#])/i.test(animatedSrc))
+        ),
         isMotion,
     };
 }

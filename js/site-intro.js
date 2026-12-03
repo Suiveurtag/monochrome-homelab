@@ -102,16 +102,19 @@ export async function playLoginTransition() {
     });
     await drawing.finished.catch(() => {});
 
-    await fill.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 220,
-        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-        fill: 'forwards',
-    }).finished.catch(() => {});
+    await fill
+        .animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 220,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+            fill: 'forwards',
+        })
+        .finished.catch(() => {});
 
-    const zoom = mark.animate(
-        [{ transform: 'scale(1)' }, { transform: `scale(${exitScale})` }],
-        { duration: 1250, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' }
-    );
+    const zoom = mark.animate([{ transform: 'scale(1)' }, { transform: `scale(${exitScale})` }], {
+        duration: 1250,
+        easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+        fill: 'forwards',
+    });
     const fadeVeil = veil.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: 700,
         delay: 550,

@@ -1,4 +1,11 @@
-export const SANA_QUALITY = { id: 'SANA', label: 'Sana quality', description: 'A deliberately worn-out signal', detail: '1 kb/s', targetBandwidth: 1_000, apiQuality: 'LOW' };
+export const SANA_QUALITY = {
+    id: 'SANA',
+    label: 'Sana quality',
+    description: 'A deliberately worn-out signal',
+    detail: '1 kb/s',
+    targetBandwidth: 1_000,
+    apiQuality: 'LOW',
+};
 
 export const PLAYBACK_QUALITY_OPTIONS = [
     {
@@ -101,9 +108,16 @@ export function getTrackQualityAvailability(track, variants = []) {
     const codec = String(track?.audioCodec || '').toUpperCase();
     const isLossyFile = codec === 'MP3' || /\.(?:mp3|m4a|mp4|aac|ogg|oga|opus)(?:$|[?#])/i.test(track?.fileName || '');
     const bitrate = Number(track?.audioBitrate || track?.bitrate || 0);
-    const maxLossyQuality = isLossyFile && bitrate > 0
-        ? bitrate >= 320 ? 'HIGH' : bitrate >= 160 ? 'NORMAL' : bitrate >= 96 ? 'LOW' : 'LOWEST'
-        : null;
+    const maxLossyQuality =
+        isLossyFile && bitrate > 0
+            ? bitrate >= 320
+                ? 'HIGH'
+                : bitrate >= 160
+                  ? 'NORMAL'
+                  : bitrate >= 96
+                    ? 'LOW'
+                    : 'LOWEST'
+            : null;
 
     return { lossless: lossless && !isLossyFile, hiRes: hiRes && !isLossyFile, maxLossyQuality };
 }
@@ -114,7 +128,10 @@ export function getAvailableQualityOptions(track, variants = []) {
         ? PLAYBACK_QUALITY_OPTIONS.findIndex((option) => option.id === availability.maxLossyQuality)
         : -1;
     return PLAYBACK_QUALITY_OPTIONS.filter((option) => {
-        if (maxLossyIndex >= 0 && PLAYBACK_QUALITY_OPTIONS.findIndex((candidate) => candidate.id === option.id) > maxLossyIndex)
+        if (
+            maxLossyIndex >= 0 &&
+            PLAYBACK_QUALITY_OPTIONS.findIndex((candidate) => candidate.id === option.id) > maxLossyIndex
+        )
             return false;
         if (option.id === 'HI_RES_LOSSLESS') return availability.hiRes;
         if (option.id === 'LOSSLESS') return availability.lossless;
@@ -127,11 +144,15 @@ export function normalizePlaybackQuality(profile) {
 }
 
 export function getApiQuality(profile) {
-    return profile === 'SANA' ? 'LOW' : PLAYBACK_QUALITY_OPTIONS.find((option) => option.id === profile)?.apiQuality || 'HIGH';
+    return profile === 'SANA'
+        ? 'LOW'
+        : PLAYBACK_QUALITY_OPTIONS.find((option) => option.id === profile)?.apiQuality || 'HIGH';
 }
 
 export function getQualityOption(profile) {
-    return profile === 'SANA' ? SANA_QUALITY : PLAYBACK_QUALITY_OPTIONS.find((option) => option.id === profile) || PLAYBACK_QUALITY_OPTIONS[3];
+    return profile === 'SANA'
+        ? SANA_QUALITY
+        : PLAYBACK_QUALITY_OPTIONS.find((option) => option.id === profile) || PLAYBACK_QUALITY_OPTIONS[3];
 }
 
 export function suggestPlaybackQuality(connection, track, variants = []) {

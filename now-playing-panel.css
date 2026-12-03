@@ -147,7 +147,9 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
     mask-image: linear-gradient(to bottom, black 64px, transparent 100%);
     opacity: 0;
     clip-path: inset(0 0 100% 0);
-    transition: opacity 500ms ease, clip-path 500ms ease;
+    transition:
+        opacity 500ms ease,
+        clip-path 500ms ease;
 }
 
 .now-playing-panel.is-scrolled:not(.lyrics-expanded):has(> .has-kawarp-background) > .now-playing-panel-top-bg {
@@ -217,7 +219,9 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
     top: 0;
     right: var(--now-playing-panel-gutter);
     left: var(--now-playing-panel-gutter);
-    transition: opacity 180ms var(--ease-out), visibility 0s;
+    transition:
+        opacity 180ms var(--ease-out),
+        visibility 0s;
 }
 
 .now-playing-panel.lyrics-expanded .now-playing-panel-header-slot {
@@ -474,9 +478,7 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
 /* Spicy Lyrics spicy-dynamic-bg.css: both top and bottom fade on the full 9:16 surface.
    The surface is lifted 25px above its slot and the video another 25px inside the surface.
    Off-screen (cover showing) the mask is collapsed so the Canvas unrolls downward when it returns. */
-.now-playing-panel-body.has-video-artwork
-    .now-playing-panel-media
-    .now-playing-panel-canvas {
+.now-playing-panel-body.has-video-artwork .now-playing-panel-media .now-playing-panel-canvas {
     --sl-videocanvas-mask-stop: 0%;
 
     position: absolute;
@@ -622,9 +624,11 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
         opacity: 0;
         transform: translateX(-70%);
     }
+
     18% {
         opacity: 1;
     }
+
     100% {
         opacity: 0;
         transform: translateX(70%);
@@ -1051,7 +1055,7 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
     height: 100%;
     padding: 8cqh 8cqw 0 10cqw;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 97%);
+    mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 97%);
     mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 97%);
 }
 
@@ -1068,7 +1072,13 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
 .now-playing-panel-lyrics-host .LyricsSkeleton .SkeletonLine::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.1) 45%, rgb(255 255 255 / 0.1) 55%, transparent 100%);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgb(255 255 255 / 0.1) 45%,
+        rgb(255 255 255 / 0.1) 55%,
+        transparent 100%
+    );
     content: '';
     transform: translateX(-100%);
     animation: spicy-lyrics-skeleton-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
@@ -1100,22 +1110,37 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
     width: 0.3em;
     height: 0.3em;
     border-radius: 50%;
-    background: currentColor;
+    background: currentcolor;
     opacity: 0.25;
     animation: spicy-lyrics-skeleton-dot 1.2s ease-in-out infinite;
 }
 
-.now-playing-panel-lyrics-host .LyricsSkeleton .SkeletonDots i:nth-child(2) { animation-delay: 0.16s; }
-.now-playing-panel-lyrics-host .LyricsSkeleton .SkeletonDots i:nth-child(3) { animation-delay: 0.32s; }
+.now-playing-panel-lyrics-host .LyricsSkeleton .SkeletonDots i:nth-child(2) {
+    animation-delay: 0.16s;
+}
+.now-playing-panel-lyrics-host .LyricsSkeleton .SkeletonDots i:nth-child(3) {
+    animation-delay: 0.32s;
+}
 
 @keyframes spicy-lyrics-skeleton-sweep {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(100%); }
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(100%);
+    }
 }
 
 @keyframes spicy-lyrics-skeleton-dot {
-    0%, 100% { opacity: 0.25; transform: translateY(0); }
-    40% { opacity: 1; transform: translateY(-0.18em); }
+    0%,
+    100% {
+        opacity: 0.25;
+        transform: translateY(0);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-0.18em);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1450,6 +1475,7 @@ body .now-playing-panel.is-queue-view .now-playing-panel-spicy-bg::after {
     isolation: isolate;
     background: #0c0c0c;
     color: rgb(255 255 255 / 0.6);
+
     /* Layered shadow cast to the left over the page, so the rail reads as a raised edge of the panel. */
     box-shadow:
         inset 1px 0 0 rgb(255 255 255 / 0.07),
@@ -1628,6 +1654,7 @@ body.now-playing-panel-resizing .app-container {
 
 html[data-lyrics-motion] {
     --lyrics-contract-easing: cubic-bezier(0.65, 0, 0.35, 1);
+
     view-transition-name: none;
 }
 
@@ -1660,21 +1687,21 @@ html[data-lyrics-motion] .now-playing-panel-lyrics {
     transition: none;
 }
 
-html[data-lyrics-motion="opening"]::view-transition-old(lyrics-panel) {
+html[data-lyrics-motion='opening']::view-transition-old(lyrics-panel) {
     animation: lyrics-fade-in 120ms var(--ease-in-out) reverse both;
 }
 
-html[data-lyrics-motion="opening"]::view-transition-new(lyrics-panel) {
+html[data-lyrics-motion='opening']::view-transition-new(lyrics-panel) {
     animation:
         lyrics-expand 300ms var(--ease-in-out) both,
         lyrics-focus-in 300ms var(--ease-in-out) both;
 }
 
-html[data-lyrics-motion="closing"]::view-transition-new(lyrics-panel) {
+html[data-lyrics-motion='closing']::view-transition-new(lyrics-panel) {
     animation: lyrics-fade-in 110ms var(--ease-in-out) 180ms both;
 }
 
-html[data-lyrics-motion="closing"]::view-transition-old(lyrics-panel) {
+html[data-lyrics-motion='closing']::view-transition-old(lyrics-panel) {
     z-index: 1;
     animation:
         lyrics-contract 290ms var(--lyrics-contract-easing) both,
@@ -1704,7 +1731,7 @@ html[data-lyrics-motion="closing"]::view-transition-old(lyrics-panel) {
 }
 
 @keyframes lyrics-focus-in {
-    from {
+    0% {
         opacity: 0;
         filter: blur(3px);
     }
@@ -1717,7 +1744,7 @@ html[data-lyrics-motion="closing"]::view-transition-old(lyrics-panel) {
         opacity: 1;
     }
 
-    to {
+    100% {
         opacity: 1;
         filter: blur(0);
     }
@@ -1924,7 +1951,6 @@ html[data-lyrics-motion="closing"]::view-transition-old(lyrics-panel) {
     .now-playing-panel-spicy-bg .spicy-dynamic-bg {
         transition: none;
     }
-
 }
 
 /* The queue is an in-panel drawer. The parent clips it above the player while
@@ -1986,7 +2012,9 @@ body .now-playing-panel.is-queue-view .now-playing-panel-queue-view {
     min-height: 100%;
     flex-direction: column;
     color: var(--foreground);
+
     --queue-control-secondary: color-mix(in srgb, var(--foreground) 76%, var(--muted-foreground));
+
     overflow-y: auto;
     background: transparent;
     scrollbar-width: none;
@@ -2020,7 +2048,7 @@ body .now-playing-panel.is-queue-view .queue-panel-header::before {
     pointer-events: none;
     background: color-mix(in srgb, var(--card) 16%, transparent);
     backdrop-filter: blur(32px) saturate(1.55) brightness(1.08);
-    -webkit-backdrop-filter: blur(32px) saturate(1.55) brightness(1.08);
+    backdrop-filter: blur(32px) saturate(1.55) brightness(1.08);
 }
 
 body .now-playing-panel.is-queue-view .queue-header-tabs {
@@ -2343,21 +2371,27 @@ body .now-playing-panel.is-queue-view .queue-playing-equalizer {
     width: 12px;
     height: 12px;
     background-color: var(--primary);
-    -webkit-mask: url('/assets/queue-equalizer.gif') center / contain no-repeat;
+    mask: url('/assets/queue-equalizer.gif') center / contain no-repeat;
     mask: url('/assets/queue-equalizer.gif') center / contain no-repeat;
 }
 
 body .now-playing-panel.is-queue-view .queue-playing-equalizer.is-paused {
     background-color: transparent;
     background-image:
-        linear-gradient(var(--primary), var(--primary)),
-        linear-gradient(var(--primary), var(--primary)),
-        linear-gradient(var(--primary), var(--primary)),
-        linear-gradient(var(--primary), var(--primary));
+        linear-gradient(var(--primary), var(--primary)), linear-gradient(var(--primary), var(--primary)),
+        linear-gradient(var(--primary), var(--primary)), linear-gradient(var(--primary), var(--primary));
     background-repeat: no-repeat;
-    background-position: 0 8px, 3px 4px, 6px 6px, 9px 2px;
-    background-size: 2px 4px, 2px 8px, 2px 6px, 2px 10px;
-    -webkit-mask: none;
+    background-position:
+        0 8px,
+        3px 4px,
+        6px 6px,
+        9px 2px;
+    background-size:
+        2px 4px,
+        2px 8px,
+        2px 6px,
+        2px 10px;
+    mask: none;
     mask: none;
 }
 
@@ -2550,7 +2584,9 @@ body .now-playing-panel.is-queue-view .queue-switch-thumb {
     background: var(--foreground);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
     transform: translateX(0);
-    transition: transform 220ms var(--ease-out), background-color 180ms var(--ease-out);
+    transition:
+        transform 220ms var(--ease-out),
+        background-color 180ms var(--ease-out);
 }
 
 body .now-playing-panel.is-queue-view .queue-endless-card.is-enabled .queue-switch {
@@ -2582,7 +2618,9 @@ body .now-playing-panel.is-queue-view .queue-transition-trigger .queue-setting-c
 
 body .now-playing-panel.is-queue-view .queue-transition-trigger > svg:last-child {
     color: var(--muted-foreground);
-    transition: transform 180ms var(--ease-out), color 180ms var(--ease-out);
+    transition:
+        transform 180ms var(--ease-out),
+        color 180ms var(--ease-out);
 }
 
 body .now-playing-panel.is-queue-view .queue-transition-trigger:hover > svg:last-child,
@@ -2632,7 +2670,7 @@ body .now-playing-panel.is-queue-view .queue-transition-menu {
     border: 1px solid var(--border);
     border-radius: 12px;
     background: color-mix(in srgb, var(--card) 72%, transparent);
-    -webkit-backdrop-filter: blur(48px) brightness(0.7);
+    backdrop-filter: blur(48px) brightness(0.7);
     backdrop-filter: blur(48px) brightness(0.7);
     box-shadow: 0 18px 44px rgb(0 0 0 / 0.42);
     opacity: 0;
@@ -2651,7 +2689,7 @@ body .now-playing-panel.is-queue-view .queue-transition-menu {
 
 body .now-playing-panel.is-queue-view #queue-shuffle-menu {
     background: rgb(38 38 38 / 76%);
-    -webkit-backdrop-filter: blur(48px) brightness(0.7);
+    backdrop-filter: blur(48px) brightness(0.7);
     backdrop-filter: blur(48px) brightness(0.7);
 }
 
@@ -3470,7 +3508,7 @@ body .now-playing-panel.is-queue-view.is-queue-closing {
 }
 
 @keyframes queue-artwork-sheen {
-    from {
+    0% {
         opacity: 0;
         transform: translateX(-120%);
     }
@@ -3479,14 +3517,14 @@ body .now-playing-panel.is-queue-view.is-queue-closing {
         opacity: 1;
     }
 
-    to {
+    100% {
         opacity: 0;
         transform: translateX(120%);
     }
 }
 
 @keyframes queue-row-enter {
-    from {
+    0% {
         opacity: 0;
         transform: translate3d(0, 14px, 0) scale(0.97);
     }
@@ -3495,7 +3533,7 @@ body .now-playing-panel.is-queue-view.is-queue-closing {
         opacity: 1;
     }
 
-    to {
+    100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
     }

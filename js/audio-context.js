@@ -547,7 +547,6 @@ class AudioContextManager {
                     }, 100);
                 }
             });
-
         } catch (e) {
             console.warn('[AudioContext] Init failed:', e);
         }

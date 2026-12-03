@@ -8,241 +8,97 @@
                 "role": "neutral",
                 "displayName": "Ground",
                 "canonical": "var(--background)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "ink": {
                 "role": "primary",
                 "displayName": "Ink",
                 "canonical": "var(--foreground)",
-                "tonalRamp": [
-                    "#3d3d3d",
-                    "#5c5c5c",
-                    "#7a7a7a",
-                    "#999999",
-                    "#b8b8b8",
-                    "#d6d6d6",
-                    "#ebebeb",
-                    "#f5f5f5"
-                ]
+                "tonalRamp": ["#3d3d3d", "#5c5c5c", "#7a7a7a", "#999999", "#b8b8b8", "#d6d6d6", "#ebebeb", "#f5f5f5"]
             },
             "card": {
                 "role": "neutral",
                 "displayName": "Card",
                 "canonical": "var(--card)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "ink-soft": {
                 "role": "neutral",
                 "displayName": "Ink Soft",
                 "canonical": "var(--muted-foreground)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "paper": {
                 "role": "neutral",
                 "displayName": "Paper",
                 "canonical": "color-mix(in oklab, var(--card) 52%, var(--background)); card 38% on white/latte",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "paper-deep": {
                 "role": "neutral",
                 "displayName": "Paper Deep",
                 "canonical": "color-mix(in oklab, var(--card) 24%, var(--background)); card 14% on white/latte",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "note-ink": {
                 "role": "neutral",
                 "displayName": "Note Ink",
                 "canonical": "color-mix(in oklab, var(--foreground) 90%, #c9b8a6); 92% toward #6b4a33 on white/latte",
-                "tonalRamp": [
-                    "#3b3632",
-                    "#59524c",
-                    "#787069",
-                    "#978f88",
-                    "#b6aea7",
-                    "#d4cdc7",
-                    "#e9e5e2",
-                    "#f1efed"
-                ]
+                "tonalRamp": ["#3b3632", "#59524c", "#787069", "#978f88", "#b6aea7", "#d4cdc7", "#e9e5e2", "#f1efed"]
             },
             "rule": {
                 "role": "neutral",
                 "displayName": "Rule",
                 "canonical": "color-mix(in oklab, var(--foreground) 10%, transparent)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "rule-strong": {
                 "role": "neutral",
                 "displayName": "Rule Strong",
                 "canonical": "color-mix(in oklab, var(--foreground) 20%, transparent)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "wash": {
                 "role": "neutral",
                 "displayName": "Wash",
                 "canonical": "color-mix(in oklab, var(--foreground) 5%, transparent)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "wash-strong": {
                 "role": "neutral",
                 "displayName": "Wash Strong",
                 "canonical": "color-mix(in oklab, var(--foreground) 10%, transparent)",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "house-ink": {
                 "role": "secondary",
                 "displayName": "House Ink (muted mauve)",
                 "canonical": "color-mix(in oklab, var(--muted-foreground) 45%, #a08f99)",
-                "tonalRamp": [
-                    "#2a2528",
-                    "#3e373b",
-                    "#554c51",
-                    "#6c6267",
-                    "#84797e",
-                    "#a0979c",
-                    "#c2bbbf",
-                    "#e2dee0"
-                ]
+                "tonalRamp": ["#2a2528", "#3e373b", "#554c51", "#6c6267", "#84797e", "#a0979c", "#c2bbbf", "#e2dee0"]
             },
             "bubble-other": {
                 "role": "neutral",
                 "displayName": "Bubble (others)",
                 "canonical": "color-mix(in oklab, var(--foreground) 8%, var(--lv-paper-deep))",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "bubble-own": {
                 "role": "neutral",
                 "displayName": "Bubble (own)",
                 "canonical": "color-mix(in oklab, var(--foreground) 15%, var(--lv-paper-deep))",
-                "tonalRamp": [
-                    "#050505",
-                    "#0a0a0a",
-                    "#141414",
-                    "#1f1f1f",
-                    "#2a2a2a",
-                    "#3d3d3d",
-                    "#6b6b6b",
-                    "#a0a0a0"
-                ]
+                "tonalRamp": ["#050505", "#0a0a0a", "#141414", "#1f1f1f", "#2a2a2a", "#3d3d3d", "#6b6b6b", "#a0a0a0"]
             },
             "live": {
                 "role": "tertiary",
                 "displayName": "Presence Green",
                 "canonical": "#5ee890",
-                "tonalRamp": [
-                    "#0d3a1e",
-                    "#16582e",
-                    "#20773f",
-                    "#2b9851",
-                    "#38ba64",
-                    "#5ee890",
-                    "#94f0b4",
-                    "#cff8dd"
-                ]
+                "tonalRamp": ["#0d3a1e", "#16582e", "#20773f", "#2b9851", "#38ba64", "#5ee890", "#94f0b4", "#cff8dd"]
             },
             "like": {
                 "role": "tertiary",
                 "displayName": "Like Red",
                 "canonical": "#ff5470; #c8173c on white/latte (AA on light paper)",
-                "tonalRamp": [
-                    "#4a0612",
-                    "#700b1d",
-                    "#990f29",
-                    "#c41536",
-                    "#ec2a4d",
-                    "#ff5470",
-                    "#ff8fa1",
-                    "#ffcfd7"
-                ]
+                "tonalRamp": ["#4a0612", "#700b1d", "#990f29", "#c41536", "#ec2a4d", "#ff5470", "#ff8fa1", "#ffcfd7"]
             }
         },
         "typographyMeta": {

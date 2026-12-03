@@ -44,15 +44,25 @@ export async function openSpicyLyricsPopup(player, lyricsManager) {
         }
         element = await renderLyricsInContainer(track, player.activeElement, lyricsManager, host, { signal });
         if (signal.aborted) return;
-        element?.addEventListener('lyrics-sync-change', () => { resync.hidden = !element.isOffSync(); }, { signal });
+        element?.addEventListener(
+            'lyrics-sync-change',
+            () => {
+                resync.hidden = !element.isOffSync();
+            },
+            { signal }
+        );
     };
     resync.addEventListener('click', () => element?.resync());
     window.addEventListener('player-track-changed', renderTrack, { signal: lifetime.signal });
-    view.addEventListener('pagehide', () => {
-        lifetime.abort();
-        render?.abort();
-        clearLyricsContainerSync(host);
-        host.replaceChildren();
-    }, { once: true });
+    view.addEventListener(
+        'pagehide',
+        () => {
+            lifetime.abort();
+            render?.abort();
+            clearLyricsContainerSync(host);
+            host.replaceChildren();
+        },
+        { once: true }
+    );
     await renderTrack();
 }

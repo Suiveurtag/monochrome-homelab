@@ -20,8 +20,13 @@ test('opens from the keyboard, selects a mode and keeps the played queue intact'
     const trigger = document.getElementById('shuffle');
     const tracks = [{ id: 'played' }, { id: 'current' }, { id: 'next' }];
     const player = {
-        shuffleActive: true, currentQueueIndex: 1, currentTrack: tracks[1], shuffledQueue: tracks,
-        preloadCache: new Map(), preloadNextTracks: vi.fn(), saveQueueState: vi.fn(),
+        shuffleActive: true,
+        currentQueueIndex: 1,
+        currentTrack: tracks[1],
+        shuffledQueue: tracks,
+        preloadCache: new Map(),
+        preloadNextTracks: vi.fn(),
+        saveQueueState: vi.fn(),
     };
     setupShuffleModePicker(player, trigger);
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true }));

@@ -62,11 +62,7 @@ import {
 } from './playlist-importer.js';
 import { generateFullCSV, generateFullJSON } from './playlist-generator.js';
 import { modernSettings } from './ModernSettings.js';
-import {
-    MAX_ARTWORK_BYTES,
-    installAnimatedArtworkObserver,
-    isSupportedArtworkFile,
-} from './animated-artwork.js';
+import { MAX_ARTWORK_BYTES, installAnimatedArtworkObserver, isSupportedArtworkFile } from './animated-artwork.js';
 import { SVG_OFFLINE, SVG_ANIMATE_SPIN, SVG_PLAY, SVG_CLOSE } from './icons.js';
 import { initSidebar } from './sidebar.js';
 

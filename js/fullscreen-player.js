@@ -12,11 +12,7 @@ import { bindIconMotion } from './player-icon-motion.js';
 import { SpringTilt } from './spring-tilt.js';
 import { canvasSettings, CANVAS_PAUSE_BEHAVIORS } from './canvas-settings.js';
 import { visualizerSettings } from './storage.js';
-import {
-    getSpicyLyricsSetting,
-    normalizeSpicyLyricsOffset,
-    setSpicyLyricsSetting,
-} from './spicy-lyrics-settings.js';
+import { getSpicyLyricsSetting, normalizeSpicyLyricsOffset, setSpicyLyricsSetting } from './spicy-lyrics-settings.js';
 import {
     FULLSCREEN_SETTINGS_EVENT,
     getCoverRounded,
@@ -30,14 +26,7 @@ import {
     setFullscreenSetting,
 } from './fullscreen-settings.js';
 import { h, row, toggle, segmented, select, slider, searchBar } from './spicy-settings-controls.js';
-import {
-    SVG_MAXIMIZE,
-    SVG_MUTE,
-    SVG_REPEAT,
-    SVG_REPEAT_ONE,
-    SVG_VOLUME,
-    SVG_VOLUME_1,
-} from './icons.js';
+import { SVG_MAXIMIZE, SVG_MUTE, SVG_REPEAT, SVG_REPEAT_ONE, SVG_VOLUME, SVG_VOLUME_1 } from './icons.js';
 import SVG_MINIMIZE from '!lucide/minimize.svg?svg&icon';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -236,9 +225,10 @@ function settingsSchema(player) {
                                 const mode = visualizerSettings.getBackgroundMode();
                                 return mode === 'fluid' ? 'spicy' : mode;
                             },
-                            set: (value) => window.dispatchEvent(
-                                new CustomEvent('fullscreen-background-request', { detail: { mode: value } })
-                            ),
+                            set: (value) =>
+                                window.dispatchEvent(
+                                    new CustomEvent('fullscreen-background-request', { detail: { mode: value } })
+                                ),
                         },
                         {
                             kind: 'toggle',
@@ -372,7 +362,11 @@ function settingsSchema(player) {
                             ],
                             ...spicySetting('joinWords'),
                         },
-                        { kind: 'toggle', label: 'Keep syllable pace when joining', ...spicySetting('keepSyllablePace') },
+                        {
+                            kind: 'toggle',
+                            label: 'Keep syllable pace when joining',
+                            ...spicySetting('keepSyllablePace'),
+                        },
                         {
                             kind: 'select',
                             label: 'Credits',
@@ -386,8 +380,16 @@ function settingsSchema(player) {
                         { kind: 'toggle', label: 'Fade away previous lines', ...spicySetting('fadePrevious') },
                         { kind: 'toggle', label: 'Larger lyrics in Bloom', ...spicySetting('largerCinemaLyrics') },
                         { kind: 'toggle', label: 'Wider line spacing in Spring', ...spicySetting('springLineSpacing') },
-                        { kind: 'toggle', label: 'Background vocal pop-out in Bloom', ...spicySetting('backgroundLinePop') },
-                        { kind: 'toggle', label: 'Keep overlapping vocals visible', ...spicySetting('keepOverlappingLines') },
+                        {
+                            kind: 'toggle',
+                            label: 'Background vocal pop-out in Bloom',
+                            ...spicySetting('backgroundLinePop'),
+                        },
+                        {
+                            kind: 'toggle',
+                            label: 'Keep overlapping vocals visible',
+                            ...spicySetting('keepOverlappingLines'),
+                        },
                     ],
                 },
                 {
@@ -425,9 +427,7 @@ function buildControl(item, refreshers, peek) {
     };
 
     if (item.kind === 'toggle') {
-        return add(
-            toggle({ label: item.label, get: () => item.get() === 'true', set: (on) => item.set(String(on)) })
-        );
+        return add(toggle({ label: item.label, get: () => item.get() === 'true', set: (on) => item.set(String(on)) }));
     }
     if (item.kind === 'segmented') {
         return add(segmented({ label: item.label, options: item.options, get: item.get, set: item.set }), {
@@ -786,7 +786,12 @@ export class FullscreenPlayer {
 
         // The same window Spicy Lyrics builds with PopupModal.display({ modalId: 'settingsPanel' }).
         const overlay = h('div', 'sl-modal-overlay sl-modal-overlay-animated', { style: 'z-index: 100;' });
-        const modal = h('div', 'sl-modal slmodal-settingsPanel', { tabindex: '-1', role: 'dialog', 'aria-label': 'Settings', 'aria-modal': 'true' });
+        const modal = h('div', 'sl-modal slmodal-settingsPanel', {
+            tabindex: '-1',
+            role: 'dialog',
+            'aria-label': 'Settings',
+            'aria-modal': 'true',
+        });
         const container = h('div', 'sl-modal-container');
         const modalHeader = h('div', 'sl-modal-header');
         modalHeader.append(h('h1', 'sl-modal-title', { text: 'Settings' }));
@@ -824,7 +829,10 @@ export class FullscreenPlayer {
         const root = h('div', 'sl-sp');
         const sidebar = h('nav', 'sl-sp-sidebar', { 'aria-label': 'Settings sections' });
         const brand = h('div', 'sl-sp-brand');
-        brand.append(h('span', 'sl-sp-brand-line', { text: 'Spicy Lyrics' }), h('h1', 'sl-sp-title', { text: 'Settings' }));
+        brand.append(
+            h('span', 'sl-sp-brand-line', { text: 'Spicy Lyrics' }),
+            h('h1', 'sl-sp-title', { text: 'Settings' })
+        );
         const tabs = h('div', 'sl-sp-tabs', { role: 'tablist', 'aria-orientation': 'vertical' });
         const bar = searchBar({ onInput: () => render() });
         sidebar.append(brand, bar.node, tabs);
@@ -881,7 +889,8 @@ export class FullscreenPlayer {
         const ICONS = {
             layout: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6 2.75v10.5"/>',
             cover: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M2.5 11l3.25-3.25L9 11l1.75-1.75L13.5 12"/><circle cx="10.75" cy="5.75" r="1"/>',
-            background: '<path d="M1.75 13 5.5 3l3.75 10M3.1 9.5h4.8"/><circle cx="12" cy="10.75" r="2.25"/><path d="M14.25 8.5V13"/>',
+            background:
+                '<path d="M1.75 13 5.5 3l3.75 10M3.1 9.5h4.8"/><circle cx="12" cy="10.75" r="2.25"/><path d="M14.25 8.5V13"/>',
             lyrics: '<path d="M2.5 4h11M2.5 8h7.5M2.5 12h9"/>',
         };
         const chevron =
@@ -906,7 +915,12 @@ export class FullscreenPlayer {
                 const rows = group.items.map((item) => {
                     const built = buildControl(item, this.settingsRefreshers, peek);
                     const node = built.node ?? built;
-                    return { built, node, card, text: `${built.label ?? ''} ${built.description ?? ''} ${group.title}`.toLowerCase() };
+                    return {
+                        built,
+                        node,
+                        card,
+                        text: `${built.label ?? ''} ${built.description ?? ''} ${group.title}`.toLowerCase(),
+                    };
                 });
                 rows.forEach((entry) => card.append(entry.node));
                 return { group, card, rows };
@@ -923,7 +937,10 @@ export class FullscreenPlayer {
             }
         };
         const highlight = (built, list) => {
-            const pattern = new RegExp(`(${list.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+            const pattern = new RegExp(
+                `(${list.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+                'gi'
+            );
             built.labelText.replaceChildren(
                 ...built.label.split(pattern).map((part, i) => {
                     if (i % 2 === 0) return document.createTextNode(part);
@@ -971,7 +988,10 @@ export class FullscreenPlayer {
                     total += hits.length;
                     tabButtons[i].append(h('span', 'sl-sp-tab-count', { text: hits.length }));
                     const wrap = h('div', 'sl-sp-group');
-                    const title = h('button', 'sl-sp-group-title sl-sp-group-link', { type: 'button', text: section.tab.label });
+                    const title = h('button', 'sl-sp-group-title sl-sp-group-link', {
+                        type: 'button',
+                        text: section.tab.label,
+                    });
                     title.insertAdjacentHTML('beforeend', chevron);
                     title.addEventListener('click', () => selectTab(i));
                     const card = h('div', 'sl-sp-card');
@@ -1010,7 +1030,12 @@ export class FullscreenPlayer {
             const at = tabButtons.indexOf(document.activeElement);
             if (at < 0) return;
             const last = tabButtons.length - 1;
-            const next = { ArrowDown: (at + 1) % tabButtons.length, ArrowUp: (at + last) % tabButtons.length, Home: 0, End: last }[event.key];
+            const next = {
+                ArrowDown: (at + 1) % tabButtons.length,
+                ArrowUp: (at + last) % tabButtons.length,
+                Home: 0,
+                End: last,
+            }[event.key];
             if (next === undefined) return;
             event.preventDefault();
             event.stopPropagation();
@@ -1052,16 +1077,24 @@ export class FullscreenPlayer {
         // The player column (toolbar included) keeps the controls fully up while the pointer is on
         // it, as Spicy Lyrics' MediaBox does; the switch and the settings sheet keep them awake.
         const column = this.el.media;
-        column?.addEventListener('pointerenter', (event) => {
-            if (event.pointerType === 'touch') return;
-            this.overlay.classList.add('fsp-controls-full');
-            this.holdAwake(true);
-        }, { signal });
-        column?.addEventListener('pointerleave', (event) => {
-            if (event.pointerType === 'touch' || !this.overlay.classList.contains('fsp-controls-full')) return;
-            this.overlay.classList.remove('fsp-controls-full');
-            this.holdAwake(false);
-        }, { signal });
+        column?.addEventListener(
+            'pointerenter',
+            (event) => {
+                if (event.pointerType === 'touch') return;
+                this.overlay.classList.add('fsp-controls-full');
+                this.holdAwake(true);
+            },
+            { signal }
+        );
+        column?.addEventListener(
+            'pointerleave',
+            (event) => {
+                if (event.pointerType === 'touch' || !this.overlay.classList.contains('fsp-controls-full')) return;
+                this.overlay.classList.remove('fsp-controls-full');
+                this.holdAwake(false);
+            },
+            { signal }
+        );
         for (const region of [this.el.viewSwitch, this.el.settings, this.el.toolbar]) {
             region?.addEventListener('pointerenter', () => this.holdAwake(true), { signal });
             region?.addEventListener('pointerleave', () => this.holdAwake(false), { signal });
@@ -1192,16 +1225,18 @@ export class FullscreenPlayer {
         button.classList.toggle('active', active);
         button.classList.toggle('repeat-one', one);
         button.setAttribute('aria-pressed', String(active));
-        const label = mode === REPEAT_MODE.OFF ? 'Repeat off' : mode === REPEAT_MODE.ALL ? 'Repeat queue' : 'Repeat one';
+        const label =
+            mode === REPEAT_MODE.OFF ? 'Repeat off' : mode === REPEAT_MODE.ALL ? 'Repeat queue' : 'Repeat one';
         button.title = label;
         button.setAttribute('aria-label', label);
     }
 
     syncDuration() {
         const element = this.player.activeElement;
-        const total = Number.isFinite(element?.duration) && element.duration > 0
-            ? element.duration
-            : this.player.currentTrack?.duration || 0;
+        const total =
+            Number.isFinite(element?.duration) && element.duration > 0
+                ? element.duration
+                : this.player.currentTrack?.duration || 0;
         if (this.el.totalTime) this.el.totalTime.textContent = formatTime(total);
         this.el.progressBar?.setAttribute('aria-valuemax', String(Math.round(total)));
         if (element && total) this.paintProgress(element.currentTime / total, element.currentTime, total);
@@ -1292,7 +1327,10 @@ export class FullscreenPlayer {
         overlay.classList.toggle('fsp-tv', tv);
         overlay.style.setProperty('--fsp-scale', String(tv ? Math.max(scale, 1.2) : scale));
         overlay.style.setProperty('--fsp-cover-scale', String(Number(getFullscreenSetting('coverSize')) / 100));
-        overlay.style.setProperty('--fsp-stage-brightness', String(Number(getFullscreenSetting('stageBrightness')) / 100));
+        overlay.style.setProperty(
+            '--fsp-stage-brightness',
+            String(Number(getFullscreenSetting('stageBrightness')) / 100)
+        );
         for (const key of [
             'showCover',
             'showMeta',
@@ -1353,7 +1391,8 @@ export class FullscreenPlayer {
         const overlay = this.overlay;
         if (!overlay) return;
         const { innerWidth: width, innerHeight: height } = window;
-        const stacked = width <= 768 || (getSpicyLyricsSetting('portraitFullscreen') === 'true' && height > width * 1.15);
+        const stacked =
+            width <= 768 || (getSpicyLyricsSetting('portraitFullscreen') === 'true' && height > width * 1.15);
         if (overlay.classList.contains('fsp-stacked') === stacked) return;
         overlay.classList.toggle('fsp-stacked', stacked);
         this.scheduleIdle();
@@ -1376,11 +1415,17 @@ export class FullscreenPlayer {
         const drift = window.innerWidth * 0.025 * (next === 'left' ? -1 : 1);
         const targets = [this.el.media, this.el.lyricsPane, stage].filter(Boolean);
         const out = targets.map((target) =>
-            target.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${drift}px)` }], {
-                duration: SWAP_OUT_MS,
-                easing: 'cubic-bezier(0.4, 0, 1, 1)',
-                fill: 'forwards',
-            })
+            target.animate(
+                [
+                    { opacity: 1, transform: 'translateX(0)' },
+                    { opacity: 0, transform: `translateX(${drift}px)` },
+                ],
+                {
+                    duration: SWAP_OUT_MS,
+                    easing: 'cubic-bezier(0.4, 0, 1, 1)',
+                    fill: 'forwards',
+                }
+            )
         );
         this.swapAnimations = out;
         out[0].finished
@@ -1393,10 +1438,16 @@ export class FullscreenPlayer {
                 overlay.classList.remove('fsp-swapping');
                 out.forEach((animation) => animation.cancel());
                 this.swapAnimations = targets.map((target) =>
-                    target.animate([{ opacity: 0, transform: `translateX(${-drift}px)` }, { opacity: 1, transform: 'translateX(0)' }], {
-                        duration: SWAP_IN_MS,
-                        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-                    })
+                    target.animate(
+                        [
+                            { opacity: 0, transform: `translateX(${-drift}px)` },
+                            { opacity: 1, transform: 'translateX(0)' },
+                        ],
+                        {
+                            duration: SWAP_IN_MS,
+                            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                        }
+                    )
                 );
             })
             .catch(() => {});
@@ -1544,13 +1595,16 @@ export class FullscreenPlayer {
             this.overlay.classList.remove('fsp-idle');
             return;
         }
-        this.idleTimer = window.setTimeout(() => {
-            if (this.awakeHolds > 0 || this.isSettingsOpen()) return;
-            // Hiding the controls under a keyboard focus would lose the user's place.
-            const focused = this.overlay.querySelector(':focus-visible');
-            if (focused && !this.isTvMode()) return;
-            this.overlay.classList.add('fsp-idle');
-        }, Number(delay) * 1000);
+        this.idleTimer = window.setTimeout(
+            () => {
+                if (this.awakeHolds > 0 || this.isSettingsOpen()) return;
+                // Hiding the controls under a keyboard focus would lose the user's place.
+                const focused = this.overlay.querySelector(':focus-visible');
+                if (focused && !this.isTvMode()) return;
+                this.overlay.classList.add('fsp-idle');
+            },
+            Number(delay) * 1000
+        );
     }
 
     updateClock() {
@@ -1563,7 +1617,11 @@ export class FullscreenPlayer {
 
     focusables(row) {
         return [...row.querySelectorAll('button, [role="slider"], input[type="range"]')].filter(
-            (element) => !element.disabled && !element.hidden && element.offsetParent !== null && !element.closest('[hidden], [inert]')
+            (element) =>
+                !element.disabled &&
+                !element.hidden &&
+                element.offsetParent !== null &&
+                !element.closest('[hidden], [inert]')
         );
     }
 
@@ -1631,7 +1689,9 @@ export class FullscreenPlayer {
         if (!this.session || event.defaultPrevented || event.isComposing) return;
         if (event.metaKey || event.ctrlKey || event.altKey) return;
         const target = event.target;
-        const editing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) &&
+        const editing =
+            target instanceof HTMLElement &&
+            (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) &&
             !(target instanceof HTMLInputElement && ['range', 'checkbox'].includes(target.type));
         const wasIdle = this.overlay.classList.contains('fsp-idle');
         this.wake();
@@ -1693,7 +1753,12 @@ export class FullscreenPlayer {
         // Without TV mode, arrows keep their global meaning (seek, volume) unless a control has focus.
         if (!this.isTvMode() && !insideControls) return;
         // Sliders use left and right themselves.
-        if (insideControls && target.matches('[role="slider"], input[type="range"]') && (direction === 'left' || direction === 'right')) return;
+        if (
+            insideControls &&
+            target.matches('[role="slider"], input[type="range"]') &&
+            (direction === 'left' || direction === 'right')
+        )
+            return;
         event.preventDefault();
         event.stopImmediatePropagation();
         // The first press on a resting screen only brings the controls back, on the play button.
