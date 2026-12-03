@@ -1,6 +1,7 @@
 import { pb } from './accounts/config.js';
 import { isVideoArtwork } from './animated-artwork.js';
 import { getTrackThemeColor, normalizeTrackThemeColor } from './track-theme-color.js';
+import { parseServerDate } from './upload-gallery.js';
 
 export const SELFHOST_TRACKS_COLLECTION = 'music_tracks';
 export const FALLBACK_COVER = '/assets/appicon.png';
@@ -77,8 +78,8 @@ export function mapPocketBaseTrack(record, client = pb) {
         hideFromArtistPage,
         useOriginalTrackAssets: record.use_original_track_assets !== false,
         cover: coverUrl,
-        uploadedAt: record.created ? Date.parse(record.created) : Date.now(),
-        updatedAt: record.updated ? Date.parse(record.updated) : Date.now(),
+        uploadedAt: parseServerDate(record.created),
+        updatedAt: parseServerDate(record.updated),
         trackNumber: Number(record.track_number || 0) || null,
         discNumber: Number(record.disc_number || 0) || null,
         totalTracks: Number(record.total_tracks || 0) || null,

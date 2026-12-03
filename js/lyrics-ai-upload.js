@@ -296,11 +296,11 @@ export function createLyricsAiPanel(section) {
 
 function modal(id, content) {
     const element = document.createElement('div');
-    element.className = 'upload-modal lyrics-ai-modal';
+    element.className = 'us-modal lyrics-ai-modal';
     element.hidden = true;
-    element.innerHTML = `<button class="upload-modal-backdrop" type="button" data-ai-close aria-label="Close"></button>
-        <section class="upload-modal-panel lyrics-ai-panel" role="dialog" aria-modal="true" aria-labelledby="${id}-title">
-            <button class="icon-btn upload-modal-close" type="button" data-ai-close aria-label="Close">${I_X(20)}</button>
+    element.innerHTML = `<button class="us-modal-backdrop" type="button" data-ai-close aria-label="Close"></button>
+        <section class="us-modal-panel lyrics-ai-panel" role="dialog" aria-modal="true" aria-labelledby="${id}-title">
+            <button class="us-icon-button us-modal-close" type="button" data-ai-close data-dismiss="modal" aria-label="Close">${I_X(20)}</button>
             ${content}
         </section>`;
     document.body.appendChild(element);

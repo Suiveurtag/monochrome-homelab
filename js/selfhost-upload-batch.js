@@ -97,7 +97,15 @@ export function pairSelfHostedUploadFiles(files) {
 
 export async function uploadSelfHostedFilesBatch(
     files,
-    { authUser, allowUnauthenticated = false, useSpicyLyrics = false, readTrackMetadata, uploadTrack, notify = () => {} } = {}
+    {
+        authUser,
+        allowUnauthenticated = false,
+        useSpicyLyrics = false,
+        readTrackMetadata,
+        uploadTrack,
+        notify = () => {},
+        onProgress = () => {},
+    } = {}
 ) {
     const selectedFiles = Array.isArray(files) ? files : [];
     const uploadPairs = pairSelfHostedUploadFiles(selectedFiles);
@@ -125,10 +133,13 @@ export async function uploadSelfHostedFilesBatch(
     let failureCount = 0;
 
     let lyricsCount = 0;
-    for (const { audio: file, lyrics } of uploadPairs) {
+    onProgress({ type: 'start', files: uploadPairs.map(({ audio }) => audio) });
+    for (const [index, { audio: file, lyrics }] of uploadPairs.entries()) {
         try {
             notify(`Uploading ${file.name}…`);
+            onProgress({ type: 'item', index, file, status: 'reading' });
             const metadata = await readTrackMetadata(file, { filename: file.name, siblings: selectedFiles });
+            onProgress({ type: 'item', index, file, status: 'uploading', metadata });
             metadata.useSpicyLyrics = Boolean(useSpicyLyrics);
             const coverUrl = metadata?.album?.cover;
             try {
@@ -144,6 +155,7 @@ export async function uploadSelfHostedFilesBatch(
                 const coverFile = await getMetadataCoverFile(metadata, file);
                 await uploadTrack(metadata, file, coverFile);
                 successCount += 1;
+                onProgress({ type: 'item', index, file, status: 'done', metadata });
             } finally {
                 if (typeof coverUrl === 'string' && coverUrl.startsWith('blob:')) URL.revokeObjectURL(coverUrl);
             }
@@ -151,6 +163,7 @@ export async function uploadSelfHostedFilesBatch(
             failureCount += 1;
             const message = error instanceof Error ? error.message : String(error || 'Unknown upload error');
             notify(`Upload failed for ${file.name}: ${message}`);
+            onProgress({ type: 'item', index, file, status: 'failed', error: message });
         }
     }
 
