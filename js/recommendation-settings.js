@@ -51,7 +51,7 @@ export function initializeRecommendationSignals() {
         window.removeEventListener('shuffle-mode-changed', syncShuffleSetting);
         document.removeEventListener('visibilitychange', visibilityChanged);
     };
-    const group = document.querySelector('#settings-tab-player .settings-group');
+    const group = document.querySelector('#settings-group-queue .settings-group-body');
     if (!group || document.getElementById('shuffle-mode-setting')) return stopSignalListeners;
     const row = document.createElement('div');
     row.className = 'setting-item';

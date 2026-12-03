@@ -153,26 +153,6 @@ export function initializeUIInteractions(player, _api, ui) {
         });
     });
 
-    // Settings tabs
-    document.querySelectorAll('.settings-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-            document.querySelectorAll('.settings-tab').forEach((t) => t.classList.remove('active'));
-            document.querySelectorAll('.settings-tab-content').forEach((c) => c.classList.remove('active'));
-
-            tab.classList.add('active');
-
-            const contentId = `settings-tab-${tab.dataset.tab}`;
-            document.getElementById(contentId)?.classList.add('active');
-
-            // Save active tab
-            import('./storage.js')
-                .then(({ settingsUiState }) => {
-                    settingsUiState.setActiveTab(tab.dataset.tab);
-                })
-                .catch(console.error);
-        });
-    });
-
     // Tooltip for truncated text (desktop hover only)
     const canUseHoverTooltips = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let tooltipEl = null;

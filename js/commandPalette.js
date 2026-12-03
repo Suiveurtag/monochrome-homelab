@@ -1109,13 +1109,8 @@ class CommandPalette {
         const settingElement = document.getElementById(setting.id);
         if (settingElement) {
             settingElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            settingElement.style.transition = 'background-color 0.3s ease-out, box-shadow 0.3s ease-out';
-            settingElement.style.backgroundColor = 'rgba(var(--highlight-rgb), 0.2)';
-            settingElement.style.boxShadow = '0 0 0 2px rgba(var(--highlight-rgb), 0.5)';
-            setTimeout(() => {
-                settingElement.style.backgroundColor = '';
-                settingElement.style.boxShadow = '';
-            }, 2000);
+            const { spotlightSetting } = await import('./settings-shell.js');
+            spotlightSetting(settingElement);
         }
     }
 

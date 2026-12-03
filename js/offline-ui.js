@@ -7,10 +7,16 @@ import { showNotification } from './downloads.js';
 import '../storage-offline.css';
 
 export function initializeOfflineUI({ api, player }) {
-    const group = document.createElement('div');
+    const group = document.createElement('section');
     group.className = 'settings-group offline-settings';
-    group.innerHTML = `<div class="setting-item"><div class="info"><span class="label">Offline listening</span>
-            <span class="description" data-offline-status role="status">Checking this device’s storage…</span></div></div>
+    group.id = 'settings-group-offline';
+    group.dataset.group = 'offline';
+    group.innerHTML = `<header class="settings-group-head">
+            <span class="settings-group-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8l-4-4"/><path d="m12 21 4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/></svg></span>
+            <div class="settings-group-titles"><h4 class="settings-group-title">Offline listening</h4>
+            <p class="settings-group-desc" data-offline-status role="status">Checking this device’s storage…</p></div>
+        </header>
+        <div class="settings-group-body">
         <div class="setting-item"><div class="info"><label class="label" for="offline-favorites">Cache favorite songs</label>
             <span class="description">Save favorites automatically while online.</span></div>
             <label class="toggle-switch"><input id="offline-favorites" type="checkbox" aria-label="Cache favorite songs"><span class="slider"></span></label></div>
@@ -20,8 +26,9 @@ export function initializeOfflineUI({ api, player }) {
         <div class="setting-item"><div class="info"><span class="label">Automatic cache</span><span class="description">Free space without removing downloaded playlists.</span></div>
             <button class="btn-secondary" data-offline-clear>Clear</button></div>
         <div class="offline-playlists" data-offline-playlists aria-label="Downloaded playlists"></div>
-        <p class="offline-feedback" data-offline-feedback role="status"></p>`;
-    document.querySelector('#settings-tab-downloads .settings-list')?.prepend(group);
+        <p class="offline-feedback" data-offline-feedback role="status"></p>
+        </div>`;
+    document.querySelector('#settings-tab-downloads .settings-list')?.append(group);
     const button = document.createElement('button');
     button.id = 'offline-playlist-btn';
     button.type = 'button';
