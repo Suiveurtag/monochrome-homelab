@@ -28,7 +28,6 @@ import {
     monoAudioSettings,
     exponentialVolumeSettings,
     audioEffectsSettings,
-    settingsUiState,
     pwaUpdateSettings,
     contentBlockingSettings,
     musicProviderSettings,
@@ -61,6 +60,7 @@ import { syncManager } from './accounts/pocketbase.js';
 import { containerFormats, customFormats } from './ffmpegFormats.ts';
 import { BulkDownloadMethod, modernSettings } from './ModernSettings.js';
 import { canvasSettings } from './canvas-settings.js';
+import { initializeSettingsShell } from './settings-shell.js';
 import { getSpicyLyricsSetting, normalizeSpicyLyricsOffset, setSpicyLyricsSetting, SPICY_LYRICS_VERSION } from './spicy-lyrics-settings.js';
 
 async function getButterchurnPresets(...args) {
@@ -74,16 +74,6 @@ let _graphAbortController = null;
 let _graphResizeObserver = null;
 
 export async function initializeSettings(scrobbler, player, api, ui) {
-    // Restore last active settings tab
-    const savedTab = settingsUiState.getActiveTab();
-    const settingsTab = document.querySelector(`.settings-tab[data-tab="${savedTab}"]`);
-    if (settingsTab) {
-        document.querySelectorAll('.settings-tab').forEach((t) => t.classList.remove('active'));
-        document.querySelectorAll('.settings-tab-content').forEach((c) => c.classList.remove('active'));
-        settingsTab.classList.add('active');
-        document.getElementById(`settings-tab-${savedTab}`)?.classList.add('active');
-    }
-
     const spicyInputs = [...document.querySelectorAll('[data-spicy-setting]')];
     const refreshSpicyInputs = () => {
         for (const input of spicyInputs) {
@@ -6186,14 +6176,14 @@ export async function initializeSettings(scrobbler, player, api, ui) {
         await updateButterchurnSettingsVisibility();
     }
 
-    // Watch for appearance tab becoming active and refresh presets
-    const appearanceTabContent = document.getElementById('settings-tab-appearance');
+    // Watch for the Now Playing tab (home of the visualizer) becoming active and refresh presets
+    const appearanceTabContent = document.getElementById('settings-tab-now-playing');
     if (appearanceTabContent) {
         const observer = new MutationObserver(async (mutations) => {
             for (const mutation of mutations) {
                 if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
                     if (appearanceTabContent.classList.contains('active')) {
-                        console.log('[Settings] Appearance tab became active, refreshing presets');
+                        console.log('[Settings] Now Playing tab became active, refreshing presets');
                         await updateButterchurnSettingsVisibility();
                     }
                 }
@@ -6945,8 +6935,8 @@ export async function initializeSettings(scrobbler, player, api, ui) {
     // Font Settings
     initializeFontSettings();
 
-    // Settings Search functionality
-    setupSettingsSearch();
+    // Navigation, search and enhanced controls
+    initializeSettingsShell();
 
     // Blocked Content Management
     initializeBlockedContentManager();
@@ -7155,109 +7145,6 @@ function initializeFontSettings() {
             updateFontSizeControls(defaultSize);
         });
     }
-}
-
-function setupSettingsSearch() {
-    const searchInput = document.getElementById('settings-search-input');
-    if (!searchInput) return;
-
-    // Setup clear button
-    const clearBtn = searchInput.parentElement.querySelector('.search-clear-btn');
-    if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            searchInput.dispatchEvent(new Event('input'));
-            searchInput.focus();
-        });
-    }
-
-    // Show/hide clear button based on input
-    const updateClearButton = () => {
-        if (clearBtn) {
-            clearBtn.style.display = searchInput.value ? 'flex' : 'none';
-        }
-    };
-
-    searchInput.addEventListener('input', () => {
-        updateClearButton();
-        filterSettings(searchInput.value.toLowerCase().trim());
-    });
-
-    searchInput.addEventListener('focus', updateClearButton);
-}
-
-function filterSettings(query) {
-    const settingsPage = document.getElementById('page-settings');
-    if (!settingsPage) return;
-
-    const allTabContents = settingsPage.querySelectorAll('.settings-tab-content');
-    const allTabs = settingsPage.querySelectorAll('.settings-tab');
-
-    if (!query) {
-        // Reset: show saved active tab
-        allTabContents.forEach((content) => {
-            content.classList.remove('active');
-        });
-        allTabs.forEach((tab) => {
-            tab.classList.remove('active');
-        });
-
-        // Restore saved tab as active
-        const savedTabName = settingsUiState.getActiveTab();
-        const savedTab = document.querySelector(`.settings-tab[data-tab="${savedTabName}"]`);
-        const savedContent = document.getElementById(`settings-tab-${savedTabName}`);
-        if (savedTab && savedContent) {
-            savedTab.classList.add('active');
-            savedContent.classList.add('active');
-        } else if (allTabs[0] && allTabContents[0]) {
-            // Fallback to first tab if saved tab not found
-            allTabs[0].classList.add('active');
-            allTabContents[0].classList.add('active');
-        }
-
-        // Show all settings groups and items
-        const allGroups = settingsPage.querySelectorAll('.settings-group');
-        const allItems = settingsPage.querySelectorAll('.setting-item');
-        allGroups.forEach((group) => (group.style.display = ''));
-        allItems.forEach((item) => (item.style.display = ''));
-        return;
-    }
-
-    // When searching, show all tabs' content
-    allTabContents.forEach((content) => {
-        content.classList.add('active');
-    });
-    allTabs.forEach((tab) => {
-        tab.classList.remove('active');
-    });
-
-    // Search through all settings
-    const allGroups = settingsPage.querySelectorAll('.settings-group');
-
-    allGroups.forEach((group) => {
-        const items = group.querySelectorAll('.setting-item');
-        let hasMatch = false;
-
-        items.forEach((item) => {
-            const label = item.querySelector('.label');
-            const description = item.querySelector('.description');
-
-            const labelText = label?.textContent?.toLowerCase() || '';
-            const descriptionText = description?.textContent?.toLowerCase() || '';
-
-            const matches = labelText.includes(query) || descriptionText.includes(query);
-
-            if (matches) {
-                item.style.display = '';
-                hasMatch = true;
-            } else {
-                item.style.display = 'none';
-            }
-        });
-
-        // Show/hide group based on whether it has any visible items
-        group.style.display = hasMatch ? '' : 'none';
-    });
 }
 
 function initializeBlockedContentManager() {
