@@ -42,12 +42,10 @@ import { getVibrantColorFromImage } from './vibrant-color.js';
 import { syncManager } from './accounts/pocketbase.js';
 import { authManager } from './accounts/auth.js';
 import { pb } from './accounts/config.js';
-import { getCachedAppConfig } from './access-control.js';
 import { Visualizer } from './visualizer.js';
 import { audioContextManager } from './audio-context.js';
 import { navigate } from './router.js';
 import { sidePanelManager } from './side-panel.js';
-import { deleteSelfHostedTrack, listSelfHostedTracks } from './selfhost-server-api.js';
 import { openMetadataEditor } from './metadata-editor.js';
 import { EDIT_METADATA_ICON } from './metadata-editor-icon.js';
 import { isVideoArtwork, setArtworkBackground } from './animated-artwork.js';
@@ -93,7 +91,6 @@ import {
     SVG_CLOSE,
     SVG_SORT,
     SVG_BIN,
-    SVG_TRASH,
     SVG_GLOBE,
     SVG_INSTAGRAM,
     SVG_FACEBOOK,
@@ -152,27 +149,6 @@ function sortTracks(tracks, sortType) {
             });
         default:
             return sorted;
-    }
-}
-
-function fileToDataUrl(file) {
-    if (!file) return Promise.resolve('');
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-    });
-}
-
-async function coverToPersistentUrl(cover) {
-    if (!cover || !String(cover).startsWith('blob:')) return cover;
-    try {
-        const response = await fetch(cover);
-        const blob = await response.blob();
-        return await fileToDataUrl(blob);
-    } catch {
-        return cover;
     }
 }
 
@@ -2945,133 +2921,9 @@ export class UIRenderer {
         window.dispatchEvent(new CustomEvent('upload-page-shown'));
     }
 
-    async uploadSelfHostedFiles(files) {
-        const flacFiles = files.filter(
-            (file) => file.name.toLowerCase().endsWith('.flac') || file.type === 'audio/flac'
-        );
-        if (flacFiles.length === 0) {
-            showNotification('Only FLAC files are accepted.');
-            return;
-        }
-
-        const { readTrackMetadata } = await import('./metadata.js');
-        for (const file of flacFiles) {
-            const metadata = await readTrackMetadata(file, { filename: file.name });
-            let serverUrl = '';
-            try {
-                const formData = new FormData();
-                formData.append('file', file, file.name);
-                const response = await fetch('/upload', { method: 'POST', body: formData });
-                if (response.ok) {
-                    const result = await response.json();
-                    serverUrl = result.url || '';
-                }
-            } catch {
-                serverUrl = '';
-            }
-            const id = `selfhost-${crypto.randomUUID()}`;
-            const artistId = metadata.artist?.id || `local-artist-${crypto.randomUUID()}`;
-            const albumId = metadata.album?.id || `local-album-${crypto.randomUUID()}`;
-            const cover = await coverToPersistentUrl(metadata.album?.cover);
-            const track = {
-                ...metadata,
-                id,
-                type: 'track',
-                isLocal: true,
-                file,
-                serverUrl,
-                audioUrl: serverUrl || '',
-                filename: file.name,
-                uploadedAt: Date.now(),
-                updatedAt: Date.now(),
-                playCount: 0,
-                lyrics: metadata.lyrics || '',
-                releaseDate: metadata.album?.releaseDate || '',
-                artist: { ...(metadata.artist || {}), id: artistId, name: metadata.artist?.name || 'Unknown Artist' },
-                artists: (metadata.artists?.length
-                    ? metadata.artists
-                    : [metadata.artist || { name: 'Unknown Artist' }]
-                ).map((artist) => ({
-                    ...artist,
-                    id:
-                        artist.id ||
-                        (artist.name === metadata.artist?.name ? artistId : `local-artist-${crypto.randomUUID()}`),
-                    name: artist.name || 'Unknown Artist',
-                })),
-                album: {
-                    ...(metadata.album || {}),
-                    id: albumId,
-                    title: metadata.album?.title || 'Unknown Album',
-                    cover: cover || 'assets/appicon.png',
-                    releaseDate: metadata.album?.releaseDate || '',
-                    artist: { id: artistId, name: metadata.artist?.name || 'Unknown Artist' },
-                },
-                mediaMetadata: { tags: ['Self-hosted', 'FLAC'] },
-            };
-
-            await db.putUploadedTrack(track);
-            await db.putLocalArtist(track.artist);
-            await db.putLocalAlbum(track.album);
-        }
-
-        showNotification(`${flacFiles.length} FLAC file${flacFiles.length > 1 ? 's' : ''} uploaded.`);
-        await this.renderUploadedTracks();
-    }
-
     async renderUploadedTracks() {
-        const container = document.getElementById('selfhost-uploaded-tracks');
-        const stats = document.getElementById('selfhost-upload-stats');
-        if (!container) return;
-
-        if (!authManager.user && getCachedAppConfig().require_login !== false) {
-            if (stats) stats.textContent = 'Sign in with email/password to upload music to this server.';
-            container.innerHTML = createPlaceholder('Server uploads are private per account. Sign in to view them.');
-            return;
-        }
-
-        const tracks = await listSelfHostedTracks().catch((error) => {
-            console.warn('[SelfHost] Failed to list server uploads:', error);
-            return [];
-        });
-        if (stats) {
-            const totalSeconds = tracks.reduce((sum, track) => Number(sum) + Number(track.duration || 0), 0);
-            stats.textContent = `${tracks.length} server track${tracks.length === 1 ? '' : 's'} · ${formatDuration(totalSeconds)}`;
-        }
-
-        if (tracks.length === 0) {
-            container.innerHTML = createPlaceholder('Upload FLAC files to populate Home and Search.');
-            return;
-        }
-
-        container.innerHTML = tracks
-            .map((track, index) => {
-                const base = this.createTrackItemHTML(track, index, true, false, false, true);
-                if (!authManager.user) return base;
-                return base.replace(
-                    '<div class="track-item-actions">',
-                    `<div class="track-item-actions">
-                        <button class="btn-icon upload-delete-track-btn" type="button" data-id="${escapeHtml(track.id)}" title="Delete">${SVG_TRASH(18)}</button>`
-                );
-            })
-            .join('');
-
-        for (const track of tracks) {
-            const el = container.querySelector(`[data-track-id="${CSS.escape(String(track.id))}"]`);
-            if (el) {
-                trackDataStore.set(el, track);
-                await this.updateLikeState(el, track.type || 'track', track.id);
-            }
-        }
-
-        container.querySelectorAll('.upload-delete-track-btn').forEach((button) => {
-            button.addEventListener('click', async (event) => {
-                event.stopPropagation();
-                if (!confirm('Delete this uploaded track from the server?')) return;
-                await deleteSelfHostedTrack(button.dataset.id);
-                await db.deleteUploadedTrack(button.dataset.id).catch(() => {});
-                window.dispatchEvent(new CustomEvent('local-library-updated'));
-            });
-        });
+        // The Upload page owns its library view (js/upload-studio.js); ask it to refresh.
+        window.dispatchEvent(new CustomEvent('upload-gallery-refresh'));
     }
 
     async openMetadataEditor(type, entity) {

@@ -87,11 +87,11 @@
 }
 
 /* Above the floating Now Playing panel (z-index 2040). */
-.upload-modal.lyrics-ai-modal {
+.us-modal.lyrics-ai-modal {
     z-index: 2100;
 }
 
-.upload-modal-panel.lyrics-ai-panel {
+.us-modal-panel.lyrics-ai-panel {
     width: min(640px, 100%);
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;

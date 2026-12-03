@@ -35,9 +35,6 @@ export class SpotifyLikesImporter {
         this.status = document.getElementById('spotify-likes-status');
         const clientInput = document.getElementById('spotify-client-id');
         if (clientInput) clientInput.value = localStorage.getItem(CLIENT_ID_KEY) || '';
-        document.getElementById('open-spotify-likes')?.addEventListener('click', () => {
-            this.panel.hidden = !this.panel.hidden;
-        });
         document.getElementById('spotify-likes-connect')?.addEventListener('click', () => void this.connect());
         if (new URLSearchParams(window.location.search).has('code') && sessionStorage.getItem(VERIFIER_KEY))
             void this.completeOAuth();

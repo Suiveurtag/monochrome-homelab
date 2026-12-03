@@ -2598,185 +2598,293 @@
                 </div>
 
                 <div id="page-upload" class="page">
-                    <section class="content-section upload-studio">
-                        <header class="upload-hero">
-                            <div>
-                                <p class="upload-eyebrow">Monochrome lossless catalogue</p>
-                                <h2 class="section-title">Bring your music home.</h2>
-                                <p class="upload-lead">
-                                    Import music for everyone on this Monochrome server, from Spotify or your computer.
+                    <section class="us-studio" id="upload-studio" aria-labelledby="upload-title">
+                        <header class="us-head us-reveal" style="--reveal: 0">
+                            <div class="us-head-copy">
+                                <p class="us-eyebrow">Shared lossless catalogue</p>
+                                <h2 class="us-title" id="upload-title">Upload</h2>
+                                <p class="us-lead">
+                                    Bring music onto this server from Spotify or your own files. Everyone here can play
+                                    it.
                                 </p>
                             </div>
-                            <p id="selfhost-upload-stats" class="upload-library-count">0 tracks</p>
+                            <dl class="us-stats" id="selfhost-upload-stats" aria-live="polite">
+                                <div><dt>Tracks</dt><dd data-stat="tracks">0</dd></div>
+                                <div><dt>Albums</dt><dd data-stat="albums">0</dd></div>
+                                <div><dt>Artists</dt><dd data-stat="artists">0</dd></div>
+                                <div><dt>Playtime</dt><dd data-stat="playtime">0 min</dd></div>
+                                <div class="us-stat-storage">
+                                    <dt>Storage</dt>
+                                    <dd data-stat="storage">0 B</dd>
+                                    <span class="us-quota" data-quota hidden><i data-quota-bar></i></span>
+                                </div>
+                            </dl>
                         </header>
 
-                        <div class="upload-source-grid">
-                            <article class="upload-source-card upload-source-spotify">
-                                <div class="upload-source-icon"><img src="/images/spotify.svg" alt="" /></div>
-                                <div class="upload-source-copy">
-                                    <span class="upload-source-kicker">Spotify → lossless</span>
-                                    <h3>Paste. Import. Listen.</h3>
-                                    <p>Tracks, full albums and playlists are matched with the best available FLAC.</p>
+                        <section class="us-dock us-reveal" style="--reveal: 1" aria-label="Import music">
+                            <div class="us-segmented us-dock-tabs" role="tablist" aria-label="Import method">
+                                <span class="us-segmented-pill" aria-hidden="true"></span>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="us-tab-spotify"
+                                    aria-controls="us-panel-spotify"
+                                    aria-selected="true"
+                                    data-import-tab="spotify"
+                                >
+                                    <use svg="./images/spotify.svg" size="16" class="us-spotify-glyph" />
+                                    <span class="us-tab-long">Spotify link</span><span class="us-tab-short">Spotify</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="us-tab-files"
+                                    aria-controls="us-panel-files"
+                                    aria-selected="false"
+                                    tabindex="-1"
+                                    data-import-tab="files"
+                                >
+                                    <use svg="!lucide/folder-up.svg" size="16" />
+                                    <span class="us-tab-long">From this device</span><span class="us-tab-short">Files</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="us-tab-likes"
+                                    aria-controls="us-panel-likes"
+                                    aria-selected="false"
+                                    tabindex="-1"
+                                    data-import-tab="likes"
+                                >
+                                    <use svg="!lucide/heart.svg" size="16" />
+                                    <span class="us-tab-long">Liked Songs</span><span class="us-tab-short">Liked</span>
+                                </button>
+                            </div>
+
+                            <div class="us-panels">
+                                <div
+                                    class="us-panel"
+                                    id="us-panel-spotify"
+                                    role="tabpanel"
+                                    aria-labelledby="us-tab-spotify"
+                                    data-import-panel="spotify"
+                                >
+                                    <form id="spotify-import-form" class="us-link-form" novalidate>
+                                        <label class="sr-only" for="spotify-import-url">Spotify link</label>
+                                        <div class="us-link-field">
+                                            <use svg="!lucide/link-2.svg" size="18" class="us-link-icon" />
+                                            <input
+                                                id="spotify-import-url"
+                                                type="url"
+                                                inputmode="url"
+                                                autocomplete="off"
+                                                spellcheck="false"
+                                                placeholder="Paste a Spotify track, album or playlist link"
+                                            />
+                                            <span class="us-link-kind" data-link-kind hidden></span>
+                                            <button type="button" class="us-link-paste" data-link-paste>
+                                                <use svg="!lucide/clipboard-paste.svg" size="15" />
+                                                <span>Paste</span>
+                                            </button>
+                                        </div>
+                                        <button id="spotify-import-btn" class="us-primary" type="submit" disabled>
+                                            <span class="us-primary-label">Import</span>
+                                            <use svg="!lucide/arrow-right.svg" size="17" class="us-primary-icon" />
+                                            <span class="us-spinner" aria-hidden="true"></span>
+                                        </button>
+                                    </form>
+                                    <p id="spotify-import-hint" class="us-hint" aria-live="polite">
+                                        Each song is matched with the best lossless file available, then added for
+                                        everyone.
+                                    </p>
                                 </div>
-                                <form id="spotify-import-form" class="spotify-import-form">
-                                    <label class="sr-only" for="spotify-import-url">Spotify link</label>
-                                    <input
-                                        id="spotify-import-url"
-                                        class="template-input"
-                                        type="url"
-                                        autocomplete="off"
-                                        placeholder="https://open.spotify.com/album/…"
-                                        required
-                                    />
-                                    <button id="spotify-import-btn" class="btn-primary" type="submit">
-                                        <use svg="!lucide/sparkles.svg" size="18" />
-                                        <span>Import</span>
-                                    </button>
-                                </form>
-                                <p id="spotify-import-hint" class="upload-input-hint">
-                                    Spotify track, album or playlist link
-                                </p>
-                                <div class="spotify-likes-entry">
-                                    <button id="open-spotify-likes" class="spotify-likes-toggle" type="button">
-                                        <use svg="!lucide/heart.svg" size="16" />
-                                        <span>Transfer my Spotify Liked Songs</span>
-                                        <use svg="!lucide/chevron-down.svg" size="15" />
-                                    </button>
-                                    <div id="spotify-likes-panel" class="spotify-likes-panel" hidden>
-                                        <p>
-                                            Connect Spotify with <code>user-library-read</code>. Every saved track will
-                                            be downloaded once and liked in Monochrome with its original date.
-                                        </p>
-                                        <div class="spotify-likes-fields">
-                                            <label
-                                                ><span>Spotify Client ID</span
-                                                ><input
-                                                    id="spotify-client-id"
-                                                    class="template-input"
-                                                    autocomplete="off"
-                                                    placeholder="From developer.spotify.com"
-                                            /></label>
-                                            <label
-                                                ><span>Download order</span
-                                                ><select id="spotify-likes-order" class="template-input">
-                                                    <option value="oldest">Oldest first</option>
-                                                    <option value="newest">Newest first</option>
-                                                </select></label
+
+                                <div
+                                    class="us-panel"
+                                    id="us-panel-files"
+                                    role="tabpanel"
+                                    aria-labelledby="us-tab-files"
+                                    data-import-panel="files"
+                                    hidden
+                                >
+                                    <div id="local-upload-dropzone" class="us-dropzone">
+                                        <div class="us-folder" aria-hidden="true">
+                                            <span class="us-folder-back"></span>
+                                            <span class="us-folder-sheet"></span>
+                                            <span class="us-folder-sheet"></span>
+                                            <span class="us-folder-sheet"></span>
+                                            <span class="us-folder-front"></span>
+                                        </div>
+                                        <div class="us-dropzone-copy">
+                                            <strong>Drop music and lyrics here</strong>
+                                            <span
+                                                >FLAC, MP3, M4A, AAC, OGG, Opus or WAV. Lyrics files (.lrc, .ttml,
+                                                .txt) attach to the song with the same name.</span
                                             >
                                         </div>
-                                        <p class="spotify-redirect-help">
-                                            Add <strong id="spotify-redirect-uri">this site’s /upload URL</strong> as a
-                                            Redirect URI in your Spotify app.
+                                        <label class="us-primary us-dropzone-pick" for="selfhost-upload-input">
+                                            <use svg="!lucide/plus.svg" size="17" />
+                                            <span>Choose files</span>
+                                        </label>
+                                        <input
+                                            id="selfhost-upload-input"
+                                            class="sr-only"
+                                            type="file"
+                                            accept="audio/*,.flac,.mp3,.m4a,.mp4,.aac,.ogg,.oga,.opus,.wav,.wave,.lrc,.irc,.ttml,.txt"
+                                            multiple
+                                        />
+                                    </div>
+                                    <label class="us-switch-row" for="upload-use-spicy-lyrics">
+                                        <span>
+                                            <strong>Spicy Lyrics for songs without lyrics</strong>
+                                            <small
+                                                >Syllable-synced lyrics are fetched the first time someone opens the
+                                                lyrics panel.</small
+                                            >
+                                        </span>
+                                        <input id="upload-use-spicy-lyrics" type="checkbox" class="us-switch" />
+                                    </label>
+                                </div>
+
+                                <div
+                                    class="us-panel"
+                                    id="us-panel-likes"
+                                    role="tabpanel"
+                                    aria-labelledby="us-tab-likes"
+                                    data-import-panel="likes"
+                                    hidden
+                                >
+                                    <div id="spotify-likes-panel" class="us-likes">
+                                        <p class="us-likes-intro">
+                                            Every saved song is downloaded once and liked here with its original date.
+                                            Connect a Spotify app that has the <code>user-library-read</code> scope.
                                         </p>
-                                        <button id="spotify-likes-connect" class="btn-secondary" type="button">
-                                            <img src="/images/spotify.svg" alt="" />Connect Spotify
-                                        </button>
-                                        <p id="spotify-likes-status" class="upload-input-hint" aria-live="polite"></p>
+                                        <div class="us-likes-fields">
+                                            <label class="us-field">
+                                                <span>Spotify Client ID</span>
+                                                <input
+                                                    id="spotify-client-id"
+                                                    autocomplete="off"
+                                                    spellcheck="false"
+                                                    placeholder="From developer.spotify.com"
+                                                />
+                                            </label>
+                                            <label class="us-field">
+                                                <span>Order</span>
+                                                <select id="spotify-likes-order">
+                                                    <option value="oldest">Oldest first</option>
+                                                    <option value="newest">Newest first</option>
+                                                </select>
+                                            </label>
+                                            <button id="spotify-likes-connect" class="us-primary" type="button">
+                                                <use svg="./images/spotify.svg" size="17" class="us-spotify-glyph" />
+                                                <span>Connect Spotify</span>
+                                            </button>
+                                        </div>
+                                        <p class="us-hint">
+                                            Redirect URI for your Spotify app:
+                                            <code id="spotify-redirect-uri">this site’s /upload URL</code>
+                                        </p>
+                                        <p id="spotify-likes-status" class="us-hint" aria-live="polite"></p>
                                     </div>
                                 </div>
-                            </article>
+                            </div>
+                        </section>
 
-                            <button id="open-local-upload" class="upload-source-card upload-source-local" type="button">
-                                <span class="upload-source-icon"><use svg="!lucide/folder-up.svg" size="28" /></span>
-                                <span class="upload-source-copy">
-                                    <span class="upload-source-kicker">From this device</span>
-                                    <strong>Add your own FLACs</strong>
-                                    <span>Choose files or drag them into the animated folder.</span>
-                                </span>
-                                <span class="upload-source-arrow"
-                                    ><use svg="!lucide/arrow-up-right.svg" size="20"
-                                /></span>
-                            </button>
-                        </div>
+                        <section
+                            class="us-activity"
+                            id="upload-active-section"
+                            aria-labelledby="upload-activity-title"
+                            hidden
+                        >
+                            <div class="us-section-head">
+                                <h3 id="upload-activity-title"><span class="us-live-dot"></span>In progress</h3>
+                                <span id="upload-active-summary" class="us-muted"></span>
+                            </div>
+                            <ul id="upload-active-jobs" class="us-activity-list"></ul>
+                        </section>
 
-                        <section class="lyrics-ai-section" id="upload-lyrics-ai" aria-labelledby="upload-lyrics-ai-title" hidden>
-                            <div class="upload-section-heading">
+                        <section
+                            class="lyrics-ai-section us-ai"
+                            id="upload-lyrics-ai"
+                            aria-labelledby="upload-lyrics-ai-title"
+                            hidden
+                        >
+                            <div class="us-section-head">
                                 <div>
                                     <h3 id="upload-lyrics-ai-title">AI lyrics</h3>
-                                    <span data-ai-hint></span>
+                                    <span class="us-muted" data-ai-hint></span>
                                 </div>
-                                <button class="btn-secondary upload-select-mode" type="button" data-ai-open disabled>
+                                <button class="us-ghost" type="button" data-ai-open disabled>
                                     <use svg="!lucide/audio-lines.svg" size="17" /><span>Create lyrics</span>
                                 </button>
                             </div>
                             <p class="lyrics-ai-empty" data-ai-empty>
-                                Pick a track, paste its lyrics if you have them, and get them back timed syllable by syllable.
+                                Pick a track, paste its lyrics if you have them, and get them back timed syllable by
+                                syllable.
                             </p>
                             <ul class="lyrics-ai-jobs" data-ai-jobs></ul>
                         </section>
 
-                        <section class="upload-active-section" id="upload-active-section" hidden>
-                            <div class="upload-section-heading">
-                                <div>
-                                    <span class="upload-live-dot"></span>
-                                    <h3>Active imports</h3>
+                        <section class="us-library us-reveal" style="--reveal: 2" aria-labelledby="upload-library-title">
+                            <div class="us-library-bar">
+                                <h3 id="upload-library-title">Library</h3>
+                                <div class="us-segmented us-view-tabs" role="tablist" aria-label="Library view">
+                                    <span class="us-segmented-pill" aria-hidden="true"></span>
+                                    <button type="button" role="tab" aria-selected="true" data-library-view="tracks">
+                                        Tracks <span class="us-count" data-view-count="tracks">0</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected="false"
+                                        tabindex="-1"
+                                        data-library-view="albums"
+                                    >
+                                        Albums <span class="us-count" data-view-count="albums">0</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected="false"
+                                        tabindex="-1"
+                                        data-library-view="artists"
+                                    >
+                                        Artists <span class="us-count" data-view-count="artists">0</span>
+                                    </button>
                                 </div>
-                                <span id="upload-active-summary"></span>
-                            </div>
-                            <div id="upload-active-jobs" class="upload-job-grid"></div>
-                        </section>
-
-                        <section class="upload-library-section">
-                            <div class="upload-section-heading">
-                                <div>
-                                    <h3>Recent uploads</h3>
-                                    <span>A shared timeline for everyone on this server</span>
-                                </div>
-                                <button id="upload-select-mode" class="btn-secondary upload-select-mode" type="button">
-                                    <use svg="!lucide/circle-check-big.svg" size="17" /><span>Select</span>
+                                <label class="us-search">
+                                    <use svg="!lucide/search.svg" size="16" />
+                                    <span class="sr-only">Filter the library</span>
+                                    <input
+                                        id="upload-library-search"
+                                        type="search"
+                                        placeholder="Filter"
+                                        autocomplete="off"
+                                        spellcheck="false"
+                                    />
+                                </label>
+                                <button id="upload-select-mode" class="us-ghost us-select-toggle" type="button">
+                                    <use svg="!lucide/circle-check.svg" size="16" />
+                                    <span>Select</span>
                                 </button>
                             </div>
-                            <div class="upload-gallery" id="selfhost-uploaded-tracks" aria-live="polite"></div>
+                            <div class="us-gallery" id="selfhost-uploaded-tracks" aria-live="polite"></div>
                         </section>
                     </section>
 
-                    <div id="local-upload-modal" class="upload-modal" hidden>
-                        <button
-                            class="upload-modal-backdrop"
-                            data-close-local-upload
-                            aria-label="Close upload dialog"
-                        ></button>
-                        <section
-                            class="upload-modal-panel"
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="local-upload-title"
-                        >
-                            <button class="icon-btn upload-modal-close" data-close-local-upload aria-label="Close">
-                                <use svg="!lucide/x.svg" size="20" />
-                            </button>
-                            <div id="local-upload-dropzone" class="folder-upload-container">
-                                <div class="folder-upload-art" aria-hidden="true">
-                                    <div class="folder-upload-back">
-                                        <div class="folder-upload-tip"></div>
-                                        <div class="folder-upload-cover"></div>
-                                    </div>
-                                    <div class="folder-upload-files"><span></span><span></span><span></span></div>
-                                    <div class="folder-upload-front"><div class="folder-upload-cover"></div></div>
-                                </div>
-                                <div class="folder-upload-copy">
-                                    <h3 id="local-upload-title">Drop music + lyrics here</h3>
-                                    <p>
-                                        MP3, FLAC, M4A, AAC, OGG, Opus and WAV are supported. Add matching
-                                        <code>.lrc</code>, <code>.irc</code>, <code>.ttml</code> or <code>.txt</code>
-                                        files for your own lyrics, or enable Spicy Lyrics below.
-                                    </p>
-                                    <label class="admin-control-row" style="margin: 1rem 0" for="upload-use-spicy-lyrics">
-                                        <span><strong>Use Spicy Lyrics</strong><small>Fetch syllable-synced lyrics the first time each listener opens the lyrics panel. Cached in that browser for up to 30 days.</small></span>
-                                        <input id="upload-use-spicy-lyrics" type="checkbox" />
-                                    </label>
-                                    <label class="custom-file-upload" for="selfhost-upload-input"
-                                        >Choose music + lyrics files</label
-                                    >
-                                    <input
-                                        id="selfhost-upload-input"
-                                        type="file"
-                                        accept="audio/*,.flac,.mp3,.m4a,.mp4,.aac,.ogg,.oga,.opus,.wav,.wave,.lrc,.irc,.ttml,.txt"
-                                        multiple
-                                    />
-                                </div>
+                    <div class="us-dropveil" id="upload-dropveil" aria-hidden="true">
+                        <div class="us-dropveil-card">
+                            <div class="us-folder us-folder-large" aria-hidden="true">
+                                <span class="us-folder-back"></span>
+                                <span class="us-folder-sheet"></span>
+                                <span class="us-folder-sheet"></span>
+                                <span class="us-folder-sheet"></span>
+                                <span class="us-folder-front"></span>
                             </div>
-                        </section>
+                            <strong>Drop to upload</strong>
+                            <span data-dropveil-count>Music and lyrics files</span>
+                        </div>
                     </div>
                 </div>
 

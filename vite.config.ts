@@ -150,6 +150,9 @@ export default defineConfig((_options) => {
                         /^cm-/,
                         // The fullscreen player builds some of these names at runtime (fsp-no-cover...).
                         /^fsp-/,
+                        // Upload page (js/upload-studio.js) renders its cards and menus at runtime.
+                        /^us-/,
+                        /^is-(?:selecting|selected|fresh|playing|leaving|armed|busy|closing|pressing|menu-open|entering|dragging|audio-playing|on|wide|round|danger)$/,
                         /^is-(?:current|leaving|spinning|rounded|open|scrubbing|previewing|paused-icon)$/,
                     ],
                     deep: [/^spicy-lyrics/, /^SpicyLyrics/, /^Lyrics/, /^track-save/],
