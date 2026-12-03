@@ -1,10 +1,10 @@
-import { isBloomRenderer } from "./AnimatorCompat.js";
+import { isBloomRenderer } from './AnimatorCompat.js';
 
 // The shortest word that can be split.
 const MinDuration = 1000;
 
 const Spring = (letterLength: number, totalDuration: number) => {
-  return totalDuration >= MinDuration;
+    return totalDuration >= MinDuration;
 };
 
 // Bloom: only words held a second or more with two to seven letters are split.
@@ -15,12 +15,8 @@ export const RefreshedMaxLetters = 7;
 const RefreshedMinLetters = 2;
 
 const Bloom = (letterLength: number, totalDuration: number, isBackground: boolean) => {
-  if (isBackground) return false;
-  return (
-    letterLength >= RefreshedMinLetters &&
-    letterLength <= RefreshedMaxLetters &&
-    totalDuration >= MinDuration
-  );
+    if (isBackground) return false;
+    return letterLength >= RefreshedMinLetters && letterLength <= RefreshedMaxLetters && totalDuration >= MinDuration;
 };
 
 /**
@@ -28,11 +24,9 @@ const Bloom = (letterLength: number, totalDuration: number, isBackground: boolea
  * skip splitting the word just to count its letters.
  */
 export function MinLetterCapableDuration(): number {
-  return MinDuration;
+    return MinDuration;
 }
 
 export function IsLetterCapable(letterLength: number, totalDuration: number, isBackground = false) {
-  return isBloomRenderer()
-    ? Bloom(letterLength, totalDuration, isBackground)
-    : Spring(letterLength, totalDuration);
+    return isBloomRenderer() ? Bloom(letterLength, totalDuration, isBackground) : Spring(letterLength, totalDuration);
 }

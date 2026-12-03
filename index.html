@@ -148,7 +148,11 @@
                         <rect class="login-transition-reveal" x="12" y="7" width="78" height="78" fill="white" />
                     </mask>
                 </defs>
-                <path class="login-transition-outline" mask="url(#login-transition-mask)" d="M39.5 10H86.5V57H63V33.5H39.5ZM16 33.5H39.5V57H63V80.5H16Z" />
+                <path
+                    class="login-transition-outline"
+                    mask="url(#login-transition-mask)"
+                    d="M39.5 10H86.5V57H63V33.5H39.5ZM16 33.5H39.5V57H63V80.5H16Z"
+                />
                 <path class="login-transition-fill" d="M39.5 10H86.5V57H63V33.5H39.5ZM16 33.5H39.5V57H63V80.5H16Z" />
             </svg>
         </div>
@@ -351,7 +355,9 @@
                             data-type-filter="track,album,artist"
                             data-requires-social
                         >
-                            <use svg="!lucide/send.svg" size="18" /><span class="context-menu-label">Send to a friend</span>
+                            <use svg="!lucide/send.svg" size="18" /><span class="context-menu-label"
+                                >Send to a friend</span
+                            >
                         </li>
                         <li
                             role="menuitem"
@@ -360,7 +366,9 @@
                             data-type-filter="track,album,artist"
                             data-requires-social
                         >
-                            <use svg="!lucide/sticky-note.svg" size="18" /><span class="context-menu-label">Write a note</span>
+                            <use svg="!lucide/sticky-note.svg" size="18" /><span class="context-menu-label"
+                                >Write a note</span
+                            >
                         </li>
                         <li role="menuitem" tabindex="-1" data-action="copy-link">
                             <use svg="!lucide/link.svg" size="18" /><span class="context-menu-label">Copy link</span>
@@ -492,61 +500,61 @@
                 <div id="fullscreen-video-container"></div>
                 <button id="fullscreen-dismiss-handle" type="button" aria-label="Dismiss fullscreen"></button>
                 <time id="fsp-clock" class="fsp-clock" aria-hidden="true"></time>
-                    <div class="fsp-toolbar" role="toolbar" aria-label="Fullscreen controls" data-fsp-row="toolbar">
-                        <button
-                            id="fsp-side-btn"
-                            class="fsp-tool"
-                            type="button"
-                            data-fsp-action="swap-side"
-                            title="Move the player to the right"
-                            aria-label="Move the player to the right"
-                        >
-                            <use svg="!lucide/arrow-left-right.svg" size="20" />
-                        </button>
-                        <button
-                            id="fsp-window-btn"
-                            class="fsp-tool"
-                            type="button"
-                            data-fsp-action="window"
-                            aria-pressed="false"
-                            title="Full screen"
-                            aria-label="Full screen"
-                        >
-                            <use svg="!lucide/maximize.svg" size="20" />
-                        </button>
-                        <button
-                            id="fs-lyrics-popup"
-                            class="fsp-tool"
-                            type="button"
-                            title="Open floating lyrics"
-                            aria-label="Open floating lyrics"
-                            hidden
-                        >
-                            <use svg="!lucide/picture-in-picture-2.svg" size="20" />
-                        </button>
-                        <button
-                            id="fsp-settings-btn"
-                            class="fsp-tool"
-                            type="button"
-                            data-fsp-action="settings"
-                            aria-haspopup="dialog"
-                            aria-expanded="false"
-                            aria-controls="fsp-settings"
-                            title="Fullscreen settings"
-                            aria-label="Fullscreen settings"
-                        >
-                            <use svg="!lucide/settings.svg" size="20" />
-                        </button>
-                        <button
-                            id="close-fullscreen-cover-btn"
-                            class="fsp-tool"
-                            type="button"
-                            title="Close"
-                            aria-label="Close fullscreen"
-                        >
-                            <use svg="!lucide/x.svg" size="20" />
-                        </button>
-                    </div>
+                <div class="fsp-toolbar" role="toolbar" aria-label="Fullscreen controls" data-fsp-row="toolbar">
+                    <button
+                        id="fsp-side-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="swap-side"
+                        title="Move the player to the right"
+                        aria-label="Move the player to the right"
+                    >
+                        <use svg="!lucide/arrow-left-right.svg" size="20" />
+                    </button>
+                    <button
+                        id="fsp-window-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="window"
+                        aria-pressed="false"
+                        title="Full screen"
+                        aria-label="Full screen"
+                    >
+                        <use svg="!lucide/maximize.svg" size="20" />
+                    </button>
+                    <button
+                        id="fs-lyrics-popup"
+                        class="fsp-tool"
+                        type="button"
+                        title="Open floating lyrics"
+                        aria-label="Open floating lyrics"
+                        hidden
+                    >
+                        <use svg="!lucide/picture-in-picture-2.svg" size="20" />
+                    </button>
+                    <button
+                        id="fsp-settings-btn"
+                        class="fsp-tool"
+                        type="button"
+                        data-fsp-action="settings"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        aria-controls="fsp-settings"
+                        title="Fullscreen settings"
+                        aria-label="Fullscreen settings"
+                    >
+                        <use svg="!lucide/settings.svg" size="20" />
+                    </button>
+                    <button
+                        id="close-fullscreen-cover-btn"
+                        class="fsp-tool"
+                        type="button"
+                        title="Close"
+                        aria-label="Close fullscreen"
+                    >
+                        <use svg="!lucide/x.svg" size="20" />
+                    </button>
+                </div>
                 <div class="fsp-layout">
                     <section class="fsp-media" aria-label="Now playing">
                         <div class="fsp-stack">
@@ -616,7 +624,13 @@
                                         >
                                             <use svg="!lucide/shuffle.svg" size="22" />
                                         </button>
-                                        <button id="fs-prev-btn" class="fsp-button" type="button" title="Previous" aria-label="Previous track">
+                                        <button
+                                            id="fs-prev-btn"
+                                            class="fsp-button"
+                                            type="button"
+                                            title="Previous"
+                                            aria-label="Previous track"
+                                        >
                                             <use svg="!lucide/arrow-left-to-line.svg" size="24" />
                                         </button>
                                         <button
@@ -633,7 +647,13 @@
                                                 <path class="morph-pause-right" d="M14 5.5H17.5V18.5H14Z"></path>
                                             </svg>
                                         </button>
-                                        <button id="fs-next-btn" class="fsp-button" type="button" title="Next" aria-label="Next track">
+                                        <button
+                                            id="fs-next-btn"
+                                            class="fsp-button"
+                                            type="button"
+                                            title="Next"
+                                            aria-label="Next track"
+                                        >
                                             <use svg="!lucide/arrow-right-to-line.svg" size="24" />
                                         </button>
                                         <button
@@ -650,9 +670,19 @@
                                 </div>
                                 <div class="fsp-volume-row" data-fsp-row="volume">
                                     <div class="fsp-volume">
-                                        <button id="fs-volume-btn" class="fsp-button" type="button" title="Mute" aria-label="Mute"></button>
+                                        <button
+                                            id="fs-volume-btn"
+                                            class="fsp-button"
+                                            type="button"
+                                            title="Mute"
+                                            aria-label="Mute"
+                                        ></button>
                                         <div id="fs-volume-bar" class="fsp-volume-bar">
-                                            <div id="fs-volume-hover-fill" class="fsp-volume-hover-fill" aria-hidden="true"></div>
+                                            <div
+                                                id="fs-volume-hover-fill"
+                                                class="fsp-volume-hover-fill"
+                                                aria-hidden="true"
+                                            ></div>
                                             <div id="fs-volume-fill" class="fsp-volume-fill"></div>
                                             <input
                                                 id="fs-volume-slider"
@@ -664,14 +694,28 @@
                                                 aria-label="Volume"
                                             />
                                         </div>
-                                        <span class="fsp-volume-max" aria-hidden="true"><use svg="!lucide/volume-2.svg" size="20" /></span>
+                                        <span class="fsp-volume-max" aria-hidden="true"
+                                            ><use svg="!lucide/volume-2.svg" size="20"
+                                        /></span>
                                     </div>
                                 </div>
                                 <div class="fsp-actions" data-fsp-row="actions">
-                                    <button id="fs-download-btn" class="fsp-button" type="button" title="Download" aria-label="Download current track">
+                                    <button
+                                        id="fs-download-btn"
+                                        class="fsp-button"
+                                        type="button"
+                                        title="Download"
+                                        aria-label="Download current track"
+                                    >
                                         <use svg="!lucide/download.svg" size="20" />
                                     </button>
-                                    <button id="fs-cast-btn" class="fsp-button" type="button" title="Cast" aria-label="Cast playback">
+                                    <button
+                                        id="fs-cast-btn"
+                                        class="fsp-button"
+                                        type="button"
+                                        title="Cast"
+                                        aria-label="Cast playback"
+                                    >
                                         <use svg="!lucide/cast.svg" size="20" />
                                     </button>
                                     <div class="fsp-quality">
@@ -696,7 +740,12 @@
                         <div id="fullscreen-lyrics-content" class="fullscreen-lyrics-content">
                             <div class="fullscreen-lyrics-empty">Lyrics appear here.</div>
                         </div>
-                        <section id="fullscreen-queue-content" class="fsp-queue" aria-labelledby="fsp-queue-title" hidden>
+                        <section
+                            id="fullscreen-queue-content"
+                            class="fsp-queue"
+                            aria-labelledby="fsp-queue-title"
+                            hidden
+                        >
                             <header class="fsp-queue-header">
                                 <h2 id="fsp-queue-title">Up next</h2>
                                 <span class="fsp-queue-count"></span>
@@ -2082,19 +2131,169 @@
                         <ul>
                             <li class="nav-item" id="sidebar-nav-home">
                                 <a href="/">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="18" r="4"><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 1;0 0" keyTimes="0;0.35;0.7;1" dur="0.7s" begin="indefinite"/></circle><path d="M12 18V2l7 4"><animate attributeName="d" values="M12 18V2l7 4;M12 15V2l7 8;M12 19V2l7 2;M12 18V2l7 4" keyTimes="0;0.35;0.7;1" dur="0.7s" begin="indefinite"/></path></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="20"
+                                        height="20"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="8" cy="18" r="4">
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 -3;0 1;0 0"
+                                                keyTimes="0;0.35;0.7;1"
+                                                dur="0.7s"
+                                                begin="indefinite"
+                                            />
+                                        </circle>
+                                        <path d="M12 18V2l7 4">
+                                            <animate
+                                                attributeName="d"
+                                                values="M12 18V2l7 4;M12 15V2l7 8;M12 19V2l7 2;M12 18V2l7 4"
+                                                keyTimes="0;0.35;0.7;1"
+                                                dur="0.7s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                    </svg>
                                     <span class="sidebar-label">Music</span>
                                 </a>
                             </li>
                             <li class="nav-item" id="sidebar-nav-library">
                                 <a href="/library">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -3.5;0 0;0 0" keyTimes="0;0.0;0.25;0.5;1" dur="1s" begin="indefinite"/></path><path d="M8 8v12"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -3.5;0 0;0 0" keyTimes="0;0.12;0.37;0.62;1" dur="1s" begin="indefinite"/></path><path d="M12 6v14"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -3.5;0 0;0 0" keyTimes="0;0.24;0.49;0.74;1" dur="1s" begin="indefinite"/></path><path d="m16 6 4 14"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -3.5;0 0;0 0" keyTimes="0;0.36;0.61;0.86;1" dur="1s" begin="indefinite"/><animate attributeName="d" values="m16 6 4 14;m16 6 4 14;m16 6 0 14;m16 6 4 14;m16 6 4 14" keyTimes="0;0.36;0.62;0.88;1" dur="1s" begin="indefinite"/></path></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="20"
+                                        height="20"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M4 4v16">
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 0;0 -3.5;0 0;0 0"
+                                                keyTimes="0;0.0;0.25;0.5;1"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M8 8v12">
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 0;0 -3.5;0 0;0 0"
+                                                keyTimes="0;0.12;0.37;0.62;1"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M12 6v14">
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 0;0 -3.5;0 0;0 0"
+                                                keyTimes="0;0.24;0.49;0.74;1"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="m16 6 4 14">
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 0;0 -3.5;0 0;0 0"
+                                                keyTimes="0;0.36;0.61;0.86;1"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                            <animate
+                                                attributeName="d"
+                                                values="m16 6 4 14;m16 6 4 14;m16 6 0 14;m16 6 4 14;m16 6 4 14"
+                                                keyTimes="0;0.36;0.62;0.88;1"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                    </svg>
                                     <span class="sidebar-label">Library</span>
                                 </a>
                             </li>
                             <li class="nav-item" id="sidebar-nav-social">
                                 <a href="/social">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"><animate attributeName="r" values="2;2.8;2" keyTimes="0;0.3;1" dur="0.9s" begin="indefinite"/></circle><path d="M16.247 7.761a6 6 0 0 1 0 8.478"><animate attributeName="opacity" values="1;0.2;1" keyTimes="0;0.35;1" dur="0.9s" begin="indefinite"/></path><path d="M19.075 4.933a10 10 0 0 1 0 14.134"><animate attributeName="opacity" values="1;1;0.2;1" keyTimes="0;0.2;0.55;1" dur="0.9s" begin="indefinite"/></path><path d="M4.925 19.067a10 10 0 0 1 0-14.134"><animate attributeName="opacity" values="1;1;0.2;1" keyTimes="0;0.2;0.55;1" dur="0.9s" begin="indefinite"/></path><path d="M7.753 16.239a6 6 0 0 1 0-8.478"><animate attributeName="opacity" values="1;0.2;1" keyTimes="0;0.35;1" dur="0.9s" begin="indefinite"/></path></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="20"
+                                        height="20"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="12" cy="12" r="2">
+                                            <animate
+                                                attributeName="r"
+                                                values="2;2.8;2"
+                                                keyTimes="0;0.3;1"
+                                                dur="0.9s"
+                                                begin="indefinite"
+                                            />
+                                        </circle>
+                                        <path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+                                            <animate
+                                                attributeName="opacity"
+                                                values="1;0.2;1"
+                                                keyTimes="0;0.35;1"
+                                                dur="0.9s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+                                            <animate
+                                                attributeName="opacity"
+                                                values="1;1;0.2;1"
+                                                keyTimes="0;0.2;0.55;1"
+                                                dur="0.9s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+                                            <animate
+                                                attributeName="opacity"
+                                                values="1;1;0.2;1"
+                                                keyTimes="0;0.2;0.55;1"
+                                                dur="0.9s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+                                            <animate
+                                                attributeName="opacity"
+                                                values="1;0.2;1"
+                                                keyTimes="0;0.35;1"
+                                                dur="0.9s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                    </svg>
                                     <span class="sidebar-label">Social</span>
                                     <span class="cm-nav-ghost" aria-hidden="true" title="Ghost Mode is on"></span>
                                 </a>
@@ -2140,25 +2339,208 @@
                         <ul>
                             <li class="nav-item" id="sidebar-nav-recent">
                                 <a href="/stats">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18v3"><animate attributeName="d" values="M4 21v0;M4 21v0;M4 18v3" keyTimes="0;0;0.35" dur="1s" begin="indefinite"/></path><path d="M8 14v7"><animate attributeName="d" values="M8 21v0;M8 21v0;M8 14v7" keyTimes="0;0.1;0.45" dur="1s" begin="indefinite"/></path><path d="M12 16v5"><animate attributeName="d" values="M12 21v0;M12 21v0;M12 16v5" keyTimes="0;0.2;0.55" dur="1s" begin="indefinite"/></path><path d="M16 14v7"><animate attributeName="d" values="M16 21v0;M16 21v0;M16 14v7" keyTimes="0;0.3;0.65" dur="1s" begin="indefinite"/></path><path d="M20 10v11"><animate attributeName="d" values="M20 21v0;M20 21v0;M20 10v11" keyTimes="0;0.4;0.75" dur="1s" begin="indefinite"/></path><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" stroke-dasharray="40"><animate attributeName="stroke-dashoffset" values="40;40;0" keyTimes="0;0.35;1" dur="1s" begin="indefinite"/></path></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M4 18v3">
+                                            <animate
+                                                attributeName="d"
+                                                values="M4 21v0;M4 21v0;M4 18v3"
+                                                keyTimes="0;0;0.35"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M8 14v7">
+                                            <animate
+                                                attributeName="d"
+                                                values="M8 21v0;M8 21v0;M8 14v7"
+                                                keyTimes="0;0.1;0.45"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M12 16v5">
+                                            <animate
+                                                attributeName="d"
+                                                values="M12 21v0;M12 21v0;M12 16v5"
+                                                keyTimes="0;0.2;0.55"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M16 14v7">
+                                            <animate
+                                                attributeName="d"
+                                                values="M16 21v0;M16 21v0;M16 14v7"
+                                                keyTimes="0;0.3;0.65"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="M20 10v11">
+                                            <animate
+                                                attributeName="d"
+                                                values="M20 21v0;M20 21v0;M20 10v11"
+                                                keyTimes="0;0.4;0.75"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path
+                                            d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"
+                                            stroke-dasharray="40"
+                                        >
+                                            <animate
+                                                attributeName="stroke-dashoffset"
+                                                values="40;40;0"
+                                                keyTimes="0;0.35;1"
+                                                dur="1s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                    </svg>
                                     <span class="sidebar-label">Stats</span>
                                 </a>
                             </li>
                             <li class="nav-item" id="sidebar-nav-settings">
                                 <a href="/settings">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><animateTransform attributeName="transform" type="rotate" values="0 12 12;360 12 12" dur="0.9s" begin="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1"/><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"><animate attributeName="r" values="3;1.6;3" keyTimes="0;0.5;1" dur="0.9s" begin="indefinite"/></circle></g></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <g>
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="rotate"
+                                                values="0 12 12;360 12 12"
+                                                dur="0.9s"
+                                                begin="indefinite"
+                                                calcMode="spline"
+                                                keyTimes="0;1"
+                                                keySplines="0.65 0 0.35 1"
+                                            />
+                                            <path
+                                                d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+                                            />
+                                            <circle cx="12" cy="12" r="3">
+                                                <animate
+                                                    attributeName="r"
+                                                    values="3;1.6;3"
+                                                    keyTimes="0;0.5;1"
+                                                    dur="0.9s"
+                                                    begin="indefinite"
+                                                />
+                                            </circle>
+                                        </g>
+                                    </svg>
                                     <span class="sidebar-label">Settings</span>
                                 </a>
                             </li>
                             <li class="nav-item" id="sidebar-nav-upload">
                                 <a href="/upload">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 16;0 0" keyTimes="0;0.45;0.46;1" dur="0.8s" begin="indefinite"/><animate attributeName="opacity" values="1;0;0;1" keyTimes="0;0.4;0.46;1" dur="0.8s" begin="indefinite"/><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/></g><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"><animateTransform attributeName="transform" type="translate" values="0 0;0 1.2;0 0" keyTimes="0;0.5;1" dur="0.8s" begin="indefinite"/></path></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <g>
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 -16;0 16;0 0"
+                                                keyTimes="0;0.45;0.46;1"
+                                                dur="0.8s"
+                                                begin="indefinite"
+                                            />
+                                            <animate
+                                                attributeName="opacity"
+                                                values="1;0;0;1"
+                                                keyTimes="0;0.4;0.46;1"
+                                                dur="0.8s"
+                                                begin="indefinite"
+                                            />
+                                            <path d="M12 3v12" />
+                                            <path d="m17 8-5-5-5 5" />
+                                        </g>
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="translate"
+                                                values="0 0;0 1.2;0 0"
+                                                keyTimes="0;0.5;1"
+                                                dur="0.8s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                    </svg>
                                     <span class="sidebar-label">Upload</span>
                                 </a>
                             </li>
                             <li class="nav-item" id="sidebar-nav-admin" hidden>
                                 <a href="/admin">
-                                    <svg class="nav-anim-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"><animateTransform attributeName="transform" type="scale" values="1 1;1.1 1.1;1 1" keyTimes="0;0.4;1" dur="0.7s" begin="indefinite"/></path><path d="m9 12 2 2 4-4" stroke-dasharray="10"><animate attributeName="stroke-dashoffset" values="10;10;0" keyTimes="0;0.3;1" dur="0.7s" begin="indefinite"/></path></svg>
+                                    <svg
+                                        class="nav-anim-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                                        >
+                                            <animateTransform
+                                                attributeName="transform"
+                                                type="scale"
+                                                values="1 1;1.1 1.1;1 1"
+                                                keyTimes="0;0.4;1"
+                                                dur="0.7s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                        <path d="m9 12 2 2 4-4" stroke-dasharray="10">
+                                            <animate
+                                                attributeName="stroke-dashoffset"
+                                                values="10;10;0"
+                                                keyTimes="0;0.3;1"
+                                                dur="0.7s"
+                                                begin="indefinite"
+                                            />
+                                        </path>
+                                    </svg>
                                     <span class="sidebar-label">Admin</span>
                                 </a>
                             </li>
@@ -2225,29 +2607,29 @@
                             <use svg="!lucide/bell.svg" size="20" />
                         </button>
                         <div class="header-account-control">
-                        <button
-                            id="header-account-btn"
-                            class="btn-icon"
-                            title="Account"
-                            style="
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 50%;
-                                overflow: hidden;
-                                padding: 0;
-                                border: 1px solid var(--border);
-                            "
-                        >
-                            <span id="header-account-icon" class="header-account-icon-wrap">
-                                <use svg="!lucide/user.svg" size="20" />
-                            </span>
-                            <img
-                                id="header-account-img"
-                                alt="Account avatar"
-                                style="width: 100%; height: 100%; object-fit: cover; display: none"
-                            />
-                        </button>
-                        <div id="header-account-dropdown" class="dropdown-menu"></div>
+                            <button
+                                id="header-account-btn"
+                                class="btn-icon"
+                                title="Account"
+                                style="
+                                    width: 36px;
+                                    height: 36px;
+                                    border-radius: 50%;
+                                    overflow: hidden;
+                                    padding: 0;
+                                    border: 1px solid var(--border);
+                                "
+                            >
+                                <span id="header-account-icon" class="header-account-icon-wrap">
+                                    <use svg="!lucide/user.svg" size="20" />
+                                </span>
+                                <img
+                                    id="header-account-img"
+                                    alt="Account avatar"
+                                    style="width: 100%; height: 100%; object-fit: cover; display: none"
+                                />
+                            </button>
+                            <div id="header-account-dropdown" class="dropdown-menu"></div>
                         </div>
                     </div>
                 </header>
@@ -2401,7 +2783,6 @@
                         </div>
                     </div>
                 </div>
-
 
                 <div id="page-search" class="page">
                     <h2 class="section-title" id="search-results-title">Search Results</h2>
@@ -2609,10 +2990,22 @@
                                 </p>
                             </div>
                             <dl class="us-stats" id="selfhost-upload-stats" aria-live="polite">
-                                <div><dt>Tracks</dt><dd data-stat="tracks">0</dd></div>
-                                <div><dt>Albums</dt><dd data-stat="albums">0</dd></div>
-                                <div><dt>Artists</dt><dd data-stat="artists">0</dd></div>
-                                <div><dt>Playtime</dt><dd data-stat="playtime">0 min</dd></div>
+                                <div>
+                                    <dt>Tracks</dt>
+                                    <dd data-stat="tracks">0</dd>
+                                </div>
+                                <div>
+                                    <dt>Albums</dt>
+                                    <dd data-stat="albums">0</dd>
+                                </div>
+                                <div>
+                                    <dt>Artists</dt>
+                                    <dd data-stat="artists">0</dd>
+                                </div>
+                                <div>
+                                    <dt>Playtime</dt>
+                                    <dd data-stat="playtime">0 min</dd>
+                                </div>
                                 <div class="us-stat-storage">
                                     <dt>Storage</dt>
                                     <dd data-stat="storage">0 B</dd>
@@ -2633,7 +3026,8 @@
                                     data-import-tab="spotify"
                                 >
                                     <use svg="./images/spotify.svg" size="16" class="us-spotify-glyph" />
-                                    <span class="us-tab-long">Spotify link</span><span class="us-tab-short">Spotify</span>
+                                    <span class="us-tab-long">Spotify link</span
+                                    ><span class="us-tab-short">Spotify</span>
                                 </button>
                                 <button
                                     type="button"
@@ -2645,7 +3039,8 @@
                                     data-import-tab="files"
                                 >
                                     <use svg="!lucide/folder-up.svg" size="16" />
-                                    <span class="us-tab-long">From this device</span><span class="us-tab-short">Files</span>
+                                    <span class="us-tab-long">From this device</span
+                                    ><span class="us-tab-short">Files</span>
                                 </button>
                                 <button
                                     type="button"
@@ -2718,8 +3113,8 @@
                                         <div class="us-dropzone-copy">
                                             <strong>Drop music and lyrics here</strong>
                                             <span
-                                                >FLAC, MP3, M4A, AAC, OGG, Opus or WAV. Lyrics files (.lrc, .ttml,
-                                                .txt) attach to the song with the same name.</span
+                                                >FLAC, MP3, M4A, AAC, OGG, Opus or WAV. Lyrics files (.lrc, .ttml, .txt)
+                                                attach to the song with the same name.</span
                                             >
                                         </div>
                                         <label class="us-primary us-dropzone-pick" for="selfhost-upload-input">
@@ -2826,7 +3221,11 @@
                             <ul class="lyrics-ai-jobs" data-ai-jobs></ul>
                         </section>
 
-                        <section class="us-library us-reveal" style="--reveal: 2" aria-labelledby="upload-library-title">
+                        <section
+                            class="us-library us-reveal"
+                            style="--reveal: 2"
+                            aria-labelledby="upload-library-title"
+                        >
                             <div class="us-library-bar">
                                 <h3 id="upload-library-title">Library</h3>
                                 <div class="us-segmented us-view-tabs" role="tablist" aria-label="Library view">
@@ -2889,12 +3288,32 @@
                 </div>
 
                 <div id="page-stats" class="page">
-                    <div class="stats-ambience" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                    <div class="stats-ambience" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
                     <header class="stats-header">
                         <div><h1>Listening stats</h1></div>
                         <div class="stats-header-actions">
-                            <button type="button" class="stats-pill" data-stats-action="refresh" aria-label="Refresh listening stats"><use svg="!lucide/refresh-cw.svg" size="16" /><span>Refresh</span></button>
-                            <button type="button" id="stats-export" class="stats-share-cta" data-stats-action="export" aria-haspopup="dialog" disabled><span class="stats-share-cta-covers" aria-hidden="true"></span><span class="stats-share-cta-label">Share your week</span><use svg="!lucide/share.svg" size="17" /></button>
+                            <button
+                                type="button"
+                                class="stats-pill"
+                                data-stats-action="refresh"
+                                aria-label="Refresh listening stats"
+                            >
+                                <use svg="!lucide/refresh-cw.svg" size="16" /><span>Refresh</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="stats-export"
+                                class="stats-share-cta"
+                                data-stats-action="export"
+                                aria-haspopup="dialog"
+                                disabled
+                            >
+                                <span class="stats-share-cta-covers" aria-hidden="true"></span
+                                ><span class="stats-share-cta-label">Share your week</span
+                                ><use svg="!lucide/share.svg" size="17" />
+                            </button>
                         </div>
                     </header>
                     <div id="stats-recaps" class="stats-recaps"></div>
@@ -2907,10 +3326,33 @@
                             <button type="button" data-period="lifetime" aria-pressed="false">Lifetime</button>
                         </div>
                         <div class="stats-date-controls">
-                            <button type="button" class="stats-icon-button" data-stats-action="previous" aria-label="Previous listening period"><use svg="!lucide/chevron-left.svg" size="18" /></button>
+                            <button
+                                type="button"
+                                class="stats-icon-button"
+                                data-stats-action="previous"
+                                aria-label="Previous listening period"
+                            >
+                                <use svg="!lucide/chevron-left.svg" size="18" />
+                            </button>
                             <span id="stats-period-label">This week</span>
-                            <span class="stats-date-picker"><input type="date" id="stats-date" tabindex="-1" aria-hidden="true" /><button type="button" class="stats-icon-button" data-stats-action="pick-date" aria-label="Choose a listening date" title="Choose a listening date"><use svg="!lucide/calendar-days.svg" size="16" /></button></span>
-                            <button type="button" class="stats-icon-button" data-stats-action="next" aria-label="Next listening period"><use svg="!lucide/chevron-right.svg" size="18" /></button>
+                            <span class="stats-date-picker"
+                                ><input type="date" id="stats-date" tabindex="-1" aria-hidden="true" /><button
+                                    type="button"
+                                    class="stats-icon-button"
+                                    data-stats-action="pick-date"
+                                    aria-label="Choose a listening date"
+                                    title="Choose a listening date"
+                                >
+                                    <use svg="!lucide/calendar-days.svg" size="16" /></button
+                            ></span>
+                            <button
+                                type="button"
+                                class="stats-icon-button"
+                                data-stats-action="next"
+                                aria-label="Next listening period"
+                            >
+                                <use svg="!lucide/chevron-right.svg" size="18" />
+                            </button>
                             <button type="button" class="stats-today" data-stats-action="today">Today</button>
                         </div>
                     </div>
@@ -3753,17 +4195,31 @@
                                                         size="19" /></span
                                                 ><span
                                                     ><strong>Listening stats</strong
-                                                    ><small>Unlock listening insights for everyone, including admins</small></span
+                                                    ><small
+                                                        >Unlock listening insights for everyone, including admins</small
+                                                    ></span
                                                 ><input id="admin-feature-stats" type="checkbox" role="switch"
                                             /></label>
                                             <label class="admin-control-row"
-                                                ><span class="admin-control-icon"><use svg="!lucide/clapperboard.svg" size="19" /></span
-                                                ><span><strong>Weekly and monthly recaps</strong><small>Show the recap stories above the stats. Turn off to hide them for everyone.</small></span
+                                                ><span class="admin-control-icon"
+                                                    ><use svg="!lucide/clapperboard.svg" size="19" /></span
+                                                ><span
+                                                    ><strong>Weekly and monthly recaps</strong
+                                                    ><small
+                                                        >Show the recap stories above the stats. Turn off to hide them
+                                                        for everyone.</small
+                                                    ></span
                                                 ><input id="admin-feature-recaps" type="checkbox" role="switch"
                                             /></label>
                                             <label class="admin-control-row"
-                                                ><span class="admin-control-icon is-warning"><use svg="!lucide/lock-open.svg" size="19" /></span
-                                                ><span><strong>Unlock every share style</strong><small>Skip collecting editions: all share card variations are open from the start.</small></span
+                                                ><span class="admin-control-icon is-warning"
+                                                    ><use svg="!lucide/lock-open.svg" size="19" /></span
+                                                ><span
+                                                    ><strong>Unlock every share style</strong
+                                                    ><small
+                                                        >Skip collecting editions: all share card variations are open
+                                                        from the start.</small
+                                                    ></span
                                                 ><input id="admin-unlock-share-styles" type="checkbox" role="switch"
                                             /></label>
                                             <label class="admin-control-row"
@@ -3786,52 +4242,152 @@
                                         </div>
                                     </div>
                                     <div class="admin-release-body">
-                                        <div class="admin-release-presets" role="radiogroup" aria-label="Schedule preset">
-                                            <button type="button" role="radio" aria-checked="false" data-preset="open">Everything open</button>
-                                            <button type="button" role="radio" aria-checked="false" data-preset="yearly">Yearly</button>
-                                            <button type="button" role="radio" aria-checked="false" data-preset="monthly-yearly">Monthly + Yearly</button>
-                                            <button type="button" role="radio" aria-checked="false" data-preset="all">Weekly + Monthly + Yearly</button>
+                                        <div
+                                            class="admin-release-presets"
+                                            role="radiogroup"
+                                            aria-label="Schedule preset"
+                                        >
+                                            <button type="button" role="radio" aria-checked="false" data-preset="open">
+                                                Everything open
+                                            </button>
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                aria-checked="false"
+                                                data-preset="yearly"
+                                            >
+                                                Yearly
+                                            </button>
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                aria-checked="false"
+                                                data-preset="monthly-yearly"
+                                            >
+                                                Monthly + Yearly
+                                            </button>
+                                            <button type="button" role="radio" aria-checked="false" data-preset="all">
+                                                Weekly + Monthly + Yearly
+                                            </button>
                                             <span class="admin-release-custom" hidden>Custom mix</span>
                                         </div>
                                         <div class="admin-release-grid">
-                                        <div class="admin-release-row" data-row="week">
-                                            <div class="admin-release-name"><strong>Week</strong><small>Drops on Sunday and stays open until Tuesday.</small></div>
-                                            <label class="admin-release-toggle"><input id="admin-lock-week" type="checkbox" role="switch" /><span>Hold until it drops</span></label>
-                                            <label class="admin-release-toggle"><input id="admin-past-week" type="checkbox" role="switch" /><span>Allow past weeks</span></label>
-                                        </div>
-                                        <div class="admin-release-row" data-row="month">
-                                            <div class="admin-release-name"><strong>Month</strong><small>Drops on the last day of the month and stays open for a week.</small></div>
-                                            <label class="admin-release-toggle"><input id="admin-lock-month" type="checkbox" role="switch" /><span>Hold until it drops</span></label>
-                                            <label class="admin-release-toggle"><input id="admin-past-month" type="checkbox" role="switch" /><span>Allow past months</span></label>
-                                        </div>
-                                        <div class="admin-release-row" data-row="year">
-                                            <div class="admin-release-name"><strong>Year</strong><small>Opens with Warped and locks again in February.</small></div>
-                                            <label class="admin-release-toggle"><input id="admin-lock-year" type="checkbox" role="switch" /><span>Hold until it drops</span></label>
-                                            <label class="admin-release-toggle"><input id="admin-past-year" type="checkbox" role="switch" /><span>Allow past years</span></label>
-                                        </div>
-                                        <div class="admin-release-row" data-row="lifetime">
-                                            <div class="admin-release-name"><strong>Lifetime</strong><small>Its own lock. Opens with Warped.</small></div>
-                                            <label class="admin-release-toggle"><input id="admin-lock-lifetime" type="checkbox" role="switch" /><span>Hold until Warped</span></label>
-                                            <span class="admin-release-na">Not applicable</span>
-                                        </div>
+                                            <div class="admin-release-row" data-row="week">
+                                                <div class="admin-release-name">
+                                                    <strong>Week</strong
+                                                    ><small>Drops on Sunday and stays open until Tuesday.</small>
+                                                </div>
+                                                <label class="admin-release-toggle"
+                                                    ><input id="admin-lock-week" type="checkbox" role="switch" /><span
+                                                        >Hold until it drops</span
+                                                    ></label
+                                                >
+                                                <label class="admin-release-toggle"
+                                                    ><input id="admin-past-week" type="checkbox" role="switch" /><span
+                                                        >Allow past weeks</span
+                                                    ></label
+                                                >
+                                            </div>
+                                            <div class="admin-release-row" data-row="month">
+                                                <div class="admin-release-name">
+                                                    <strong>Month</strong
+                                                    ><small
+                                                        >Drops on the last day of the month and stays open for a
+                                                        week.</small
+                                                    >
+                                                </div>
+                                                <label class="admin-release-toggle"
+                                                    ><input id="admin-lock-month" type="checkbox" role="switch" /><span
+                                                        >Hold until it drops</span
+                                                    ></label
+                                                >
+                                                <label class="admin-release-toggle"
+                                                    ><input id="admin-past-month" type="checkbox" role="switch" /><span
+                                                        >Allow past months</span
+                                                    ></label
+                                                >
+                                            </div>
+                                            <div class="admin-release-row" data-row="year">
+                                                <div class="admin-release-name">
+                                                    <strong>Year</strong
+                                                    ><small>Opens with Warped and locks again in February.</small>
+                                                </div>
+                                                <label class="admin-release-toggle"
+                                                    ><input id="admin-lock-year" type="checkbox" role="switch" /><span
+                                                        >Hold until it drops</span
+                                                    ></label
+                                                >
+                                                <label class="admin-release-toggle"
+                                                    ><input id="admin-past-year" type="checkbox" role="switch" /><span
+                                                        >Allow past years</span
+                                                    ></label
+                                                >
+                                            </div>
+                                            <div class="admin-release-row" data-row="lifetime">
+                                                <div class="admin-release-name">
+                                                    <strong>Lifetime</strong
+                                                    ><small>Its own lock. Opens with Warped.</small>
+                                                </div>
+                                                <label class="admin-release-toggle"
+                                                    ><input
+                                                        id="admin-lock-lifetime"
+                                                        type="checkbox"
+                                                        role="switch"
+                                                    /><span>Hold until Warped</span></label
+                                                >
+                                                <span class="admin-release-na">Not applicable</span>
+                                            </div>
                                         </div>
                                         <div class="admin-sim">
                                             <div class="admin-sim-head">
                                                 <div>
-                                                    <output id="admin-sim-date" class="admin-sim-date" for="admin-sim-range"></output>
-                                                    <button type="button" id="admin-sim-today" class="admin-sim-today" hidden>Back to today</button>
+                                                    <output
+                                                        id="admin-sim-date"
+                                                        class="admin-sim-date"
+                                                        for="admin-sim-range"
+                                                    ></output>
+                                                    <button
+                                                        type="button"
+                                                        id="admin-sim-today"
+                                                        class="admin-sim-today"
+                                                        hidden
+                                                    >
+                                                        Back to today
+                                                    </button>
                                                 </div>
-                                                <label class="admin-release-toggle admin-sim-warped"><input id="admin-sim-warped" type="checkbox" role="switch" /><span>Warped is out</span></label>
+                                                <label class="admin-release-toggle admin-sim-warped"
+                                                    ><input id="admin-sim-warped" type="checkbox" role="switch" /><span
+                                                        >Warped is out</span
+                                                    ></label
+                                                >
                                             </div>
                                             <div class="admin-sim-track">
-                                                <svg id="admin-sim-ticks" aria-hidden="true" preserveAspectRatio="none"></svg>
-                                                <input id="admin-sim-range" type="range" min="0" value="0" step="1" aria-label="Preview date" />
+                                                <svg
+                                                    id="admin-sim-ticks"
+                                                    aria-hidden="true"
+                                                    preserveAspectRatio="none"
+                                                ></svg>
+                                                <input
+                                                    id="admin-sim-range"
+                                                    type="range"
+                                                    min="0"
+                                                    value="0"
+                                                    step="1"
+                                                    aria-label="Preview date"
+                                                />
                                             </div>
-                                            <div id="admin-sim-months" class="admin-sim-months" aria-hidden="true"></div>
+                                            <div
+                                                id="admin-sim-months"
+                                                class="admin-sim-months"
+                                                aria-hidden="true"
+                                            ></div>
                                             <div id="admin-sim-tabs" class="admin-sim-tabs"></div>
                                             <p id="admin-sim-recaps" class="admin-sim-recaps" aria-live="polite"></p>
                                         </div>
-                                        <p class="admin-release-foot">Warped ships as a yearly update, around December. When it lands, every tab and past date opens, and weekly and monthly recaps pause for a month.</p>
+                                        <p class="admin-release-foot">
+                                            Warped ships as a yearly update, around December. When it lands, every tab
+                                            and past date opens, and weekly and monthly recaps pause for a month.
+                                        </p>
                                     </div>
                                 </section>
 
@@ -3861,24 +4417,35 @@
                                         /></label>
                                         <label class="admin-field admin-storage-limit-field"
                                             ><span>Storage limit</span
-                                            ><span class="admin-field-help">Maximum audio storage for this instance. Leave empty for unlimited.</span
-                                            ><div class="admin-input-with-suffix"><input
-                                                id="admin-storage-limit"
-                                                type="number"
-                                                min="0"
-                                                max="1000000"
-                                                step="0.1"
-                                                inputmode="decimal"
-                                                placeholder="50"
-                                                aria-describedby="admin-storage-limit-help"
-                                            /><span>GB</span></div
-                                            ><small id="admin-storage-limit-help">This applies to local uploads and Spotify imports.</small></label>
+                                            ><span class="admin-field-help"
+                                                >Maximum audio storage for this instance. Leave empty for
+                                                unlimited.</span
+                                            >
+                                            <div class="admin-input-with-suffix">
+                                                <input
+                                                    id="admin-storage-limit"
+                                                    type="number"
+                                                    min="0"
+                                                    max="1000000"
+                                                    step="0.1"
+                                                    inputmode="decimal"
+                                                    placeholder="50"
+                                                    aria-describedby="admin-storage-limit-help"
+                                                /><span>GB</span>
+                                            </div>
+                                            <small id="admin-storage-limit-help"
+                                                >This applies to local uploads and Spotify imports.</small
+                                            ></label
+                                        >
                                         <label class="admin-control-row admin-instance-toggle"
                                             ><span class="admin-control-icon"
                                                 ><use svg="!lucide/lock-keyhole.svg" size="19" /></span
                                             ><span
                                                 ><strong>Require an account to use the instance</strong
-                                                ><small>Turn off to let visitors browse the shared catalogue without signing in.</small></span
+                                                ><small
+                                                    >Turn off to let visitors browse the shared catalogue without
+                                                    signing in.</small
+                                                ></span
                                             ><input id="admin-require-login" type="checkbox" role="switch"
                                         /></label>
                                         <label class="admin-control-row admin-instance-toggle"
@@ -3886,7 +4453,10 @@
                                                 ><use svg="!lucide/upload-cloud.svg" size="19" /></span
                                             ><span
                                                 ><strong>Allow uploads without an account</strong
-                                                ><small>Not recommended: anyone can add files to the shared library. Requires public access and Upload music permission.</small></span
+                                                ><small
+                                                    >Not recommended: anyone can add files to the shared library.
+                                                    Requires public access and Upload music permission.</small
+                                                ></span
                                             ><input id="admin-allow-guest-uploads" type="checkbox" role="switch"
                                         /></label>
                                         <label class="admin-control-row admin-instance-toggle"
@@ -3894,7 +4464,9 @@
                                                 ><use svg="!lucide/user-plus.svg" size="19" /></span
                                             ><span
                                                 ><strong>Allow new accounts</strong
-                                                ><small>Permit people to register an account on this instance</small></span
+                                                ><small
+                                                    >Permit people to register an account on this instance</small
+                                                ></span
                                             ><input id="admin-registrations-open" type="checkbox" role="switch"
                                         /></label>
                                         <label class="admin-control-row admin-instance-toggle"
@@ -3902,7 +4474,10 @@
                                                 ><use svg="!lucide/shield-check.svg" size="19" /></span
                                             ><span
                                                 ><strong>Approve accounts manually</strong
-                                                ><small>Keep new accounts pending until an administrator activates them</small></span
+                                                ><small
+                                                    >Keep new accounts pending until an administrator activates
+                                                    them</small
+                                                ></span
                                             ><input id="admin-require-approval" type="checkbox" role="switch"
                                         /></label>
                                         <label class="admin-control-row admin-instance-toggle"
@@ -3926,32 +4501,135 @@
                                     </div>
                                 </section>
 
-                                <section class="admin-section admin-instance-section admin-spicy" aria-labelledby="admin-spicy-lyrics-title">
+                                <section
+                                    class="admin-section admin-instance-section admin-spicy"
+                                    aria-labelledby="admin-spicy-lyrics-title"
+                                >
                                     <div class="admin-section-heading">
                                         <div class="admin-spicy-heading">
-                                            <span class="admin-spicy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-                                            <div><h2 id="admin-spicy-lyrics-title">Spicy Lyrics</h2><p>Connect the instance to fetch syllable-synced lyrics in the player.</p></div>
+                                            <span class="admin-spicy-icon" aria-hidden="true"
+                                                ><svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.7"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <path d="M9 18V5l12-2v13" />
+                                                    <circle cx="6" cy="18" r="3" />
+                                                    <circle cx="18" cy="16" r="3" /></svg
+                                            ></span>
+                                            <div>
+                                                <h2 id="admin-spicy-lyrics-title">Spicy Lyrics</h2>
+                                                <p>
+                                                    Connect the instance to fetch syllable-synced lyrics in the player.
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="admin-spicy-body">
-                                        <div id="admin-spicy-lyrics-status" class="admin-spicy-status" role="status" aria-live="polite" data-state="loading"><span class="admin-spicy-status-icon" aria-hidden="true"></span><span id="admin-spicy-lyrics-status-text">Checking configuration…</span></div>
-                                        <label class="admin-field" for="admin-spicy-lyrics-key"><span>API key</span><input id="admin-spicy-lyrics-key" type="password" autocomplete="new-password" placeholder="Paste a secret key" aria-describedby="admin-spicy-help" /></label>
-                                        <div class="admin-spicy-actions"><button id="admin-spicy-lyrics-save" type="button" class="btn-primary">Save key</button><button id="admin-spicy-lyrics-remove" type="button" class="btn-secondary" hidden>Remove key</button></div>
-                                        <p id="admin-spicy-help" class="admin-spicy-help">The key stays on the server. Lyrics are cached in each browser for up to 30 days. Provider and contributor credits are shown with the lyrics.</p>
+                                        <div
+                                            id="admin-spicy-lyrics-status"
+                                            class="admin-spicy-status"
+                                            role="status"
+                                            aria-live="polite"
+                                            data-state="loading"
+                                        >
+                                            <span class="admin-spicy-status-icon" aria-hidden="true"></span
+                                            ><span id="admin-spicy-lyrics-status-text">Checking configuration…</span>
+                                        </div>
+                                        <label class="admin-field" for="admin-spicy-lyrics-key"
+                                            ><span>API key</span
+                                            ><input
+                                                id="admin-spicy-lyrics-key"
+                                                type="password"
+                                                autocomplete="new-password"
+                                                placeholder="Paste a secret key"
+                                                aria-describedby="admin-spicy-help"
+                                        /></label>
+                                        <div class="admin-spicy-actions">
+                                            <button id="admin-spicy-lyrics-save" type="button" class="btn-primary">
+                                                Save key</button
+                                            ><button
+                                                id="admin-spicy-lyrics-remove"
+                                                type="button"
+                                                class="btn-secondary"
+                                                hidden
+                                            >
+                                                Remove key
+                                            </button>
+                                        </div>
+                                        <p id="admin-spicy-help" class="admin-spicy-help">
+                                            The key stays on the server. Lyrics are cached in each browser for up to 30
+                                            days. Provider and contributor credits are shown with the lyrics.
+                                        </p>
                                     </div>
                                 </section>
-                                <section class="admin-section admin-instance-section admin-spicy admin-lyrics-ai" aria-labelledby="admin-lyrics-ai-title">
+                                <section
+                                    class="admin-section admin-instance-section admin-spicy admin-lyrics-ai"
+                                    aria-labelledby="admin-lyrics-ai-title"
+                                >
                                     <div class="admin-section-heading">
                                         <div class="admin-spicy-heading">
-                                            <span class="admin-spicy-icon" aria-hidden="true"><use svg="!lucide/audio-lines.svg" size="20" /></span>
-                                            <div><h2 id="admin-lyrics-ai-title">AI lyrics</h2><p>Create syllable-synced lyrics from a track's audio, on this server.</p></div>
+                                            <span class="admin-spicy-icon" aria-hidden="true"
+                                                ><use svg="!lucide/audio-lines.svg" size="20"
+                                            /></span>
+                                            <div>
+                                                <h2 id="admin-lyrics-ai-title">AI lyrics</h2>
+                                                <p>
+                                                    Create syllable-synced lyrics from a track's audio, on this server.
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
                                     <div id="admin-lyrics-ai" class="admin-spicy-body">
-                                        <div id="admin-lyrics-ai-status" class="admin-spicy-status" role="status" aria-live="polite" data-state="loading"><span class="admin-spicy-status-icon" aria-hidden="true"></span><span id="admin-lyrics-ai-status-text">Checking the service…</span></div>
-                                        <progress id="admin-lyrics-ai-progress" class="lyrics-ai-progress" max="1" value="0" aria-label="Model download progress" hidden></progress>
-                                        <div class="admin-spicy-actions"><button id="admin-lyrics-ai-download" type="button" class="btn-primary" hidden><span>Download model</span></button><button id="admin-lyrics-ai-cancel" type="button" class="btn-secondary" hidden>Cancel download</button><button id="admin-lyrics-ai-remove" type="button" class="btn-secondary" hidden>Delete model</button></div>
-                                        <p class="admin-spicy-help"><span id="admin-lyrics-ai-device"></span> Built on Autolyrics. Some model weights are licensed for non-commercial use only.</p>
+                                        <div
+                                            id="admin-lyrics-ai-status"
+                                            class="admin-spicy-status"
+                                            role="status"
+                                            aria-live="polite"
+                                            data-state="loading"
+                                        >
+                                            <span class="admin-spicy-status-icon" aria-hidden="true"></span
+                                            ><span id="admin-lyrics-ai-status-text">Checking the service…</span>
+                                        </div>
+                                        <progress
+                                            id="admin-lyrics-ai-progress"
+                                            class="lyrics-ai-progress"
+                                            max="1"
+                                            value="0"
+                                            aria-label="Model download progress"
+                                            hidden
+                                        ></progress>
+                                        <div class="admin-spicy-actions">
+                                            <button
+                                                id="admin-lyrics-ai-download"
+                                                type="button"
+                                                class="btn-primary"
+                                                hidden
+                                            >
+                                                <span>Download model</span></button
+                                            ><button
+                                                id="admin-lyrics-ai-cancel"
+                                                type="button"
+                                                class="btn-secondary"
+                                                hidden
+                                            >
+                                                Cancel download</button
+                                            ><button
+                                                id="admin-lyrics-ai-remove"
+                                                type="button"
+                                                class="btn-secondary"
+                                                hidden
+                                            >
+                                                Delete model
+                                            </button>
+                                        </div>
+                                        <p class="admin-spicy-help">
+                                            <span id="admin-lyrics-ai-device"></span> Built on Autolyrics. Some model
+                                            weights are licensed for non-commercial use only.
+                                        </p>
                                     </div>
                                 </section>
                                 <div class="admin-save-bar" hidden>
@@ -4475,7 +5153,9 @@
                                 <div class="setting-item">
                                     <div class="info">
                                         <span class="label">Lyrics While Seeking</span>
-                                        <span class="description">Preview synced lyrics above the progress bar while you drag it</span>
+                                        <span class="description"
+                                            >Preview synced lyrics above the progress bar while you drag it</span
+                                        >
                                     </div>
                                     <label class="toggle-switch">
                                         <input type="checkbox" id="player-scrub-lyrics-toggle" checked />
@@ -4485,7 +5165,9 @@
                                 <div class="setting-item">
                                     <div class="info">
                                         <span class="label">Like Effect</span>
-                                        <span class="description">Animation around the like button when you save a track</span>
+                                        <span class="description"
+                                            >Animation around the like button when you save a track</span
+                                        >
                                     </div>
                                     <select id="like-burst-effect-select">
                                         <option value="pulse">Pulse</option>
@@ -4531,7 +5213,9 @@
                                 <div class="setting-item">
                                     <div class="info">
                                         <span class="label">Show Canvas</span>
-                                        <span class="description">Play the animated artwork in the Now Playing panel</span>
+                                        <span class="description"
+                                            >Play the animated artwork in the Now Playing panel</span
+                                        >
                                     </div>
                                     <label class="toggle-switch">
                                         <input type="checkbox" id="canvas-enabled-toggle" checked />
@@ -4558,11 +5242,17 @@
                                 <h3>Lyrics rendering</h3>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Renderer visual style</span></span>
-                                    <select data-spicy-setting="style"><option value="spring">Spring</option><option value="bloom">Bloom</option></select>
+                                    <select data-spicy-setting="style">
+                                        <option value="spring">Spring</option>
+                                        <option value="bloom">Bloom</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Lyrics font</span></span>
-                                    <select data-spicy-setting="font"><option value="spicy">Spicy Lyrics</option><option value="system">System</option></select>
+                                    <select data-spicy-setting="font">
+                                        <option value="spicy">Spicy Lyrics</option>
+                                        <option value="system">System</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Lyrics size (%)</span></span>
@@ -4570,79 +5260,168 @@
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Romanization</span></span>
-                                    <select data-spicy-setting="romanization"><option value="off">Off</option><option value="underLine">Under each line</option><option value="replace">Replace each line</option></select>
+                                    <select data-spicy-setting="romanization">
+                                        <option value="off">Off</option>
+                                        <option value="underLine">Under each line</option>
+                                        <option value="replace">Replace each line</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Romaji as written</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="romajiAsWritten" /><span class="slider"></span></span>
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="romajiAsWritten" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Join split words</span></span>
-                                    <select data-spicy-setting="joinWords"><option value="off">Off</option><option value="all">All words</option><option value="steady">Steadily sung</option><option value="held">Held words</option></select>
+                                    <select data-spicy-setting="joinWords">
+                                        <option value="off">Off</option>
+                                        <option value="all">All words</option>
+                                        <option value="steady">Steadily sung</option>
+                                        <option value="held">Held words</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Keep syllable pace when joining words</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="keepSyllablePace" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Keep syllable pace when joining words</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="keepSyllablePace" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Pinned credits</span></span>
-                                    <select data-spicy-setting="credits"><option value="off">Off</option><option value="source">Lyrics provider</option><option value="full">Provider and songwriters</option></select>
+                                    <select data-spicy-setting="credits">
+                                        <option value="off">Off</option>
+                                        <option value="source">Lyrics provider</option>
+                                        <option value="full">Provider and songwriters</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Fade away previous lines in fullscreen</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="fadePrevious" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Fade away previous lines in fullscreen</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="fadePrevious" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Increased line spacing in Spring</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="springLineSpacing" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Increased line spacing in Spring</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="springLineSpacing" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Background vocal pop-out in Bloom</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="backgroundLinePop" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Background vocal pop-out in Bloom</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="backgroundLinePop" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Keep overlapping vocals visible</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="keepOverlappingLines" /><span class="slider"></span></span>
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="keepOverlappingLines" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Larger fullscreen lyrics in Bloom</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="largerCinemaLyrics" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Larger fullscreen lyrics in Bloom</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="largerCinemaLyrics" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                             </div>
                             <div class="settings-group">
                                 <h3>Lyrics playback</h3>
                                 <div class="setting-item">
-                                    <div class="info"><span class="label">Playback offset</span><span class="description">Positive values delay lyrics. The two offsets add together.</span></div>
+                                    <div class="info">
+                                        <span class="label">Playback offset</span
+                                        ><span class="description"
+                                            >Positive values delay lyrics. The two offsets add together.</span
+                                        >
+                                    </div>
                                     <div class="spicy-offset-controls">
-                                        <select id="spicy-offset-scope" aria-label="Offset scope"><option value="global">All songs</option><option value="track">This song</option></select>
+                                        <select id="spicy-offset-scope" aria-label="Offset scope">
+                                            <option value="global">All songs</option>
+                                            <option value="track">This song</option>
+                                        </select>
                                         <div>
                                             <button type="button" data-spicy-offset="-100">−100</button>
                                             <button type="button" data-spicy-offset="-10">−10</button>
-                                            <input type="number" min="-10000" max="10000" id="spicy-offset-value" aria-label="Offset in milliseconds" />
+                                            <input
+                                                type="number"
+                                                min="-10000"
+                                                max="10000"
+                                                id="spicy-offset-value"
+                                                aria-label="Offset in milliseconds"
+                                            />
                                             <button type="button" data-spicy-offset="10">+10</button>
                                             <button type="button" data-spicy-offset="100">+100</button>
                                         </div>
                                     </div>
                                 </div>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Start slightly before a lyric when seeking</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="seekCompensation" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Start slightly before a lyric when seeking</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="seekCompensation" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Smooth lyrics scrolling</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="smoothScrolling" /><span class="slider"></span></span>
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="smoothScrolling" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Show the scroll-to-active button</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="scrollToActive" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Show the scroll-to-active button</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="scrollToActive" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Auto-scroll unsynced lyrics</span></span>
-                                    <select data-spicy-setting="staticScroll"><option value="off">Off</option><option value="basic">Basic</option><option value="advanced">Advanced (Basic fallback)</option></select>
+                                    <select data-spicy-setting="staticScroll">
+                                        <option value="off">Off</option>
+                                        <option value="basic">Basic</option>
+                                        <option value="advanced">Advanced (Basic fallback)</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">TTML reviewer mode</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="reviewer" /><span class="slider"></span></span>
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="reviewer" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                             </div>
                             <div class="settings-group">
@@ -4650,52 +5429,107 @@
                                 <div class="setting-item">
                                     <div class="info">
                                         <span class="label">Copy Spicy Lyrics report</span>
-                                        <span class="description" id="spicy-lyrics-report-status" role="status">Includes the engine version, browser and lyrics preferences.</span>
+                                        <span class="description" id="spicy-lyrics-report-status" role="status"
+                                            >Includes the engine version, browser and lyrics preferences.</span
+                                        >
                                     </div>
-                                    <button type="button" class="secondary-btn" id="spicy-lyrics-report">Copy report</button>
+                                    <button type="button" class="secondary-btn" id="spicy-lyrics-report">
+                                        Copy report
+                                    </button>
                                 </div>
                             </div>
                             <div class="settings-group">
                                 <h3>Now Playing and fullscreen</h3>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Show the queue when a song has no lyrics</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="showQueueWithoutLyrics" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Show the queue when a song has no lyrics</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="showQueueWithoutLyrics" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Show the next track in the final 30 seconds</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="upNext" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Show the next track in the final 30 seconds</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="upNext" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Animate album artwork</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="motionArtwork" /><span class="slider"></span></span>
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="motionArtwork" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Prefer when both are available</span></span>
-                                    <select data-spicy-setting="canvasPreference"><option value="motion">Animated album artwork</option><option value="canvas">Canvas</option></select>
+                                    <select data-spicy-setting="canvasPreference">
+                                        <option value="motion">Animated album artwork</option>
+                                        <option value="canvas">Canvas</option>
+                                    </select>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Use animated artwork on the Canvas stage</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="motionOnStage" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Use animated artwork on the Canvas stage</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="motionOnStage" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Music-reactive background</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="reactiveBackground" /><span class="slider"></span></span>
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="reactiveBackground" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Compact portrait fullscreen layout</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="portraitFullscreen" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Compact portrait fullscreen layout</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="portraitFullscreen" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Keep the fullscreen player under the cover</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="playerBelowCover" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Keep the fullscreen player under the cover</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="playerBelowCover" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
-                                    <span class="info"><span class="label">Group fullscreen and lyrics card controls</span></span>
-                                    <span class="toggle-switch"><input type="checkbox" data-spicy-setting="groupedControls" /><span class="slider"></span></span>
+                                    <span class="info"
+                                        ><span class="label">Group fullscreen and lyrics card controls</span></span
+                                    >
+                                    <span class="toggle-switch"
+                                        ><input type="checkbox" data-spicy-setting="groupedControls" /><span
+                                            class="slider"
+                                        ></span
+                                    ></span>
                                 </label>
                                 <label class="setting-item">
                                     <span class="info"><span class="label">Show release year</span></span>
-                                    <select data-spicy-setting="releaseYear"><option value="off">Off</option><option value="before">Before artists</option><option value="after">After artists</option></select>
+                                    <select data-spicy-setting="releaseYear">
+                                        <option value="off">Off</option>
+                                        <option value="before">Before artists</option>
+                                        <option value="after">After artists</option>
+                                    </select>
                                 </label>
                                 <div class="setting-item">
                                     <div class="info">
@@ -4712,7 +5546,9 @@
                                 <div class="setting-item">
                                     <div class="info">
                                         <span class="label">Spicy Lyrics Background Color</span>
-                                        <span class="description">Artwork the fluid lyrics background takes its colors from</span>
+                                        <span class="description"
+                                            >Artwork the fluid lyrics background takes its colors from</span
+                                        >
                                     </div>
                                     <select id="canvas-background-source-select">
                                         <option value="canvas">Canvas</option>
@@ -4896,7 +5732,6 @@
                                             <span class="slider"></span>
                                         </label>
                                     </div>
-
                                 </div>
                                 <div class="sidebar-settings-section sidebar-settings-bottom">
                                     <span class="sidebar-settings-section-label">BOTTOM SECTION</span>
@@ -4932,7 +5767,8 @@
                                     <div class="info">
                                         <span class="label">Accent Color on Active Tab</span>
                                         <span class="description"
-                                            >Tint the active sidebar tab with the current track's color. Off keeps it grey.</span
+                                            >Tint the active sidebar tab with the current track's color. Off keeps it
+                                            grey.</span
                                         >
                                     </div>
                                     <label class="toggle-switch">
@@ -7694,7 +8530,9 @@
                             <svg class="sleep-timer-ring" viewBox="0 0 36 36" aria-hidden="true">
                                 <circle class="sleep-ring-track" cx="18" cy="18" r="16.5" />
                                 <circle class="sleep-ring-fill" cx="18" cy="18" r="16.5" pathLength="100" />
-                                <g class="sleep-ring-hand"><circle class="sleep-ring-tip" cx="18" cy="1.5" r="3.4" /></g>
+                                <g class="sleep-ring-hand">
+                                    <circle class="sleep-ring-tip" cx="18" cy="1.5" r="3.4" />
+                                </g>
                             </svg>
                         </button>
                         <button
@@ -7727,7 +8565,9 @@
                             <svg class="sleep-timer-ring" viewBox="0 0 36 36" aria-hidden="true">
                                 <circle class="sleep-ring-track" cx="18" cy="18" r="16.5" />
                                 <circle class="sleep-ring-fill" cx="18" cy="18" r="16.5" pathLength="100" />
-                                <g class="sleep-ring-hand"><circle class="sleep-ring-tip" cx="18" cy="1.5" r="3.4" /></g>
+                                <g class="sleep-ring-hand">
+                                    <circle class="sleep-ring-tip" cx="18" cy="1.5" r="3.4" />
+                                </g>
                             </svg>
                         </button>
                         <button id="queue-btn" data-player-action="queue" title="Queue" aria-label="Open queue">

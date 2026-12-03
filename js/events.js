@@ -443,7 +443,9 @@ function setupQualityPopover(player) {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let active = false;
         for (const profile of Object.keys(SPIN)) {
-            const icon = panel.querySelector(`.quality-radio-option[data-quality-profile="${profile}"] .quality-tier-icon`);
+            const icon = panel.querySelector(
+                `.quality-radio-option[data-quality-profile="${profile}"] .quality-tier-icon`
+            );
             const el = icon && SPIN[profile].target(icon);
             const { theta, omega } = spinNow(profile);
             const s = spinStates[profile];
@@ -466,7 +468,8 @@ function setupQualityPopover(player) {
     const syncSpinToPanel = (selectedProfile) => {
         for (const profile of Object.keys(SPIN)) {
             const wantsCruise = profile === selectedProfile && SPIN[profile].cruise > 0;
-            if (spinStates[profile] && (spinStates[profile].target !== 0) !== wantsCruise) setSpin(profile, { cruising: wantsCruise });
+            if (spinStates[profile] && (spinStates[profile].target !== 0) !== wantsCruise)
+                setSpin(profile, { cruising: wantsCruise });
             else if (!spinStates[profile] && wantsCruise) setSpin(profile, { cruising: true });
         }
         startSpinLoop();
@@ -480,7 +483,9 @@ function setupQualityPopover(player) {
             return `${escapeHtml(state.fallbackReason)}. Playing at ${escapeHtml(effectiveLabel)} for now.`;
         }
         if (state.availability?.maxLossyQuality) {
-            const sourceLimit = state.options.find((option) => option.id === state.availability.maxLossyQuality)?.label || effectiveLabel;
+            const sourceLimit =
+                state.options.find((option) => option.id === state.availability.maxLossyQuality)?.label ||
+                effectiveLabel;
             return state.requested === 'auto'
                 ? `Auto is using ${escapeHtml(effectiveLabel)}; this lossy file is limited to ${escapeHtml(sourceLimit)}.`
                 : `This file is lossy, so playback is limited to ${escapeHtml(sourceLimit)} to avoid claiming lossless quality.`;
@@ -507,7 +512,10 @@ function setupQualityPopover(player) {
         panel.classList.remove('is-lossless-magic', 'is-vinyl-magic');
         void panel.offsetWidth;
         panel.classList.add(magicClass);
-        losslessMagicTimer = window.setTimeout(() => panel.classList.remove(magicClass), profile === 'HI_RES_LOSSLESS' ? 2200 : 720);
+        losslessMagicTimer = window.setTimeout(
+            () => panel.classList.remove(magicClass),
+            profile === 'HI_RES_LOSSLESS' ? 2200 : 720
+        );
     };
 
     // Replays the per-tier icon animation on the freshly selected row.
@@ -565,7 +573,10 @@ function setupQualityPopover(player) {
     const getCurrentTrigger = () => {
         if (getRectSnapshot(trigger)) return trigger;
         const fullscreenTitle = document.getElementById('fullscreen-track-title');
-        const badges = [...(fullscreenTitle?.querySelectorAll('.quality-badge') ?? []), ...title.querySelectorAll('.quality-badge')];
+        const badges = [
+            ...(fullscreenTitle?.querySelectorAll('.quality-badge') ?? []),
+            ...title.querySelectorAll('.quality-badge'),
+        ];
         return badges.find((badge) => getRectSnapshot(badge)) || null;
     };
 
@@ -687,7 +698,9 @@ function setupQualityPopover(player) {
         trigger?.classList.remove('is-floating-panel-open');
         currentTrigger?.classList.remove('is-floating-panel-open');
         // Both badge copies (bar and fullscreen title) can carry the flag; clear them all so idle can hide them.
-        document.querySelectorAll('.quality-badge.is-floating-panel-open').forEach((badge) => badge.classList.remove('is-floating-panel-open'));
+        document
+            .querySelectorAll('.quality-badge.is-floating-panel-open')
+            .forEach((badge) => badge.classList.remove('is-floating-panel-open'));
         currentTrigger?.setAttribute('aria-expanded', 'false');
         if (reduceMotion) {
             panel.hidden = true;
@@ -713,9 +726,10 @@ function setupQualityPopover(player) {
     const render = () => {
         const state = player.getQualityState();
         const isAuto = state.requested === 'auto';
-        const selectedProfile = !isAuto && (state.requested === 'SANA' || state.options.some((option) => option.id === state.requested))
-            ? state.requested
-            : state.effective;
+        const selectedProfile =
+            !isAuto && (state.requested === 'SANA' || state.options.some((option) => option.id === state.requested))
+                ? state.requested
+                : state.effective;
         const choices = [
             ...(sanaUnlocked || state.requested === 'SANA' ? [SANA_QUALITY] : []),
             ...(state.allOptions || PLAYBACK_QUALITY_OPTIONS),
@@ -736,12 +750,19 @@ function setupQualityPopover(player) {
                 <span class="quality-selection-indicator" aria-hidden="true"></span>
                 ${choices
                     .map((option) => {
-                        const isAvailable = option.id === 'SANA' || state.options.some((available) => available.id === option.id);
+                        const isAvailable =
+                            option.id === 'SANA' || state.options.some((available) => available.id === option.id);
                         const isSelected = option.id === selectedProfile;
                         const visual = qualityVisuals[option.id] || qualityVisuals.auto;
                         return `
                             <label class="quality-radio-option ${isSelected ? 'is-selected' : ''} ${!isAvailable ? 'is-unavailable' : ''} ${
-                                option.id === 'SANA' ? 'is-sana' : option.id === 'LOSSLESS' ? 'is-lossless is-cd' : option.id === 'HI_RES_LOSSLESS' ? 'is-lossless is-vinyl' : ''
+                                option.id === 'SANA'
+                                    ? 'is-sana'
+                                    : option.id === 'LOSSLESS'
+                                      ? 'is-lossless is-cd'
+                                      : option.id === 'HI_RES_LOSSLESS'
+                                        ? 'is-lossless is-vinyl'
+                                        : ''
                             }"
                                 data-quality-profile="${option.id}"
                                 data-tier-rgb="${visual.rgb}"
@@ -980,8 +1001,7 @@ function setupPlayerStatus(player) {
                     }
                     status.classList.add('is-visible');
                 }, delay);
-            }
-            else status.classList.add('is-visible');
+            } else status.classList.add('is-visible');
         }
         if (state === 'success') {
             successTimer = window.setTimeout(() => setStatus({ state: 'ready' }), 3200);
@@ -1125,7 +1145,9 @@ function setupPlayerActionsPopover() {
         panel.classList.remove('is-open');
         backdrop.classList.remove('is-open');
         trigger.classList.remove('is-floating-panel-open');
-        document.querySelectorAll('.quality-badge.is-floating-panel-open').forEach((badge) => badge.classList.remove('is-floating-panel-open'));
+        document
+            .querySelectorAll('.quality-badge.is-floating-panel-open')
+            .forEach((badge) => badge.classList.remove('is-floating-panel-open'));
         trigger.setAttribute('aria-expanded', 'false');
         const finish = () => {
             panel.hidden = true;
@@ -1429,7 +1451,9 @@ export async function initializePlayerEvents(player, _audioPlayer, scrobbler, ui
 
         element.addEventListener('pause', () => {
             if (player.activeElement !== element) return;
-            listeningTracker.onTimeUpdate(element.currentTime, element.duration, { playbackRate: element.playbackRate });
+            listeningTracker.onTimeUpdate(element.currentTime, element.duration, {
+                playbackRate: element.playbackRate,
+            });
             listeningTracker.forceFlush();
             clearBufferingFallback();
             playerBarEffects.setPlaying(false);
@@ -1440,7 +1464,9 @@ export async function initializePlayerEvents(player, _audioPlayer, scrobbler, ui
         element.addEventListener('ended', () => {
             if (player.activeElement !== element) return;
             if (player.isTransitionInFlight?.()) return;
-            listeningTracker.onTimeUpdate(element.currentTime, element.duration, { playbackRate: element.playbackRate });
+            listeningTracker.onTimeUpdate(element.currentTime, element.duration, {
+                playbackRate: element.playbackRate,
+            });
             listeningTracker.onTrackEnd();
             listeningTracker.forceFlush();
             _previousTrackId = null;
@@ -1468,11 +1494,16 @@ export async function initializePlayerEvents(player, _audioPlayer, scrobbler, ui
                 progressBar?.setAttribute('aria-valuenow', String(Math.round(currentTime)));
                 progressBar?.setAttribute('aria-valuetext', `${formatTime(currentTime)} of ${formatTime(duration)}`);
 
-                if (!element.paused && !element.seeking) listeningTracker.onTimeUpdate(currentTime, duration, { playbackRate: element.playbackRate });
+                if (!element.paused && !element.seeking)
+                    listeningTracker.onTimeUpdate(currentTime, duration, { playbackRate: element.playbackRate });
                 void player.startCrossfadeIfNeeded(element);
                 void player.startGaplessIfNeeded(element);
 
-                if (listeningTracker.getSessionSignals().accumulatedPlayTime >= 30 && player.currentTrack && player.currentTrack.id !== historyLoggedTrackId) {
+                if (
+                    listeningTracker.getSessionSignals().accumulatedPlayTime >= 30 &&
+                    player.currentTrack &&
+                    player.currentTrack.id !== historyLoggedTrackId
+                ) {
                     historyLoggedTrackId = player.currentTrack.id;
                     const historyEntry = await db.addToHistory(player.currentTrack);
                     await syncManager.syncHistoryItem(historyEntry);
@@ -1594,7 +1625,10 @@ export async function initializePlayerEvents(player, _audioPlayer, scrobbler, ui
         shuffleBtn.classList.toggle('is-real-shuffle', real);
         shuffleBtn.setAttribute('aria-pressed', String(active));
         shuffleBtn.title = real ? 'Real Random shuffle on' : active ? 'Shuffle on' : 'Shuffle off';
-        shuffleBtn.setAttribute('aria-label', real ? 'Turn off Real Random shuffle' : active ? 'Turn shuffle off' : 'Turn shuffle on');
+        shuffleBtn.setAttribute(
+            'aria-label',
+            real ? 'Turn off Real Random shuffle' : active ? 'Turn shuffle off' : 'Turn shuffle on'
+        );
     };
     const syncRepeatButton = (mode = player.repeatMode) => {
         const active = mode !== REPEAT_MODE.OFF;
@@ -4093,12 +4127,12 @@ function setupSleepTimer(player, triggers) {
 
     const placePanel = () => {
         panel.style.bottom = '';
-        const rect =
-            getRectSnapshot(trigger) ?? getRectSnapshot(document.getElementById('more-player-actions-btn'));
+        const rect = getRectSnapshot(trigger) ?? getRectSnapshot(document.getElementById('more-player-actions-btn'));
         if (!rect) {
             // Opened from a hidden button (the mobile actions menu): centre it just above the player bar.
             const width = Math.min(320, window.innerWidth - 24);
-            const barTop = document.querySelector('.now-playing-bar')?.getBoundingClientRect().top ?? window.innerHeight;
+            const barTop =
+                document.querySelector('.now-playing-bar')?.getBoundingClientRect().top ?? window.innerHeight;
             panel.style.width = `${width}px`;
             panel.style.left = `${(window.innerWidth - width) / 2}px`;
             panel.style.top = 'auto';

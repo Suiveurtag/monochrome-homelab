@@ -237,10 +237,7 @@ export async function importRemoteSelfHostedTrack(payload, client = pb, fetchImp
 }
 
 export async function uploadSelfHostedTrack(track, file, coverFile = null, client = pb) {
-    if (
-        !client?.authStore?.isValid &&
-        document.documentElement.dataset.canUpload !== 'true'
-    ) {
+    if (!client?.authStore?.isValid && document.documentElement.dataset.canUpload !== 'true') {
         throw new Error('You must be signed in to upload music.');
     }
     const ownerId = client.authStore.model?.id || client.authStore.model?.$id;

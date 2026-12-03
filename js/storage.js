@@ -1,6 +1,5 @@
 //storage.js
 
-
 export const apiSettings = {
     STORAGE_KEY: 'monochrome-local-instances-v1',
     INSTANCES_URLS: [],

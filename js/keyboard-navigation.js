@@ -152,7 +152,7 @@ export function initializeKeyboardNavigation(root = document) {
         }
         const overlay = dialog.querySelector(':scope > .modal-overlay');
         const close = dialog.querySelector(
-        '[data-dismiss="modal"], .modal-close, .close-shortcuts, .close-customize-shortcuts, .queue-close-button, button[id$="-cancel"], button[id$="-close"]'
+            '[data-dismiss="modal"], .modal-close, .close-shortcuts, .close-customize-shortcuts, .queue-close-button, button[id$="-cancel"], button[id$="-close"]'
         );
         if (close) close.click();
         else if (overlay) overlay.click();
@@ -296,10 +296,17 @@ export function initializeKeyboardNavigation(root = document) {
 export function installKeyboardShortcuts(actions, { registry = keyboardShortcuts, root = document } = {}) {
     const handleSpace = (event) => {
         if (
-            event.key !== ' ' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
-            event.isComposing || isEditingTarget(event.target) ||
-            document.querySelector('[data-shortcut-recording="true"]') || !actions.playPause
-        ) return;
+            event.key !== ' ' ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.isComposing ||
+            isEditingTarget(event.target) ||
+            document.querySelector('[data-shortcut-recording="true"]') ||
+            !actions.playPause
+        )
+            return;
         event.preventDefault();
         event.stopImmediatePropagation();
         if (!event.repeat) Promise.resolve(actions.playPause()).catch(console.error);

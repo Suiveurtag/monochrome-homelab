@@ -71,7 +71,9 @@ export function artistHref(artist) {
 /** A link when the entity has a page, plain text otherwise. */
 export function maybeLink(href, label, className = '') {
     const text = esc(label);
-    return href ? `<a href="${esc(href)}" class="${className}">${text}</a>` : `<span class="${className}">${text}</span>`;
+    return href
+        ? `<a href="${esc(href)}" class="${className}">${text}</a>`
+        : `<span class="${className}">${text}</span>`;
 }
 
 export function timeAgo(at, now = Date.now()) {
@@ -124,7 +126,9 @@ export function untilLabel(at) {
     if (!at) return '';
     if (new Date(at).getFullYear() >= 2099) return 'until you turn it off';
     const sameDay = new Date(at).toDateString() === new Date().toDateString();
-    return sameDay ? `until ${clockTime(at)}` : `until ${new Date(at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`;
+    return sameDay
+        ? `until ${clockTime(at)}`
+        : `until ${new Date(at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`;
 }
 
 export function reducedMotion() {
@@ -135,7 +139,13 @@ export function reducedMotion() {
 export function attachmentFrom(kind, item) {
     if (!item?.id) return null;
     if (kind === 'artist') {
-        return { kind, id: String(item.id), title: item.name || item.title || 'Artist', subtitle: 'Artist', cover: item.picture || item.cover || '' };
+        return {
+            kind,
+            id: String(item.id),
+            title: item.name || item.title || 'Artist',
+            subtitle: 'Artist',
+            cover: item.picture || item.cover || '',
+        };
     }
     if (kind === 'album') {
         return {

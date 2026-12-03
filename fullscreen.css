@@ -152,7 +152,7 @@
 }
 
 @keyframes fsp-cover-in {
-    from {
+    0% {
         opacity: 0;
         translate: 0 22vh;
         scale: 0.86;
@@ -164,7 +164,7 @@
 }
 
 @keyframes fsp-column-in {
-    from {
+    0% {
         opacity: 0;
         translate: 0 14vh;
     }
@@ -175,7 +175,7 @@
 }
 
 @keyframes fsp-row-in {
-    from {
+    0% {
         opacity: 0;
         translate: 0 5vh;
     }
@@ -513,8 +513,7 @@
     --fsp-frost-bg: rgb(255 255 255 / 0.08);
     --fsp-frost-filter: blur(24px) contrast(0.6) brightness(0.8) saturate(1.8);
     --fsp-frost-shadow:
-        0 12px 28px -12px rgb(8 10 18 / 0.45),
-        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        0 12px 28px -12px rgb(8 10 18 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.22),
         inset 0 0 0 1px rgb(255 255 255 / 0.1);
     --fsp-knockout: rgb(255 255 255 / 0.82);
     --fsp-show-ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -631,7 +630,13 @@
 #fullscreen-cover-overlay .fsp-art[data-cover-style='cd'] .fsp-art-disc {
     z-index: 1;
     background:
-        radial-gradient(circle at center, rgb(255 255 255 / 0.55) 0 7.4%, transparent 7.6% 15.5%, rgb(0 0 0 / 0.2) 15.7% 16.4%, transparent 16.6%),
+        radial-gradient(
+            circle at center,
+            rgb(255 255 255 / 0.55) 0 7.4%,
+            transparent 7.6% 15.5%,
+            rgb(0 0 0 / 0.2) 15.7% 16.4%,
+            transparent 16.6%
+        ),
         repeating-radial-gradient(circle at center, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
         conic-gradient(
             from 20deg,
@@ -973,7 +978,9 @@
     scale: 0.94;
 }
 
-#fullscreen-cover-overlay.fsp-idle #fullscreen-track-title :is(.quality-badge, .shaka-quality-badge):not(.is-floating-panel-open) {
+#fullscreen-cover-overlay.fsp-idle
+    #fullscreen-track-title
+    :is(.quality-badge, .shaka-quality-badge):not(.is-floating-panel-open) {
     /* The reveal and blink animations of player-refined.css hold opacity: 1 over any declaration,
        so the badge also fades through filter, which no keyframe touches. */
     opacity: 0;
@@ -1433,7 +1440,8 @@
     top: max(0.75rem, calc(50% - 73.5cqw));
 }
 
-#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-no-volume:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-stack {
+#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-no-volume:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked)
+    .fsp-stack {
     top: max(0.75rem, calc(50% - 69.5cqw));
 }
 
@@ -1444,17 +1452,28 @@
     translate: 0 0;
 }
 
-#fullscreen-cover-overlay.fsp-dock-below-cover[data-fsp-side='right']:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+#fullscreen-cover-overlay.fsp-dock-below-cover[data-fsp-side='right']:not(
+        .fsp-canvas-active,
+        .is-video-mode,
+        .fsp-stacked
+    )
+    .fsp-toolbar {
     right: calc(100% + 2.4cqw);
     left: auto;
 }
 
 /* Asleep it slides back behind the cover's edge. */
-#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-idle:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-idle:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked)
+    .fsp-toolbar {
     translate: -1.2cqw 0;
 }
 
-#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-idle[data-fsp-side='right']:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-toolbar {
+#fullscreen-cover-overlay.fsp-dock-below-cover.fsp-idle[data-fsp-side='right']:not(
+        .fsp-canvas-active,
+        .is-video-mode,
+        .fsp-stacked
+    )
+    .fsp-toolbar {
     translate: 1.2cqw 0;
 }
 
@@ -1469,15 +1488,18 @@
     column-gap: 4.5cqw;
 }
 
-#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) :is(.fsp-meta, .fsp-like) {
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked)
+    :is(.fsp-meta, .fsp-like) {
     margin-top: 8cqw;
 }
 
-#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) #fullscreen-track-title {
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked)
+    #fullscreen-track-title {
     font-size: max(13px, 3.9cqw);
 }
 
-#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked) #fullscreen-track-artist {
+#fullscreen-cover-overlay.fsp-dock-below-cover:not(.fsp-canvas-active, .is-video-mode, .fsp-stacked)
+    #fullscreen-track-artist {
     font-size: max(12px, 3.7cqw);
 }
 
@@ -1496,12 +1518,14 @@
 }
 
 /* With the cover showing, the volume row stays up when the controls go to sleep. */
+
 /* ---- Dock layout: Canvas stage, video, or the controls at the bottom of the screen -----------
    Title, timeline, then like / transport / volume, stacked from the bottom of the column like a
    video player and pulled into the stage's outer corner. Asleep, the controls fade and the title
    and timeline settle into the room they leave, once the fade is over. */
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-stack {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-stack {
     top: 0;
     bottom: 0;
     display: flex;
@@ -1553,12 +1577,14 @@
     margin-bottom: 6cqw;
 }
 
-#fullscreen-cover-overlay:not(.fsp-dock-below-cover, .fsp-canvas-active, .is-video-mode, .fsp-stacked) .fsp-art-surface {
+#fullscreen-cover-overlay:not(.fsp-dock-below-cover, .fsp-canvas-active, .is-video-mode, .fsp-stacked)
+    .fsp-art-surface {
     width: auto;
     height: min(100%, 100cqw);
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-toolbar {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-toolbar {
     --fsp-tool-size: max(44px, 7cqw);
 
     top: calc(5cqw - var(--fsp-tool-pad));
@@ -1567,17 +1593,24 @@
     translate: 0 0;
 }
 
-#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-toolbar {
+#fullscreen-cover-overlay[data-fsp-side='right']:is(
+        .fsp-canvas-active,
+        .is-video-mode,
+        :not(.fsp-dock-below-cover)
+    ):not(.fsp-stacked)
+    .fsp-toolbar {
     right: calc(4cqw - var(--fsp-tool-pad));
     left: auto;
 }
 
 /* Drops in from the top edge while the rows rise from the bottom. */
-#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-toolbar {
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-toolbar {
     translate: 0 -1.5cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-dock {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-dock {
     --fsp-controls-h: 7.5cqw;
     --fsp-dock-gap: 2.5cqw;
 
@@ -1594,105 +1627,131 @@
     text-align: right;
 }
 
-#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) :is(.fullscreen-track-text, #fullscreen-track-title) {
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked)
+    :is(.fullscreen-track-text, #fullscreen-track-title) {
     align-items: flex-end;
 }
 
-#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) #fullscreen-track-title {
+#fullscreen-cover-overlay[data-fsp-side='right']:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked)
+    #fullscreen-track-title {
     justify-content: flex-end;
 }
 
 /* Over a video the title is a caption, not a headline. */
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) #fullscreen-track-title {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    #fullscreen-track-title {
     font-size: max(17px, 4.5cqw);
     line-height: 1.2;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) #fullscreen-track-artist {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    #fullscreen-track-artist {
     font-size: max(13px, 3.1cqw);
     line-height: 1.35;
     color: rgb(255 255 255 / 0.7);
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-timeline {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-timeline {
     margin-top: var(--fsp-dock-gap);
     row-gap: 0.6cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-timeline .progress-track-shell {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-timeline
+    .progress-track-shell {
     height: 2.8cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-time {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-time {
     font-size: max(10px, 1.9cqw);
 }
 
 /* Like, transport and volume share one row: like at the start, playback centred on the column,
    volume at the end. */
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(.fsp-like, .fsp-transport, .fsp-volume-row) {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    :is(.fsp-like, .fsp-transport, .fsp-volume-row) {
     grid-area: controls;
     height: var(--fsp-controls-h);
     margin-top: var(--fsp-dock-gap);
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-like {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-like {
     justify-self: start;
     width: 5.5cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-like .fsp-button {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-like
+    .fsp-button {
     width: 5.5cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-transport {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-transport {
     justify-self: center;
     width: 44cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-transport-main {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-transport-main {
     display: flex;
     justify-content: space-between;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(#fs-shuffle-btn, #fs-repeat-btn) {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    :is(#fs-shuffle-btn, #fs-repeat-btn) {
     --fsp-glyph: 3.6cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(#fs-prev-btn, #fs-next-btn) {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    :is(#fs-prev-btn, #fs-next-btn) {
     --fsp-glyph: 5.2cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-play {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-play {
     --fsp-glyph: 5.6cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-volume-row {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-volume-row {
     justify-self: end;
     width: calc(16cqw + 4cqw + 0.8cqw);
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-volume {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-volume {
     gap: 0.8cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) #fs-volume-btn {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    #fs-volume-btn {
     width: 4cqw;
     height: 4cqw;
 }
 
-#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) .fsp-volume-max {
+#fullscreen-cover-overlay:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    .fsp-volume-max {
     display: none;
 }
 
 /* Asleep: the controls fade, then the title and timeline settle into their slot. */
-#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked) :is(.fsp-like, .fsp-transport, .fsp-actions),
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked)
+    :is(.fsp-like, .fsp-transport, .fsp-actions),
 #fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode):not(.fsp-stacked) .fsp-volume-row {
     opacity: 0;
     pointer-events: none;
     transition-duration: 0.65s;
 }
 
-#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(.fsp-stacked, .fsp-no-transport) :is(.fsp-meta, .fsp-timeline) {
+#fullscreen-cover-overlay.fsp-idle:is(.fsp-canvas-active, .is-video-mode, :not(.fsp-dock-below-cover)):not(
+        .fsp-stacked,
+        .fsp-no-transport
+    )
+    :is(.fsp-meta, .fsp-timeline) {
     translate: 0 calc(var(--fsp-controls-h) + var(--fsp-dock-gap));
     transition: translate 0.6s var(--fsp-ease-in-out) 0.45s;
 }
@@ -2299,7 +2358,8 @@
     --fsp-switch-index: 0;
 }
 
-#fullscreen-cover-overlay.fsp-stacked[data-fsp-side='right'] .fsp-viewswitch:has(#fsp-queue-btn[aria-pressed='true']):not(:has(#fsp-lyrics-btn[hidden])) {
+#fullscreen-cover-overlay.fsp-stacked[data-fsp-side='right']
+    .fsp-viewswitch:has(#fsp-queue-btn[aria-pressed='true']):not(:has(#fsp-lyrics-btn[hidden])) {
     --fsp-switch-index: 1;
 }
 
@@ -2497,8 +2557,7 @@
 }
 
 .quality-popover .quality-kawarp-bg .spicy-dynamic-bg-shade {
-    background:
-        linear-gradient(180deg, rgb(4 6 9 / 0.4), rgb(4 6 9 / 0.72));
+    background: linear-gradient(180deg, rgb(4 6 9 / 0.4), rgb(4 6 9 / 0.72));
 }
 
 .quality-popover.has-kawarp-surface {
@@ -2512,7 +2571,7 @@
 }
 
 @keyframes fsp-queue-row-enter {
-    from {
+    0% {
         opacity: 0;
         transform: translate3d(0, 14px, 0) scale(0.97);
     }
@@ -2521,7 +2580,7 @@
         opacity: 1;
     }
 
-    to {
+    100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
     }
@@ -2563,4 +2622,3 @@
     opacity: 0;
     pointer-events: none;
 }
-

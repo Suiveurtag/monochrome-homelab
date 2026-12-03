@@ -12,7 +12,12 @@ import { getCachedAppConfig } from '../access-control.js';
 import { showNotification } from '../downloads.js';
 
 export const VISIBILITY = {
-    private: { icon: I_LOCK, label: 'Only me', short: 'Private', text: 'Nobody sees what you play. Your own stats keep working.' },
+    private: {
+        icon: I_LOCK,
+        label: 'Only me',
+        short: 'Private',
+        text: 'Nobody sees what you play. Your own stats keep working.',
+    },
     friends: { icon: I_USERS, label: 'Friends', short: 'Friends', text: 'Members you follow who follow you back.' },
     instance: { icon: I_RADIO, label: 'Everyone here', short: 'Everyone', text: 'Every member of this instance.' },
 };
@@ -83,7 +88,11 @@ export function openSharing({ firstRun = false } = {}) {
         if (chosen && value !== current) {
             try {
                 await saveSettings({ visibility: value });
-                showNotification(value === 'private' ? 'Your listening is private.' : `Sharing with ${visibilityLabel(value).toLowerCase()}.`);
+                showNotification(
+                    value === 'private'
+                        ? 'Your listening is private.'
+                        : `Sharing with ${visibilityLabel(value).toLowerCase()}.`
+                );
             } catch {
                 showNotification('Could not save your choice. Try again.');
             }
@@ -141,7 +150,8 @@ export function toggleGhostMenu(anchor) {
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Ghost Mode');
     menu.innerHTML = `<p class="cm-menu-title">${I_GHOST(16)} Go ghost</p><p class="cm-menu-hint">Stop sharing what you play. It stays out of Social even after you come back.</p>${GHOST_CHOICES.map(
-        ([value, label]) => `<button type="button" role="menuitem" class="cm-menu-item" data-ghost="${value}">${esc(label)}</button>`
+        ([value, label]) =>
+            `<button type="button" role="menuitem" class="cm-menu-item" data-ghost="${value}">${esc(label)}</button>`
     ).join('')}`;
     document.body.appendChild(menu);
     const rect = anchor.getBoundingClientRect();

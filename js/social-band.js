@@ -89,10 +89,10 @@ export class SocialBand {
         const mine = this.manager.player?.currentTrack;
         return Boolean(
             !member.isMe &&
-                member.track &&
-                mine &&
-                String(mine.id) === String(member.track.id) &&
-                !this.manager.player?.activeElement?.paused
+            member.track &&
+            mine &&
+            String(mine.id) === String(member.track.id) &&
+            !this.manager.player?.activeElement?.paused
         );
     }
 
@@ -125,7 +125,11 @@ export class SocialBand {
             : along
               ? `Listening along with ${name}`
               : `${member.playing ? 'Listen along with' : 'Play what was playing for'} ${name}`;
-        const cue = member.isMe ? icon.share(16) : along ? '<span class="social-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : icon.headphones(17);
+        const cue = member.isMe
+            ? icon.share(16)
+            : along
+              ? '<span class="social-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+              : icon.headphones(17);
         const art = `<button class="social-credit-art" type="button" ${member.isMe ? 'data-band-share' : `data-band-listen="${escapeHtml(member.user)}"`} aria-label="${escapeHtml(cueLabel)}" title="${escapeHtml(cueLabel)}">
                 <span class="social-credit-sleeve">${sleeve}</span>${face}
                 <span class="social-credit-cue" aria-hidden="true">${cue}</span>
@@ -297,7 +301,8 @@ export class SocialBand {
         row?.addEventListener(
             'wheel',
             (event) => {
-                if (!row.classList.contains('is-overflowing') || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+                if (!row.classList.contains('is-overflowing') || Math.abs(event.deltaX) > Math.abs(event.deltaY))
+                    return;
                 row.scrollLeft += event.deltaY;
                 event.preventDefault();
             },

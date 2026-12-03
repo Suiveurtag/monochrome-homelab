@@ -359,7 +359,8 @@ export class FullscreenCanvasStage {
             this.ambientFrame = this.active ? requestAnimationFrame(draw) : 0;
             if (!this.active || timestamp - this.lastAmbientDraw < AMBIENT_INTERVAL_MS) return;
             const video = this.layers[this.current].video;
-            if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.currentTime === this.lastAmbientTime) return;
+            if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.currentTime === this.lastAmbientTime)
+                return;
             if (!video.videoWidth || !video.videoHeight) return;
             this.lastAmbientDraw = timestamp;
             this.lastAmbientTime = video.currentTime;

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { getScrollLineIndex, parseSpicyTtml, parseTtmlTime, SpicyLyricsElement, SpicySpring } from './spicy-lyrics-renderer.js';
+import {
+    getScrollLineIndex,
+    parseSpicyTtml,
+    parseTtmlTime,
+    SpicyLyricsElement,
+    SpicySpring,
+} from './spicy-lyrics-renderer.js';
 import { repairCachedSpicyTtml } from './spicy-lyrics-ttml.js';
 
 vi.mock('./player.js', () => ({ Player: {} }));
@@ -42,10 +48,15 @@ describe('Spicy Lyrics renderer', () => {
         const element = new SpicyLyricsElement();
         element.provider = 'spicy_lyrics';
         element.attribution = {
-            uploader: { username: 'uploader', url: 'https://spicylyrics.org/uid/1', avatar: 'https://cdn.discordapp.com/avatar.webp' },
+            uploader: {
+                username: 'uploader',
+                url: 'https://spicylyrics.org/uid/1',
+                avatar: 'https://cdn.discordapp.com/avatar.webp',
+            },
             maker: { username: 'maker', url: 'https://spicylyrics.org/uid/2' },
         };
-        element.ttml = '<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="0s" end="2s">Hello</p></div></body></tt>';
+        element.ttml =
+            '<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="0s" end="2s">Hello</p></div></body></tt>';
         document.body.append(element);
         const credits = element.shadowRoot.querySelector('.spicy-attribution');
         expect(credits.textContent).toContain('Spicy Lyrics');
@@ -57,7 +68,8 @@ describe('Spicy Lyrics renderer', () => {
         element.remove();
     });
     test('repairs cached Spicy API boundaries and renders separate words', () => {
-        const ttml = '<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1s" end="4s"><span begin="1s" end="1.5s">I</span><span begin="1.5s" end="2s">might</span><span begin="2s" end="3s">cra</span><span begin="3s" end="4s">zy</span></p></div></body></tt>';
+        const ttml =
+            '<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1s" end="4s"><span begin="1s" end="1.5s">I</span><span begin="1.5s" end="2s">might</span><span begin="2s" end="3s">cra</span><span begin="3s" end="4s">zy</span></p></div></body></tt>';
         const syllables = [{ Text: 'I' }, { Text: 'might' }, { Text: 'cra', IsPartOfWord: true }, { Text: 'zy' }];
         const raw = { lyrics: { body: { Body: { Content: [{ Lead: { Syllables: syllables } }] } } } };
         const repaired = repairCachedSpicyTtml(ttml, raw);
@@ -87,7 +99,12 @@ describe('Spicy Lyrics renderer', () => {
         };
 
         try {
-            const lyrics = await renderLyricsInContainer({ id: 'timed-import', duration: 3 }, () => activeAudio, manager, container);
+            const lyrics = await renderLyricsInContainer(
+                { id: 'timed-import', duration: 3 },
+                () => activeAudio,
+                manager,
+                container
+            );
             expect(lyrics.currentTime).toBe(250);
             activeAudio = nextAudio;
             await expect.poll(() => lyrics.currentTime).toBe(1750);
@@ -195,7 +212,7 @@ describe('Spicy Lyrics renderer', () => {
     test('maps Apple right-aligned lanes to Spicy duet alignment', () => {
         const rightAlignedTtml = WORD_SYNC_TTML.replace(
             '<p begin="00:00:01.000"',
-            '<p itunes:align="right" begin="00:00:01.000"',
+            '<p itunes:align="right" begin="00:00:01.000"'
         );
 
         const [line] = parseSpicyTtml(rightAlignedTtml);
@@ -205,9 +222,9 @@ describe('Spicy Lyrics renderer', () => {
         element.ttml = rightAlignedTtml;
         document.body.appendChild(element);
         expect(element._lineStates[0].element.classList.contains('OppositeAligned')).toBe(true);
-        expect(element.shadowRoot.querySelector('.SpicyLyricsScrollContainer')?.classList.contains('HasDuetLines')).toBe(
-            true,
-        );
+        expect(
+            element.shadowRoot.querySelector('.SpicyLyricsScrollContainer')?.classList.contains('HasDuetLines')
+        ).toBe(true);
     });
 
     test('renders upstream word boundaries and emits the existing line-click seek contract', () => {
@@ -340,7 +357,9 @@ describe('Spicy Lyrics 6.5.10', () => {
             shell.append(lyrics);
             document.body.appendChild(shell);
             const [line] = lyrics.lyricElements;
-            expect(getComputedStyle(lyrics.shadowRoot.querySelector('.LyricsContent')).maskImage).toContain('linear-gradient');
+            expect(getComputedStyle(lyrics.shadowRoot.querySelector('.LyricsContent')).maskImage).toContain(
+                'linear-gradient'
+            );
             expect(getComputedStyle(line).getPropertyValue('--SL-LineLyricsSize')).toMatch(/px$/);
             expect(Number(getComputedStyle(line).getPropertyValue('--SLR_SungAlpha'))).toBe(0.18);
 
@@ -363,9 +382,12 @@ describe('Spicy Lyrics 6.5.10', () => {
         try {
             const lyrics = new SpicyLyricsElement();
             lyrics.style.cssText = 'width: 600px; height: 640px;';
-            lyrics.ttml = WORD_SYNC_TTML.replace('</p>', `</p>
+            lyrics.ttml = WORD_SYNC_TTML.replace(
+                '</p>',
+                `</p>
                 <p begin="7s" end="8s">Next line</p>
-                <p begin="13s" end="14s">After the break</p>`);
+                <p begin="13s" end="14s">After the break</p>`
+            );
             document.body.appendChild(lyrics);
             lyrics.currentTime = 5500;
 
@@ -400,7 +422,9 @@ describe('Spicy Lyrics 6.5.10', () => {
             setSpicyLyricsSetting('joinWords', 'all');
             card.currentTime = 1750;
             fullscreen.currentTime = 500;
-            expect(card.shadowRoot.querySelector('.BloomRenderer .line.Active .letterGroup')?.textContent).toBe('Spicy');
+            expect(card.shadowRoot.querySelector('.BloomRenderer .line.Active .letterGroup')?.textContent).toBe(
+                'Spicy'
+            );
             expect(fullscreen.shadowRoot.querySelector('.line.Active')).toBeNull();
             fullscreen.currentTime = 2100;
             expect(fullscreen.shadowRoot.querySelector('.line.Active')?.textContent).toContain('Fire');

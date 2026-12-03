@@ -62,7 +62,11 @@ async function send(force = false) {
     if (!force && signature === lastSent) return;
     lastSent = signature;
     try {
-        lastResult = await pb.send('/api/monochrome/social/presence', { method: 'POST', body: payload, requestKey: null });
+        lastResult = await pb.send('/api/monochrome/social/presence', {
+            method: 'POST',
+            body: payload,
+            requestKey: null,
+        });
         window.dispatchEvent(new CustomEvent('community-presence', { detail: lastResult }));
     } catch (error) {
         if (error?.status !== 403) console.debug('[Social] presence update failed', error);

@@ -2,13 +2,13 @@
 
 Disposition: **ship**. Remaining: **clear**.
 
-| Material correction | Verdict |
-| --- | --- |
-| Desktop activity curve and artist rail share the first viewport | Resolved |
+| Material correction                                                            | Verdict  |
+| ------------------------------------------------------------------------------ | -------- |
+| Desktop activity curve and artist rail share the first viewport                | Resolved |
 | Chart-area and hover alpha syntax matches inherited comma-separated RGB tokens | Resolved |
-| Hourly bar heights preserve data proportions without percentage clipping | Resolved |
-| Mobile chart axes and geometry remain readable | Resolved |
-| Mobile calendar, previous/next and Today stay together | Resolved |
+| Hourly bar heights preserve data proportions without percentage clipping       | Resolved |
+| Mobile chart axes and geometry remain readable                                 | Resolved |
+| Mobile calendar, previous/next and Today stay together                         | Resolved |
 
 Reviewed at 1440×1100 and 390×844, including light theme and the ledger captures. The original direction contract is in `index.html` (seed `c0188367`). UI figures are synthetic fixtures in an isolated temporary PocketBase database.
 

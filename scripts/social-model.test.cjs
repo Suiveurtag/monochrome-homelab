@@ -49,8 +49,19 @@ test('rooms group the same track, then album, then artist, biggest first', () =>
 });
 
 test('plays split into sessions at a 30 minute pause and keep a dominant album', () => {
-    const play = (id, started, album = 'al') => ({ id, user: 'u', started, last: started + 180000, track: { id, title: id, album: { id: album, title: 'A' } } });
-    const clusters = model.clusterSessions([play('1', 0), play('2', 200000), play('3', 400000), play('4', 400000 + 60 * 60000, 'other')]);
+    const play = (id, started, album = 'al') => ({
+        id,
+        user: 'u',
+        started,
+        last: started + 180000,
+        track: { id, title: id, album: { id: album, title: 'A' } },
+    });
+    const clusters = model.clusterSessions([
+        play('1', 0),
+        play('2', 200000),
+        play('3', 400000),
+        play('4', 400000 + 60 * 60000, 'other'),
+    ]);
     assert.equal(clusters.length, 2);
     assert.equal(clusters[1].count, 3);
     assert.equal(clusters[1].album.id, 'al');
@@ -59,8 +70,16 @@ test('plays split into sessions at a 30 minute pause and keep a dominant album',
 
 test('taste match is deterministic and honest about thin data', () => {
     const profile = (entries) => new Map(entries.map(([id, artist, plays]) => [id, { plays, artist, title: id }]));
-    const a = profile([['1', 'X', 5], ['2', 'Y', 4], ['3', 'Z', 3]]);
-    const b = profile([['1', 'X', 6], ['2', 'Y', 2], ['4', 'W', 4]]);
+    const a = profile([
+        ['1', 'X', 5],
+        ['2', 'Y', 4],
+        ['3', 'Z', 3],
+    ]);
+    const b = profile([
+        ['1', 'X', 6],
+        ['2', 'Y', 2],
+        ['4', 'W', 4],
+    ]);
     const result = model.compatibility(a, b);
     assert.ok(result.score > 0 && result.score < 100);
     assert.deepEqual(model.compatibility(a, b), result);
@@ -72,7 +91,13 @@ test('taste match is deterministic and honest about thin data', () => {
 test('community chart needs several members and repeated tracks', () => {
     const row = (user, id, plays) => ({ user, plays, track: { id, title: id, artists: [{ name: id.toUpperCase() }] } });
     assert.equal(model.communityChart([row('a', 't1', 9), row('a', 't2', 9), row('a', 't3', 9)]), null);
-    const chart = model.communityChart([row('a', 't1', 3), row('b', 't1', 1), row('a', 't2', 2), row('b', 't3', 5), row('b', 't4', 1)]);
+    const chart = model.communityChart([
+        row('a', 't1', 3),
+        row('b', 't1', 1),
+        row('a', 't2', 2),
+        row('b', 't3', 5),
+        row('b', 't4', 1),
+    ]);
     assert.equal(chart.tracks[0].track.id, 't1');
     assert.equal(chart.tracks.length, 3, 'single plays never pad the chart');
 });

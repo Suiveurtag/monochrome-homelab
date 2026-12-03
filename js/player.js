@@ -524,7 +524,8 @@ export class Player {
                 this.currentQueueIndex >= 0 && this.currentQueueIndex < currentQueue.length
                     ? currentQueue[this.currentQueueIndex]
                     : this.currentTrack;
-            const currentTrackId = currentTrackBeforeHydration?.id == null ? null : String(currentTrackBeforeHydration.id);
+            const currentTrackId =
+                currentTrackBeforeHydration?.id == null ? null : String(currentTrackBeforeHydration.id);
             const currentCanvasBeforeHydration = getTrackPlayerCanvas(currentTrackBeforeHydration);
             const hydrated = hydrateQueuedTracks(
                 [this.queue, this.shuffledQueue, this.originalQueueBeforeShuffle, [this.currentTrack]],

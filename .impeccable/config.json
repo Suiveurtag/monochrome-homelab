@@ -1,302 +1,242 @@
 {
-  "detector": {
-    "ignoreRules": [],
-    "ignoreFiles": [
-      "player-refined.css"
-    ],
-    "ignoreValues": [
-      {
-        "rule": "design-system-font-size",
-        "value": "*",
-        "files": [
-          "listening-stats.css"
-        ],
-        "createdAt": "2026-10-23T19:24:35.370Z",
-        "reason": "Claude triage: DESIGN.md's Boundary section scopes its type ramp to the Social surface only; Listening Stats follows .impeccable/surfaces/listening-stats.md and the approved scene-b comp (prior Stats validation noted the same scoped advisories)"
-      },
-      {
-        "rule": "design-system-radius",
-        "value": "*",
-        "files": [
-          "listening-stats.css"
-        ],
-        "createdAt": "2026-10-23T19:36:14.405Z",
-        "reason": "Claude triage: DESIGN.md's Boundary section scopes its rounded scale to the Social surface only; Listening Stats radii follow the approved scene-b comp and .impeccable/surfaces/listening-stats.md"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "#f3f1ec",
-        "createdAt": "2026-10-25T20:03:13.616Z",
-        "reason": "agent: Paper share-card style swatch mirrors the exported canvas paper background, not UI chrome"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "*",
-        "files": [
-          "js/listening-recap-editions.js"
-        ],
-        "createdAt": "2026-10-26T01:07:36.443Z",
-        "reason": "Claude triage: DESIGN.md boundary scopes its type to the Social surface; recap editions are collectible share-card styles that each need their own typeface per the user's brief (#100)"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "*",
-        "files": [
-          "js/listening-share-themes.js"
-        ],
-        "createdAt": "2026-10-26T01:10:04.454Z",
-        "reason": "Claude triage: share-card edition palettes/typefaces are the collectible styles requested in #100; DESIGN.md boundary covers only the Social surface"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "*",
-        "files": [
-          "js/listening-share-themes.js"
-        ],
-        "createdAt": "2026-10-26T01:10:04.484Z",
-        "reason": "Claude triage: share-card edition palettes/typefaces are the collectible styles requested in #100; DESIGN.md boundary covers only the Social surface"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "*",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:26:28.995Z",
-        "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "*",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:26:29.029Z",
-        "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
-      },
-      {
-        "rule": "design-system-radius",
-        "value": "*",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:26:29.061Z",
-        "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
-      },
-      {
-        "rule": "design-system-font-size",
-        "value": "*",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:26:29.090Z",
-        "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
-      },
-      {
-        "rule": "gradient-text",
-        "value": "*",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:26:29.122Z",
-        "reason": "Claude triage: only the Gold Record edition uses it, as gold-foil plaque lettering mirroring its share card; subject-driven, not decoration"
-      },
-      {
-        "rule": "bounce-easing",
-        "value": "cubic-bezier(0.2, 0.9, 0.25, 1.25)",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:50:37.775Z",
-        "reason": "Claude triage: domain-appropriate motion; overshoot is the edition's physical metaphor (Riso drum press, Gig Flyer stamp slam, Lava Lamp wax wobble), scoped to those three skins"
-      },
-      {
-        "rule": "bounce-easing",
-        "value": "cubic-bezier(0.3, 1.4, 0.5, 1)",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:50:37.805Z",
-        "reason": "Claude triage: domain-appropriate motion; overshoot is the edition's physical metaphor (Riso drum press, Gig Flyer stamp slam, Lava Lamp wax wobble), scoped to those three skins"
-      },
-      {
-        "rule": "bounce-easing",
-        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-        "files": [
-          "listening-recap.css"
-        ],
-        "createdAt": "2026-10-26T01:50:37.834Z",
-        "reason": "Claude triage: domain-appropriate motion; overshoot is the edition's physical metaphor (Riso drum press, Gig Flyer stamp slam, Lava Lamp wax wobble), scoped to those three skins"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "*",
-        "files": [
-          "admin-debug.css"
-        ],
-        "createdAt": "2026-10-26T18:39:03.913Z",
-        "reason": "User asked for a bright green terminal easter egg on the admin page; off-system palette is the point"
-      },
-      {
-        "rule": "design-system-radius",
-        "value": "*",
-        "files": [
-          "admin-debug.css"
-        ],
-        "createdAt": "2026-10-26T18:39:03.947Z",
-        "reason": "User asked for a bright green terminal easter egg on the admin page; off-system palette is the point"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "*",
-        "files": [
-          "admin-debug.css"
-        ],
-        "createdAt": "2026-10-26T18:39:03.976Z",
-        "reason": "User asked for a bright green terminal easter egg on the admin page; off-system palette is the point"
-      },
-      {
-        "rule": "design-system-font-size",
-        "value": "*",
-        "files": [
-          "admin-debug.css"
-        ],
-        "createdAt": "2026-10-26T18:43:06.927Z",
-        "reason": "User asked for a terminal-style easter egg; monospace terminal sizes are intentionally off the app type ramp"
-      },
-      {
-        "rule": "bounce-easing",
-        "value": "cubic-bezier(0.34, 1.45, 0.64, 1)",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T00:48:24.370Z",
-        "reason": "user confirmed (round 1 Q6): a slight overshoot for tactile gestures only (like, send, follow stamp, pin, deck drop); hovers and layout use ease-out"
-      },
-      {
-        "rule": "bounce-easing",
-        "value": "var(--booth-spring)",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T00:48:37.475Z",
-        "reason": "user confirmed (round 1 Q6): slight overshoot reserved for tactile keyframe gestures (like, send, follow stamp, pin, deck drop, message arrival); hovers use ease-out"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "rgb(255 255 255 / 0.16)",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T01:31:45.026Z",
-        "reason": "Claude triage: fixed white over artwork scrims (platter specular, play icon on cover veil, lightbox close on its black veil) must stay white in every theme"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "#fff",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T01:31:45.055Z",
-        "reason": "Claude triage: fixed white over artwork scrims (platter specular, play icon on cover veil, lightbox close on its black veil) must stay white in every theme"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "rgb(255 255 255 / 0.25)",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T01:31:45.085Z",
-        "reason": "Claude triage: fixed white over artwork scrims (platter specular, play icon on cover veil, lightbox close on its black veil) must stay white in every theme"
-      },
-      {
-        "rule": "design-system-font-size",
-        "value": "*",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T01:32:05.465Z",
-        "reason": "Claude triage: DESIGN.md (La Cabine, rewritten from this build on 2026-10-27) documents the main type and radius steps; social.css keeps the approved build's intermediate meta sizes and small control radii"
-      },
-      {
-        "rule": "design-system-radius",
-        "value": "*",
-        "files": [
-          "social.css"
-        ],
-        "createdAt": "2026-10-27T01:32:05.494Z",
-        "reason": "Claude triage: DESIGN.md (La Cabine, rewritten from this build on 2026-10-27) documents the main type and radius steps; social.css keeps the approved build's intermediate meta sizes and small control radii"
-      },
-      {
-        "rule": "layout-transition",
-        "value": "*",
-        "files": [
-          "sidebar.css"
-        ],
-        "createdAt": "2026-10-27T03:07:49.409Z",
-        "reason": "User confirmed: stroke-width is a paint property, false positive"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "${encodedfamily}",
-        "files": [
-          "js/storage.js"
-        ],
-        "createdAt": "2026-10-27T04:36:31.650Z",
-        "reason": "User confirmed: Google Fonts loader for user-chosen font families; font choice is intentional, not a design-system violation"
-      },
-      {
-        "rule": "design-system-color",
-        "value": "rgb(255 255 255 / 0.72)",
-        "createdAt": "2026-11-19T21:34:31.397Z",
-        "reason": "user confirmed: version disc sheen, player not covered by DESIGN.md"
-      },
-      {
-        "rule": "design-system-radius",
-        "value": "10px",
-        "createdAt": "2026-11-19T21:34:31.426Z",
-        "reason": "user confirmed: existing player radius, player not covered by DESIGN.md"
-      },
-      {
-        "rule": "design-system-font-size",
-        "value": "0.72rem",
-        "createdAt": "2026-11-19T21:34:31.454Z",
-        "reason": "user confirmed: DESIGN.md Meta step 0.72-0.82rem"
-      },
-      {
-        "rule": "broken-image",
-        "value": "*",
-        "files": [
-          "js/tests/player.test.js"
-        ],
-        "createdAt": "2026-11-19T22:44:22.553Z",
-        "reason": "agent: test fixture DOM stub in a vitest file, never rendered as UI"
-      },
-      {
-        "rule": "gradient-text",
-        "value": "*",
-        "files": [
-          "metallic-logo-easter-egg.css"
-        ],
-        "createdAt": "2026-11-19T22:46:21.525Z",
-        "reason": "User requested a chrome effect on the Monochrome text"
-      },
-      {
-        "rule": "design-system-font-size",
-        "value": "*",
-        "files": [
-          "sleep-nightfall.css"
-        ],
-        "createdAt": "2026-11-19T23:11:41.893Z",
-        "reason": "Claude triage: DESIGN.md type ramp is scoped to Social/Admin; the sleep nightfall scene is a one-off full-screen moment with its own fluid title size"
-      }
-    ]
-  },
-  "hook": {
-    "enabled": false,
-    "limits": {
-      "maxFindings": 5,
-      "maxChars": 8000
+    "detector": {
+        "ignoreRules": [],
+        "ignoreFiles": ["player-refined.css"],
+        "ignoreValues": [
+            {
+                "rule": "design-system-font-size",
+                "value": "*",
+                "files": ["listening-stats.css"],
+                "createdAt": "2026-10-23T19:24:35.370Z",
+                "reason": "Claude triage: DESIGN.md's Boundary section scopes its type ramp to the Social surface only; Listening Stats follows .impeccable/surfaces/listening-stats.md and the approved scene-b comp (prior Stats validation noted the same scoped advisories)"
+            },
+            {
+                "rule": "design-system-radius",
+                "value": "*",
+                "files": ["listening-stats.css"],
+                "createdAt": "2026-10-23T19:36:14.405Z",
+                "reason": "Claude triage: DESIGN.md's Boundary section scopes its rounded scale to the Social surface only; Listening Stats radii follow the approved scene-b comp and .impeccable/surfaces/listening-stats.md"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "#f3f1ec",
+                "createdAt": "2026-10-25T20:03:13.616Z",
+                "reason": "agent: Paper share-card style swatch mirrors the exported canvas paper background, not UI chrome"
+            },
+            {
+                "rule": "design-system-font",
+                "value": "*",
+                "files": ["js/listening-recap-editions.js"],
+                "createdAt": "2026-10-26T01:07:36.443Z",
+                "reason": "Claude triage: DESIGN.md boundary scopes its type to the Social surface; recap editions are collectible share-card styles that each need their own typeface per the user's brief (#100)"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "*",
+                "files": ["js/listening-share-themes.js"],
+                "createdAt": "2026-10-26T01:10:04.454Z",
+                "reason": "Claude triage: share-card edition palettes/typefaces are the collectible styles requested in #100; DESIGN.md boundary covers only the Social surface"
+            },
+            {
+                "rule": "design-system-font",
+                "value": "*",
+                "files": ["js/listening-share-themes.js"],
+                "createdAt": "2026-10-26T01:10:04.484Z",
+                "reason": "Claude triage: share-card edition palettes/typefaces are the collectible styles requested in #100; DESIGN.md boundary covers only the Social surface"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "*",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:26:28.995Z",
+                "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
+            },
+            {
+                "rule": "design-system-font",
+                "value": "*",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:26:29.029Z",
+                "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
+            },
+            {
+                "rule": "design-system-radius",
+                "value": "*",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:26:29.061Z",
+                "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
+            },
+            {
+                "rule": "design-system-font-size",
+                "value": "*",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:26:29.090Z",
+                "reason": "Claude triage: recap edition skins are the collectible styles requested in #100 (each owns palette, type, radii); DESIGN.md boundary covers only the Social surface"
+            },
+            {
+                "rule": "gradient-text",
+                "value": "*",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:26:29.122Z",
+                "reason": "Claude triage: only the Gold Record edition uses it, as gold-foil plaque lettering mirroring its share card; subject-driven, not decoration"
+            },
+            {
+                "rule": "bounce-easing",
+                "value": "cubic-bezier(0.2, 0.9, 0.25, 1.25)",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:50:37.775Z",
+                "reason": "Claude triage: domain-appropriate motion; overshoot is the edition's physical metaphor (Riso drum press, Gig Flyer stamp slam, Lava Lamp wax wobble), scoped to those three skins"
+            },
+            {
+                "rule": "bounce-easing",
+                "value": "cubic-bezier(0.3, 1.4, 0.5, 1)",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:50:37.805Z",
+                "reason": "Claude triage: domain-appropriate motion; overshoot is the edition's physical metaphor (Riso drum press, Gig Flyer stamp slam, Lava Lamp wax wobble), scoped to those three skins"
+            },
+            {
+                "rule": "bounce-easing",
+                "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                "files": ["listening-recap.css"],
+                "createdAt": "2026-10-26T01:50:37.834Z",
+                "reason": "Claude triage: domain-appropriate motion; overshoot is the edition's physical metaphor (Riso drum press, Gig Flyer stamp slam, Lava Lamp wax wobble), scoped to those three skins"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "*",
+                "files": ["admin-debug.css"],
+                "createdAt": "2026-10-26T18:39:03.913Z",
+                "reason": "User asked for a bright green terminal easter egg on the admin page; off-system palette is the point"
+            },
+            {
+                "rule": "design-system-radius",
+                "value": "*",
+                "files": ["admin-debug.css"],
+                "createdAt": "2026-10-26T18:39:03.947Z",
+                "reason": "User asked for a bright green terminal easter egg on the admin page; off-system palette is the point"
+            },
+            {
+                "rule": "design-system-font",
+                "value": "*",
+                "files": ["admin-debug.css"],
+                "createdAt": "2026-10-26T18:39:03.976Z",
+                "reason": "User asked for a bright green terminal easter egg on the admin page; off-system palette is the point"
+            },
+            {
+                "rule": "design-system-font-size",
+                "value": "*",
+                "files": ["admin-debug.css"],
+                "createdAt": "2026-10-26T18:43:06.927Z",
+                "reason": "User asked for a terminal-style easter egg; monospace terminal sizes are intentionally off the app type ramp"
+            },
+            {
+                "rule": "bounce-easing",
+                "value": "cubic-bezier(0.34, 1.45, 0.64, 1)",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T00:48:24.370Z",
+                "reason": "user confirmed (round 1 Q6): a slight overshoot for tactile gestures only (like, send, follow stamp, pin, deck drop); hovers and layout use ease-out"
+            },
+            {
+                "rule": "bounce-easing",
+                "value": "var(--booth-spring)",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T00:48:37.475Z",
+                "reason": "user confirmed (round 1 Q6): slight overshoot reserved for tactile keyframe gestures (like, send, follow stamp, pin, deck drop, message arrival); hovers use ease-out"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "rgb(255 255 255 / 0.16)",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T01:31:45.026Z",
+                "reason": "Claude triage: fixed white over artwork scrims (platter specular, play icon on cover veil, lightbox close on its black veil) must stay white in every theme"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "#fff",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T01:31:45.055Z",
+                "reason": "Claude triage: fixed white over artwork scrims (platter specular, play icon on cover veil, lightbox close on its black veil) must stay white in every theme"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "rgb(255 255 255 / 0.25)",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T01:31:45.085Z",
+                "reason": "Claude triage: fixed white over artwork scrims (platter specular, play icon on cover veil, lightbox close on its black veil) must stay white in every theme"
+            },
+            {
+                "rule": "design-system-font-size",
+                "value": "*",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T01:32:05.465Z",
+                "reason": "Claude triage: DESIGN.md (La Cabine, rewritten from this build on 2026-10-27) documents the main type and radius steps; social.css keeps the approved build's intermediate meta sizes and small control radii"
+            },
+            {
+                "rule": "design-system-radius",
+                "value": "*",
+                "files": ["social.css"],
+                "createdAt": "2026-10-27T01:32:05.494Z",
+                "reason": "Claude triage: DESIGN.md (La Cabine, rewritten from this build on 2026-10-27) documents the main type and radius steps; social.css keeps the approved build's intermediate meta sizes and small control radii"
+            },
+            {
+                "rule": "layout-transition",
+                "value": "*",
+                "files": ["sidebar.css"],
+                "createdAt": "2026-10-27T03:07:49.409Z",
+                "reason": "User confirmed: stroke-width is a paint property, false positive"
+            },
+            {
+                "rule": "design-system-font",
+                "value": "${encodedfamily}",
+                "files": ["js/storage.js"],
+                "createdAt": "2026-10-27T04:36:31.650Z",
+                "reason": "User confirmed: Google Fonts loader for user-chosen font families; font choice is intentional, not a design-system violation"
+            },
+            {
+                "rule": "design-system-color",
+                "value": "rgb(255 255 255 / 0.72)",
+                "createdAt": "2026-11-19T21:34:31.397Z",
+                "reason": "user confirmed: version disc sheen, player not covered by DESIGN.md"
+            },
+            {
+                "rule": "design-system-radius",
+                "value": "10px",
+                "createdAt": "2026-11-19T21:34:31.426Z",
+                "reason": "user confirmed: existing player radius, player not covered by DESIGN.md"
+            },
+            {
+                "rule": "design-system-font-size",
+                "value": "0.72rem",
+                "createdAt": "2026-11-19T21:34:31.454Z",
+                "reason": "user confirmed: DESIGN.md Meta step 0.72-0.82rem"
+            },
+            {
+                "rule": "broken-image",
+                "value": "*",
+                "files": ["js/tests/player.test.js"],
+                "createdAt": "2026-11-19T22:44:22.553Z",
+                "reason": "agent: test fixture DOM stub in a vitest file, never rendered as UI"
+            },
+            {
+                "rule": "gradient-text",
+                "value": "*",
+                "files": ["metallic-logo-easter-egg.css"],
+                "createdAt": "2026-11-19T22:46:21.525Z",
+                "reason": "User requested a chrome effect on the Monochrome text"
+            },
+            {
+                "rule": "design-system-font-size",
+                "value": "*",
+                "files": ["sleep-nightfall.css"],
+                "createdAt": "2026-11-19T23:11:41.893Z",
+                "reason": "Claude triage: DESIGN.md type ramp is scoped to Social/Admin; the sleep nightfall scene is a one-off full-screen moment with its own fluid title size"
+            }
+        ]
+    },
+    "hook": {
+        "enabled": false,
+        "limits": {
+            "maxFindings": 5,
+            "maxChars": 8000
+        }
     }
-  }
 }

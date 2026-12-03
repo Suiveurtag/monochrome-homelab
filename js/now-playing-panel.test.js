@@ -417,9 +417,24 @@ describe('Now Playing panel interactions', () => {
     test('does not replay row entrance animation after removing a queue track', async () => {
         const { NowPlayingPanel } = await import('./now-playing-panel.js');
         const deps = dependencies();
-        const current = { id: 'current', title: 'Current', artist: { name: 'Artist' }, album: { cover: '/current.jpg' } };
-        const removed = { id: 'removed', title: 'Removed', artist: { name: 'Artist' }, album: { cover: '/removed.jpg' } };
-        const remaining = { id: 'remaining', title: 'Remaining', artist: { name: 'Artist' }, album: { cover: '/remaining.jpg' } };
+        const current = {
+            id: 'current',
+            title: 'Current',
+            artist: { name: 'Artist' },
+            album: { cover: '/current.jpg' },
+        };
+        const removed = {
+            id: 'removed',
+            title: 'Removed',
+            artist: { name: 'Artist' },
+            album: { cover: '/removed.jpg' },
+        };
+        const remaining = {
+            id: 'remaining',
+            title: 'Remaining',
+            artist: { name: 'Artist' },
+            album: { cover: '/remaining.jpg' },
+        };
         let queue = [current, removed, remaining];
         deps.player.currentTrack = current;
         deps.player.currentQueueIndex = 0;
@@ -785,7 +800,12 @@ describe('Now Playing panel interactions', () => {
     test('waits for the skipped track before rendering the queue advance', async () => {
         const { NowPlayingPanel } = await import('./now-playing-panel.js');
         const deps = dependencies();
-        const current = { id: 'current', title: 'Current', artist: { name: 'Artist' }, album: { cover: '/current.jpg' } };
+        const current = {
+            id: 'current',
+            title: 'Current',
+            artist: { name: 'Artist' },
+            album: { cover: '/current.jpg' },
+        };
         const next = { id: 'next', title: 'Next', artist: { name: 'Artist' }, album: { cover: '/next.jpg' } };
         const after = { id: 'after', title: 'After', artist: { name: 'Artist' }, album: { cover: '/after.jpg' } };
         const queue = [current, next, after];
@@ -850,7 +870,9 @@ describe('Now Playing panel interactions', () => {
         expect(renderQueueLayer).toHaveBeenCalledTimes(1);
         expect(panel.nowPlayingNeedsRender).toBe(false);
         expect(panel.content.querySelector('.now-playing-panel-body')).not.toBe(nowPlayingBody);
-        expect(panel.queueLayer.querySelector('#queue-current-title .queue-current-title-text').textContent).toBe('Next');
+        expect(panel.queueLayer.querySelector('#queue-current-title .queue-current-title-text').textContent).toBe(
+            'Next'
+        );
         const movedRowAnimationIndex = rowAnimations.mock.contexts.findIndex((element) =>
             element.matches('.queue-track-row')
         );
@@ -875,7 +897,12 @@ describe('Now Playing panel interactions', () => {
         async ({ mode, insertionIndex, expectedMovingRows, duplicate }) => {
             const { NowPlayingPanel } = await import('./now-playing-panel.js');
             const deps = dependencies();
-            const current = { id: 'current', title: 'Current', artist: { name: 'Artist' }, album: { cover: '/current.jpg' } };
+            const current = {
+                id: 'current',
+                title: 'Current',
+                artist: { name: 'Artist' },
+                album: { cover: '/current.jpg' },
+            };
             const next = { id: 'next', title: 'Next', artist: { name: 'Artist' }, album: { cover: '/next.jpg' } };
             const after = { id: 'after', title: 'After', artist: { name: 'Artist' }, album: { cover: '/after.jpg' } };
             const added = {
@@ -944,12 +971,10 @@ describe('Now Playing panel interactions', () => {
             const movedRows = ownRowAnimations();
             expect(movedRows).toHaveLength(expectedMovingRows + 1);
             await panel.render({ preserveScroll: true });
-            expect([...panel.queueLayer.querySelectorAll('.queue-track-row')].map((row) => row.dataset.trackId)).toEqual(
-                rows.map((row) => row.dataset.trackId)
-            );
-            expect(ownRowAnimations()).toHaveLength(
-                expectedMovingRows + 1
-            );
+            expect(
+                [...panel.queueLayer.querySelectorAll('.queue-track-row')].map((row) => row.dataset.trackId)
+            ).toEqual(rows.map((row) => row.dataset.trackId));
+            expect(ownRowAnimations()).toHaveLength(expectedMovingRows + 1);
             panel.destroy();
             rowAnimations.mockRestore();
             getBoundingClientRect.mockRestore();

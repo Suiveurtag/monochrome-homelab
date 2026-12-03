@@ -25,8 +25,10 @@
     padding: 16px;
     background: #010402;
     color: var(--debug-green);
+
     /* styles.css forces every element to var(--font-family) with !important. */
     --font-family: ui-monospace, monospace;
+
     animation: admin-debug-flash 0.5s ease-out both;
 }
 
@@ -245,6 +247,7 @@
     0% {
         background: #bbf7d0;
     }
+
     100% {
         background: #010402;
     }
@@ -256,10 +259,12 @@
         transform: scale(1, 0.004);
         filter: brightness(4);
     }
+
     50% {
         opacity: 1;
         transform: scale(1, 0.004);
     }
+
     100% {
         transform: none;
         filter: none;
@@ -270,10 +275,12 @@
     0% {
         transform: none;
     }
+
     60% {
         transform: scale(1, 0.004);
         filter: brightness(4);
     }
+
     100% {
         opacity: 0;
         transform: scale(0, 0.004);
@@ -292,14 +299,17 @@
         transform: none;
         filter: none;
     }
+
     25% {
         transform: translate(-6px, 2px) skewX(6deg);
         filter: hue-rotate(60deg) brightness(1.6);
     }
+
     50% {
         transform: translate(5px, -3px) skewX(-4deg);
         clip-path: inset(10% 0 30% 0);
     }
+
     75% {
         transform: translate(-2px, 1px);
         filter: brightness(2.2);
@@ -311,6 +321,7 @@
         opacity: 0;
         clip-path: inset(0 100% 0 0);
     }
+
     100% {
         opacity: 1;
         clip-path: inset(0 0 0 0);

@@ -106,7 +106,8 @@ export function createNextUp(root) {
                 if (isShown) hide();
                 // Loaded while hidden, so the cover is ready by the time it shows, and never
                 // swapped during the exit.
-                else if (next && next.id !== shownId && performance.now() - hiddenAt >= EXIT_MS) setContent(next, false);
+                else if (next && next.id !== shownId && performance.now() - hiddenAt >= EXIT_MS)
+                    setContent(next, false);
                 return;
             }
             // The queue changed while it shows: the new track crossfades over the old.
