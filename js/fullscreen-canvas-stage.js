@@ -19,7 +19,7 @@ const AMBIENT_WIDTH = 80;
 const AMBIENT_INTERVAL_MS = 1000 / 30;
 // Same grade as the Kawarp background, so lyrics contrast is unchanged.
 const AMBIENT_FILTER = 'blur(5px) saturate(2.5) brightness(0.65)';
-// The feather reaches this share of the media column into the lyrics.
+// The feather is this share of the NowBar width (--StageFeather in CanvasImmersive.css).
 const FEATHER = 0.45;
 // A canvas that has not produced a frame by then is treated as failed.
 const FIRST_FRAME_TIMEOUT_MS = 8000;
@@ -170,19 +170,28 @@ export class FullscreenCanvasStage {
         const hostRect = this.host.getBoundingClientRect();
         if (column && hostRect.width) {
             const rect = column.getBoundingClientRect();
-            const feather = Math.round(rect.width * FEATHER);
+            // Spicy's geometry (CanvasImmersive.css + ContentBox.css): the stage is sized off the page,
+            // not the cover, so the crop of the video doesn't change with the cover size or UI scale.
+            // --NowBarWidth = min(30cqw, 52cqh) × 1.1, --StageFeather = 0.45 × that, and the side stage
+            // runs from the screen edge over --NowBarLeftSpacing (50cqw − 1.25 × width) + the NowBar.
+            const nowBar = Math.min(hostRect.width * 0.3, hostRect.height * 0.52) * 1.1;
+            const feather = Math.round(nowBar * FEATHER);
             const centered = this.isCentered();
             let left;
             let width;
             if (centered) {
-                left = rect.left - hostRect.left - feather;
-                width = rect.width + feather * 2;
-            } else if (this.getSide() === 'right') {
-                left = rect.left - hostRect.left - feather;
-                width = hostRect.right - rect.left + feather;
+                width = nowBar + feather * 2;
+                left = rect.left - hostRect.left + rect.width / 2 - width / 2;
             } else {
-                left = 0;
-                width = rect.right - hostRect.left + feather;
+                const spicyWidth = hostRect.width / 2 - nowBar * 1.25 + nowBar + feather;
+                if (this.getSide() === 'right') {
+                    // Never narrower than the column itself, should a large cover push past it.
+                    width = Math.max(spicyWidth, hostRect.right - rect.left + feather);
+                    left = hostRect.width - width;
+                } else {
+                    width = Math.max(spicyWidth, rect.right - hostRect.left + feather);
+                    left = 0;
+                }
             }
             this.stage.style.setProperty('--fsp-stage-feather', `${feather}px`);
             this.stage.style.left = `${Math.round(left)}px`;
