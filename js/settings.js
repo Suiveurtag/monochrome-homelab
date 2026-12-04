@@ -1,4 +1,6 @@
 //js/settings
+import { getCrossfadeGains } from './crossfade-curves.js';
+import { setFilledRangeValue } from './range-fill.js';
 import {
     themeManager,
     lastFMStorage,
@@ -588,7 +590,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
 
     if (scrobblePercentageSlider && scrobblePercentageInput) {
         const percentage = lastFMStorage.getScrobblePercentage();
-        scrobblePercentageSlider.value = percentage;
+        setFilledRangeValue(scrobblePercentageSlider, percentage);
         scrobblePercentageInput.value = percentage;
 
         scrobblePercentageSlider.addEventListener('input', (e) => {
@@ -600,7 +602,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
         scrobblePercentageInput.addEventListener('change', (e) => {
             let newPercentage = parseInt(e.target.value, 10);
             newPercentage = Math.max(1, Math.min(100, newPercentage || 75));
-            scrobblePercentageSlider.value = newPercentage;
+            setFilledRangeValue(scrobblePercentageSlider, newPercentage);
             scrobblePercentageInput.value = newPercentage;
             lastFMStorage.setScrobblePercentage(newPercentage);
         });
@@ -608,7 +610,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
         scrobblePercentageInput.addEventListener('input', (e) => {
             let newPercentage = parseInt(e.target.value, 10);
             if (!isNaN(newPercentage) && newPercentage >= 1 && newPercentage <= 100) {
-                scrobblePercentageSlider.value = newPercentage;
+                setFilledRangeValue(scrobblePercentageSlider, newPercentage);
                 lastFMStorage.setScrobblePercentage(newPercentage);
             }
         });
@@ -1268,32 +1270,48 @@ export async function initializeSettings(scrobbler, player, api, ui) {
     const crossfadeToggle = document.getElementById('crossfade-toggle');
     const crossfadeDuration = document.getElementById('crossfade-duration');
     const crossfadeDurationValue = document.getElementById('crossfade-duration-value');
+    const crossfadeCurve = document.getElementById('crossfade-curve');
+    const crossfadeManual = document.getElementById('crossfade-manual');
+    const crossfadeAuto = document.getElementById('crossfade-auto');
+    const crossfadeGraph = document.getElementById('crossfade-graph');
+    const formatSeconds = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
     const updateCrossfadeUI = () => {
         const enabled = crossfadeSettings.isEnabled();
         const duration = crossfadeSettings.getDuration();
+        const curve = crossfadeSettings.getCurve();
         if (crossfadeToggle) crossfadeToggle.checked = enabled;
-        if (crossfadeDuration) {
-            crossfadeDuration.value = duration;
-            crossfadeDuration.disabled = !enabled;
+        if (crossfadeDuration) setFilledRangeValue(crossfadeDuration, duration);
+        if (crossfadeCurve) crossfadeCurve.value = curve;
+        if (crossfadeManual) crossfadeManual.checked = crossfadeSettings.isManualEnabled();
+        if (crossfadeAuto) crossfadeAuto.checked = crossfadeSettings.isAutoEnabled();
+
+        for (const control of [crossfadeCurve, crossfadeDuration, crossfadeManual, crossfadeAuto]) {
+            if (control) control.disabled = !enabled;
         }
         if (crossfadeDurationValue) {
             crossfadeDurationValue.textContent = `${duration} s`;
             crossfadeDurationValue.classList.toggle('is-disabled', !enabled);
         }
+        crossfadeGraph?.classList.toggle('is-disabled', !enabled);
+        crossfadeGraph?.querySelectorAll('.settings-crossfade-time span').forEach((tick, index) => {
+            tick.textContent = `${formatSeconds.format(duration * index / 4)} s`;
+        });
+        for (const direction of ['outgoing', 'incoming']) {
+            const path = Array.from({ length: 65 }, (_, index) => {
+                const t = index / 64;
+                const y = 122 - 120 * getCrossfadeGains(curve, t)[direction];
+                return `${index === 0 ? 'M' : 'L'}${(400 * t).toFixed(2)} ${y.toFixed(2)}`;
+            }).join(' ');
+            document.getElementById(`crossfade-${direction}`)?.setAttribute('d', path);
+        }
     };
 
-    if (crossfadeToggle) {
-        crossfadeToggle.addEventListener('change', (e) => {
-            crossfadeSettings.setEnabled(e.target.checked);
-            updateCrossfadeUI();
-        });
-    }
-    if (crossfadeDuration) {
-        crossfadeDuration.addEventListener('input', (e) => {
-            const duration = crossfadeSettings.setDuration(e.target.value);
-            if (crossfadeDurationValue) crossfadeDurationValue.textContent = `${duration} s`;
-        });
-    }
+    crossfadeToggle?.addEventListener('change', () => crossfadeSettings.setEnabled(crossfadeToggle.checked));
+    crossfadeCurve?.addEventListener('change', () => crossfadeSettings.setCurve(crossfadeCurve.value));
+    crossfadeDuration?.addEventListener('input', () => crossfadeSettings.setDuration(crossfadeDuration.value));
+    crossfadeManual?.addEventListener('change', () => crossfadeSettings.setManualEnabled(crossfadeManual.checked));
+    crossfadeAuto?.addEventListener('change', () => crossfadeSettings.setAutoEnabled(crossfadeAuto.checked));
+    window.addEventListener('crossfade-settings-changed', updateCrossfadeUI);
     updateCrossfadeUI();
 
     // ReplayGain Settings
@@ -1454,7 +1472,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
             playbackSpeedInput.value = validSpeed;
             // Only update slider if value is within slider range
             if (validSpeed >= 0.25 && validSpeed <= 4.0) {
-                playbackSpeedSlider.value = validSpeed;
+                setFilledRangeValue(playbackSpeedSlider, validSpeed);
             }
             return validSpeed;
         };
@@ -1474,7 +1492,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
             const speed = parseFloat(e.target.value);
             if (!isNaN(speed) && speed >= 0.01 && speed <= 100) {
                 if (speed >= 0.25 && speed <= 4.0) {
-                    playbackSpeedSlider.value = speed;
+                    setFilledRangeValue(playbackSpeedSlider, speed);
                 }
                 audioEffectsSettings.setSpeed(speed);
                 player.setPlaybackSpeed(speed);
@@ -2653,7 +2671,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
             // Pass skipPreamp=true when auto preamp is off so the engine doesn't override manual preamp
             audioContextManager.applyAutoEQBands(bands, !autoPreampEnabled);
             currentPreamp = equalizerSettings.getPreamp();
-            if (eqPreampSlider) eqPreampSlider.value = currentPreamp;
+            if (eqPreampSlider) setFilledRangeValue(eqPreampSlider, currentPreamp);
             if (autoeqPreampValue) autoeqPreampValue.textContent = `${currentPreamp} dB`;
         }
     };
@@ -4128,7 +4146,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
                     currentPreamp = autoPreamp;
                     equalizerSettings.setPreamp(autoPreamp);
                     if (audioContextManager.setPreamp) audioContextManager.setPreamp(autoPreamp);
-                    if (eqPreampSlider) eqPreampSlider.value = autoPreamp;
+                    if (eqPreampSlider) setFilledRangeValue(eqPreampSlider, autoPreamp);
                     if (autoeqPreampValue) autoeqPreampValue.textContent = `${autoPreamp} dB`;
                 }
             } else {
@@ -4136,7 +4154,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
                 currentPreamp = 0;
                 equalizerSettings.setPreamp(0);
                 if (audioContextManager.setPreamp) audioContextManager.setPreamp(0);
-                if (eqPreampSlider) eqPreampSlider.value = 0;
+                if (eqPreampSlider) setFilledRangeValue(eqPreampSlider, 0);
                 if (autoeqPreampValue) autoeqPreampValue.textContent = '0 dB';
             }
         });
@@ -4146,7 +4164,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
     // Preamp Slider
     // ========================================
     if (eqPreampSlider) {
-        eqPreampSlider.value = currentPreamp;
+        setFilledRangeValue(eqPreampSlider, currentPreamp);
         if (autoeqPreampValue) autoeqPreampValue.textContent = `${currentPreamp} dB`;
 
         eqPreampSlider.addEventListener('input', () => {
@@ -4741,7 +4759,7 @@ export async function initializeSettings(scrobbler, player, api, ui) {
                     parametricBands = bands;
                     applyBandsToAudio(parametricBands);
                     equalizerSettings.setPreamp(preamp);
-                    if (eqPreampSlider) eqPreampSlider.value = preamp;
+                    if (eqPreampSlider) setFilledRangeValue(eqPreampSlider, preamp);
                     if (autoeqPreampValue) autoeqPreampValue.textContent = `${preamp} dB`;
                     renderBandControls(parametricBands);
                     computeCorrectedCurve();
@@ -7101,7 +7119,7 @@ function initializeFontSettings() {
     // Helper function to update both controls
     const updateFontSizeControls = (size) => {
         const validSize = Math.max(50, Math.min(200, parseInt(size, 10) || 100));
-        if (fontSizeSlider) fontSizeSlider.value = validSize;
+        if (fontSizeSlider) setFilledRangeValue(fontSizeSlider, validSize);
         if (fontSizeInput) fontSizeInput.value = validSize;
         return validSize;
     };
@@ -7133,7 +7151,7 @@ function initializeFontSettings() {
         fontSizeInput.addEventListener('input', () => {
             let size = parseInt(fontSizeInput.value, 10);
             if (!isNaN(size) && size >= 50 && size <= 200) {
-                if (fontSizeSlider) fontSizeSlider.value = size;
+                if (fontSizeSlider) setFilledRangeValue(fontSizeSlider, size);
                 fontSettings.setFontSize(size);
             }
         });

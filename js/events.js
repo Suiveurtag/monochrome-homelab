@@ -1445,7 +1445,7 @@ export async function initializePlayerEvents(player, _audioPlayer, scrobbler, ui
             listeningTracker.forceFlush();
             _previousTrackId = null;
             if (player.consumeSleepTimerAtTrackEnd()) return;
-            void player.playNext(0, { preserveGestureToken: true });
+            void player.playNext(0, { preserveGestureToken: true, manual: false });
         });
 
         element.addEventListener('seeking', () => {

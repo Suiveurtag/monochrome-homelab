@@ -5,6 +5,7 @@
 // existing handlers in settings.js keep working untouched.
 
 import { settingsUiState } from './storage.js';
+import { syncRangeFill } from './range-fill.js';
 import '../settings.css';
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -739,13 +740,7 @@ function buildQualityCards(select, details) {
 function setupRange(input) {
     if (input.dataset.fill) return;
     input.dataset.fill = 'true';
-    const sync = () => {
-        const min = Number(input.min || 0);
-        const max = Number(input.max || 100);
-        const value = Number(input.value);
-        const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
-        input.style.setProperty('--fill', `${Math.min(100, Math.max(0, pct))}%`);
-    };
+    const sync = () => syncRangeFill(input);
     input.addEventListener('input', sync);
     input.addEventListener('change', sync);
     registerSync(input, sync);

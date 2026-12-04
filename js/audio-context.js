@@ -2,6 +2,7 @@
 // Shared Audio Context Manager - handles EQ and provides context for visualizer
 // Supports 3-32 parametric EQ bands
 
+import { getCrossfadeGains } from './crossfade-curves.js';
 import { isIos } from './platform-detection.js';
 import { equalizerSettings, monoAudioSettings, binauralDspSettings } from './storage.js';
 import { BinauralDSP } from './binaural-dsp.js';
@@ -611,7 +612,7 @@ class AudioContextManager {
         return true;
     }
 
-    startCrossfade(outgoingElement, incomingElement, durationSeconds) {
+    startCrossfade(outgoingElement, incomingElement, durationSeconds, curve) {
         const outgoingGain = this.sourceGains.get(outgoingElement)?.gain;
         const incomingGain = this.sourceGains.get(incomingElement)?.gain;
         if (!this.audioContext || !outgoingGain || !incomingGain) return false;
@@ -620,19 +621,19 @@ class AudioContextManager {
         this.crossfadePreparedElements = null;
         const now = this.audioContext.currentTime;
         const duration = Math.max(0.05, Math.min(12, Number(durationSeconds) || 0));
-        const steps = 64;
-        const fadeOut = new Float32Array(steps);
-        const fadeIn = new Float32Array(steps);
-        for (let index = 0; index < steps; index++) {
-            const progress = index / (steps - 1);
-            fadeOut[index] = Math.cos(progress * Math.PI * 0.5);
-            fadeIn[index] = Math.sin(progress * Math.PI * 0.5);
-        }
-
+        // Linear segments sample the same envelope as the settings preview.
+        // Unlike a value-curve event, ramps can be cancelled midway through a rapid skip.
         outgoingGain.cancelScheduledValues(now);
         incomingGain.cancelScheduledValues(now);
-        outgoingGain.setValueCurveAtTime(fadeOut, now, duration);
-        incomingGain.setValueCurveAtTime(fadeIn, now, duration);
+        outgoingGain.setValueAtTime(1, now);
+        incomingGain.setValueAtTime(0, now);
+        const steps = 64;
+        for (let index = 1; index <= steps; index++) {
+            const progress = index / steps;
+            const { outgoing, incoming } = getCrossfadeGains(curve, progress);
+            outgoingGain.linearRampToValueAtTime(outgoing, now + duration * progress);
+            incomingGain.linearRampToValueAtTime(incoming, now + duration * progress);
+        }
         this.crossfadeElements = { outgoingElement, incomingElement };
         this.crossfadeCleanupTimer = window.setTimeout(() => this.finishCrossfade(), duration * 1000 + 50);
         return true;

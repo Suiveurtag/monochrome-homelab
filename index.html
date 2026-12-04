@@ -5326,13 +5326,42 @@
                                                 <div class="setting-item">
                                                     <div class="info">
                                                         <span class="label">Crossfade</span>
-                                                        <span class="description">Overlap the end of a song with the next one</span>
+                                                        <span class="description">Overlap two songs for a smoother transition</span>
                                                     </div>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="crossfade-toggle" />
+                                                        <input type="checkbox" id="crossfade-toggle" aria-label="Crossfade" />
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
+                                                <div class="setting-item">
+                                                    <div class="info">
+                                                        <label class="label" for="crossfade-curve">Fade curve</label>
+                                                        <span class="description">How volume changes across the overlap</span>
+                                                    </div>
+                                                    <select id="crossfade-curve" disabled>
+                                                        <option value="smooth-s">Smooth S-curve</option>
+                                                        <option value="equal-power">Equal power</option>
+                                                        <option value="subtle-hold">Subtle hold</option>
+                                                        <option value="gentle-ease">Gentle ease</option>
+                                                    </select>
+                                                </div>
+                                                <figure class="settings-crossfade-graph" id="crossfade-graph">
+                                                    <figcaption class="settings-crossfade-legend">
+                                                        <span class="crossfade-outgoing">Outgoing</span>
+                                                        <span class="crossfade-incoming">Incoming</span>
+                                                    </figcaption>
+                                                    <div class="settings-crossfade-plot" aria-hidden="true">
+                                                        <div class="settings-crossfade-levels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+                                                        <svg viewBox="0 0 400 124" preserveAspectRatio="none">
+                                                            <path class="settings-crossfade-grid" d="M0 2H400 M0 32H400 M0 62H400 M0 92H400 M0 122H400" />
+                                                            <path id="crossfade-outgoing" class="crossfade-outgoing" />
+                                                            <path id="crossfade-incoming" class="crossfade-incoming" />
+                                                        </svg>
+                                                        <div class="settings-crossfade-time">
+                                                            <span>0 s</span><span></span><span></span><span></span><span></span>
+                                                        </div>
+                                                    </div>
+                                                </figure>
                                                 <div class="setting-item">
                                                     <div class="info">
                                                         <span class="label">Crossfade duration</span>
@@ -5345,11 +5374,32 @@
                                                             min="1"
                                                             max="12"
                                                             step="1"
-                                                            value="5"
+                                                            value="3"
                                                             aria-label="Crossfade duration"
+                                                            disabled
                                                         />
-                                                        <output id="crossfade-duration-value" for="crossfade-duration">5 s</output>
+                                                        <output id="crossfade-duration-value" for="crossfade-duration">3 s</output>
                                                     </div>
+                                                </div>
+                                                <div class="setting-item">
+                                                    <div class="info">
+                                                        <span class="label">Crossfade on manual skip</span>
+                                                        <span class="description">Blend when you skip or pick another song</span>
+                                                    </div>
+                                                    <label class="toggle-switch">
+                                                        <input type="checkbox" id="crossfade-manual" aria-label="Crossfade on manual skip" disabled />
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                </div>
+                                                <div class="setting-item">
+                                                    <div class="info">
+                                                        <span class="label">Crossfade on auto-advance</span>
+                                                        <span class="description">Blend when a song ends naturally</span>
+                                                    </div>
+                                                    <label class="toggle-switch">
+                                                        <input type="checkbox" id="crossfade-auto" aria-label="Crossfade on auto-advance" checked disabled />
+                                                        <span class="slider"></span>
+                                                    </label>
                                                 </div>
                                             </div>
                                         </section>

@@ -1,4 +1,5 @@
 //storage.js
+import { CROSSFADE_CURVES, DEFAULT_CROSSFADE_CURVE } from './crossfade-curves.js';
 
 
 export const apiSettings = {
@@ -494,7 +495,10 @@ export const gaplessPlaybackSettings = {
 export const crossfadeSettings = {
     ENABLED_STORAGE_KEY: 'crossfade-enabled',
     DURATION_STORAGE_KEY: 'crossfade-duration',
-    DEFAULT_DURATION: 5,
+    CURVE_STORAGE_KEY: 'crossfade-curve',
+    MANUAL_STORAGE_KEY: 'crossfade-manual',
+    AUTO_STORAGE_KEY: 'crossfade-auto',
+    DEFAULT_DURATION: 3,
     MAX_DURATION: 12,
 
     isEnabled() {
@@ -506,7 +510,45 @@ export const crossfadeSettings = {
     },
 
     setEnabled(enabled) {
-        localStorage.setItem(this.ENABLED_STORAGE_KEY, enabled ? 'true' : 'false');
+        this._set(this.ENABLED_STORAGE_KEY, String(enabled));
+    },
+
+    isManualEnabled() {
+        return this._get(this.MANUAL_STORAGE_KEY) === 'true';
+    },
+
+    setManualEnabled(enabled) {
+        this._set(this.MANUAL_STORAGE_KEY, String(enabled));
+    },
+
+    isAutoEnabled() {
+        return this._get(this.AUTO_STORAGE_KEY) !== 'false';
+    },
+
+    setAutoEnabled(enabled) {
+        this._set(this.AUTO_STORAGE_KEY, String(enabled));
+    },
+
+    getCurve() {
+        const curve = this._get(this.CURVE_STORAGE_KEY);
+        return Object.hasOwn(CROSSFADE_CURVES, curve) ? curve : DEFAULT_CROSSFADE_CURVE;
+    },
+
+    setCurve(curve) {
+        this._set(this.CURVE_STORAGE_KEY, Object.hasOwn(CROSSFADE_CURVES, curve) ? curve : DEFAULT_CROSSFADE_CURVE);
+    },
+
+    _get(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch {
+            return null;
+        }
+    },
+
+    _set(key, value) {
+        localStorage.setItem(key, value);
+        window.dispatchEvent(new Event('crossfade-settings-changed'));
     },
 
     getDuration() {
@@ -525,7 +567,7 @@ export const crossfadeSettings = {
             1,
             Math.min(this.MAX_DURATION, Number.parseFloat(duration) || this.DEFAULT_DURATION)
         );
-        localStorage.setItem(this.DURATION_STORAGE_KEY, String(safeDuration));
+        this._set(this.DURATION_STORAGE_KEY, String(safeDuration));
         return safeDuration;
     },
 };

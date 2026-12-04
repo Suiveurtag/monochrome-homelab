@@ -114,9 +114,23 @@ describe('storage.js', () => {
     });
 
     describe('crossfadeSettings', () => {
-        test('is disabled by default with a five second duration', () => {
+        test('defaults to the smooth S-curve over three seconds', () => {
             expect(crossfadeSettings.isEnabled()).toBe(false);
-            expect(crossfadeSettings.getDuration()).toBe(5);
+            expect(crossfadeSettings.getDuration()).toBe(3);
+            expect(crossfadeSettings.getCurve()).toBe('smooth-s');
+            expect(crossfadeSettings.isManualEnabled()).toBe(false);
+            expect(crossfadeSettings.isAutoEnabled()).toBe(true);
+        });
+
+        test('remembers the selected curve and each trigger independently', () => {
+            crossfadeSettings.setCurve('equal-power');
+            crossfadeSettings.setManualEnabled(true);
+            crossfadeSettings.setAutoEnabled(false);
+            expect(crossfadeSettings.getCurve()).toBe('equal-power');
+            expect(crossfadeSettings.isManualEnabled()).toBe(true);
+            expect(crossfadeSettings.isAutoEnabled()).toBe(false);
+            localStorage.setItem(crossfadeSettings.CURVE_STORAGE_KEY, 'invalid');
+            expect(crossfadeSettings.getCurve()).toBe('smooth-s');
         });
 
         test('persists its enabled state and clamps duration to twelve seconds', () => {

@@ -1690,7 +1690,7 @@ export class SocialManager {
                 href: `/track/${trackId}`,
             });
             this.player.enableAutoplay();
-            await this.player.playTrackFromQueue(Math.max(0, start));
+            await this.player.playTrackFromQueue(Math.max(0, start), 0, false, { manual: false });
             const element = this.player.activeElement;
             if (!element) return;
             const stopAtEnd = () => {
@@ -1722,7 +1722,7 @@ export class SocialManager {
                 href: `/track/${trackId}`,
             });
             this.player.enableAutoplay();
-            await this.player.playTrackFromQueue(Math.max(0, Number(start) || 0));
+            await this.player.playTrackFromQueue(Math.max(0, Number(start) || 0), 0, false, { manual: false });
         } catch (error) {
             console.warn('[Social] Playback failed:', error);
             playSharedItem('track', trackId);

@@ -1,5 +1,6 @@
 import { expect, test, describe, beforeEach, vi, afterEach } from 'vitest';
 import { Player } from '../player.js';
+import { audioContextManager } from '../audio-context.js';
 import { REPEAT_MODE } from '../utils.js';
 import { audioEffectsSettings, crossfadeSettings, gaplessPlaybackSettings } from '../storage.js';
 
@@ -67,6 +68,9 @@ vi.mock('../storage.js', () => ({
     crossfadeSettings: {
         isEnabled: vi.fn(() => false),
         getDuration: vi.fn(() => 5),
+        isManualEnabled: vi.fn(() => false),
+        isAutoEnabled: vi.fn(() => true),
+        getCurve: vi.fn(() => 'smooth-s'),
     },
     sleepTimerSettings: {
         isFadeEnabled: vi.fn(() => true),
@@ -147,6 +151,10 @@ describe('Player', () => {
         };
 
         Player._instance = null;
+        crossfadeSettings.isEnabled.mockReturnValue(false);
+        crossfadeSettings.isManualEnabled.mockReturnValue(false);
+        crossfadeSettings.isAutoEnabled.mockReturnValue(true);
+        crossfadeSettings.getDuration.mockReturnValue(3);
     });
 
     afterEach(() => {
@@ -264,6 +272,48 @@ describe('Player', () => {
         expect(started).toBe(true);
         expect(player.safePlay).toHaveBeenCalledWith(standby);
         expect(standby.src).toBe('https://media.test/next.flac');
+    });
+
+    test('manual crossfade uses a second deck even without a preload', async () => {
+        const standby = document.getElementById('audio-player-gapless');
+        player = new Player(audioElement, api);
+        player.playbackSequence = 0;
+        player.currentTrack = { id: 'current' };
+        const target = { id: 'next', audioUrl: 'https://media.test/next.flac' };
+        player.queue = [player.currentTrack, target];
+        player.currentQueueIndex = 0;
+        Object.defineProperty(audioElement, 'paused', { configurable: true, value: false });
+        Object.defineProperty(audioElement, 'duration', { configurable: true, value: 100 });
+        Object.defineProperty(audioElement, 'currentTime', { configurable: true, value: 12 });
+        crossfadeSettings.isEnabled.mockReturnValue(true);
+        crossfadeSettings.isManualEnabled.mockReturnValue(true);
+        crossfadeSettings.isAutoEnabled.mockReturnValue(false);
+        crossfadeSettings.getDuration.mockReturnValue(3);
+        const prepareCrossfade = vi.spyOn(audioContextManager, 'prepareCrossfade').mockReturnValue(true);
+        const startCrossfade = vi.spyOn(audioContextManager, 'startCrossfade').mockReturnValue(true);
+        vi.spyOn(player, 'waitForCanPlayOrTimeout').mockResolvedValue(true);
+        vi.spyOn(player, 'safePlay').mockResolvedValue(true);
+
+        await player.playAtIndex(1);
+
+        expect(player.activeElement).toBe(standby);
+        expect(prepareCrossfade).toHaveBeenCalledWith(audioElement, standby);
+        expect(player.safePlay).toHaveBeenCalledWith(standby);
+        expect(startCrossfade).toHaveBeenCalledWith(audioElement, standby, 3, 'smooth-s');
+    });
+
+    test('manual crossfade skips same-track replay and respects its switch', () => {
+        player = new Player(audioElement, api);
+        player.currentTrack = { id: 'current' };
+        Object.defineProperty(audioElement, 'paused', { configurable: true, value: false });
+        Object.defineProperty(audioElement, 'duration', { configurable: true, value: 100 });
+        crossfadeSettings.isEnabled.mockReturnValue(true);
+        crossfadeSettings.isManualEnabled.mockReturnValue(false);
+        expect(player.getManualCrossfadeDeck({ id: 'next' }, audioElement)).toBe(null);
+        crossfadeSettings.isManualEnabled.mockReturnValue(true);
+        expect(player.getManualCrossfadeDeck({ id: 'current' }, audioElement)).toBe(null);
+        expect(player.getManualCrossfadeDeck({ id: 'video', type: 'video' }, audioElement)).toBe(null);
+        crossfadeSettings.isManualEnabled.mockReturnValue(false);
     });
 
     test('starts an enabled crossfade within the configured twelve second window', async () => {

@@ -134,7 +134,7 @@ export function setupSleepNightfall(player, { onExtend } = {}) {
         close();
         const el = player.activeElement;
         // "End of this track" stopped on an ended element: resuming means the next track, not a replay.
-        if (el?.ended) void player.playNext();
+        if (el?.ended) void player.playNext(0, { manual: false });
         else if (el?.paused) void player.handlePlayPause();
     };
 

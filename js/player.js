@@ -864,6 +864,51 @@ export class Player {
         return this.audioDecks.find((element) => element !== this.audio) || null;
     }
 
+    forgetPreloadedDeck(deck, keepTrackId) {
+        for (const [id, info] of this.preloadCache) {
+            if (id !== keepTrackId && info.preloader === deck) delete info.preloader;
+        }
+    }
+
+    getManualCrossfadeDeck(track, element) {
+        if (
+            !crossfadeSettings.isEnabled() ||
+            !crossfadeSettings.isManualEnabled() ||
+            !this.currentTrack ||
+            String(track.id) === String(this.currentTrack.id) ||
+            [track, this.currentTrack].some(
+                (item) => item.type === 'video' || item.isPodcast || String(item.id).startsWith('podcast_')
+            ) ||
+            !element ||
+            element.paused ||
+            element.ended ||
+            this.shakaInitialized || // The shared DASH decoder cannot play two tracks at once.
+            this.isRemotePlaybackActive()
+        ) {
+            return null;
+        }
+
+        const remaining = element.duration - element.currentTime;
+        return Number.isFinite(remaining) && remaining > 0.05 ? this.getStandbyAudioElement() : null;
+    }
+
+    startPreparedCrossfade(outgoing, incoming, duration) {
+        const remaining = (outgoing.duration - outgoing.currentTime) / (outgoing.playbackRate || 1);
+        if (
+            !crossfadeSettings.isEnabled() ||
+            outgoing.paused ||
+            remaining < 0.05 ||
+            !audioContextManager.startCrossfade(
+                outgoing,
+                incoming,
+                Number.isFinite(remaining) ? Math.min(duration, remaining) : duration,
+                crossfadeSettings.getCurve()
+            )
+        ) {
+            audioContextManager.cancelCrossfade();
+        }
+    }
+
     isRemotePlaybackActive() {
         return this.audio?.remote?.state === 'connected' || Boolean(this.audio?.webkitCurrentPlaybackTargetIsWireless);
     }
@@ -906,6 +951,7 @@ export class Player {
         }
 
         this.preloadAbortController = new AbortController();
+        const signal = this.preloadAbortController.signal;
         const currentQueue = this.shuffleActive ? this.shuffledQueue : this.queue;
         const tracksToPreload = [];
 
@@ -930,7 +976,7 @@ export class Player {
                           ? { url: track.audioUrl }
                           : await this.api.getStreamUrl(track.id, this.quality);
 
-                if (this.preloadAbortController.signal.aborted) break;
+                if (signal.aborted) break;
 
                 // Also preload ReplayGain legacy metadata if the fast manifest endpoint failed to provide it
                 if (track.type !== 'video' && !streamInfo.rgInfo) {
@@ -947,6 +993,7 @@ export class Player {
                     } catch (_e) {} // Fail silently
                 }
 
+                if (signal.aborted) break;
                 this.preloadCache.set(track.id, streamInfo);
                 const streamUrl = streamInfo.url;
 
@@ -995,7 +1042,7 @@ export class Player {
                                 // Ignore preload errors, will just load fresh
                             }
                         } else {
-                            fetch(streamUrl, { method: 'GET', signal: this.preloadAbortController.signal }).catch(
+                            fetch(streamUrl, { method: 'GET', signal }).catch(
                                 () => {}
                             );
                         }
@@ -1009,8 +1056,8 @@ export class Player {
                             !this.isRemotePlaybackActive()
                                 ? this.getStandbyAudioElement()
                                 : null;
-                        if (preloader) {
-                            preloader.pause();
+                        if (preloader?.paused) {
+                            this.forgetPreloadedDeck(preloader);
                             preloader.preload = this.isConstrainedConnection() ? 'metadata' : 'auto';
                             preloader.setAttribute('fetchpriority', 'low');
                             preloader.muted = this.audio.muted;
@@ -1170,12 +1217,7 @@ export class Player {
                 }
 
                 if (crossfadeDuration > 0) {
-                    const started = audioContextManager.startCrossfade(
-                        previousActiveElement,
-                        activeElement,
-                        crossfadeDuration
-                    );
-                    if (!started && !previousActiveElement.paused) previousActiveElement.pause();
+                    this.startPreparedCrossfade(previousActiveElement, activeElement, crossfadeDuration);
                 } else if (gaplessFrom && gaplessFrom !== activeElement && !gaplessFrom.paused) {
                     gaplessFrom.pause();
                 }
@@ -1323,6 +1365,7 @@ export class Player {
             crossfadeFrom = null,
             crossfadeDuration = 0,
             gaplessFrom = null,
+            manual = !isRetry && !crossfadeFrom && !gaplessFrom,
         } = options;
         if (!isRetry) {
             this.isFallbackRetry = false;
@@ -1338,19 +1381,20 @@ export class Player {
         if (!isRetry) this.prepareQualityForTrack(track);
         if (track.isUnavailable) {
             console.warn(`Attempted to play unavailable track: ${track.title}. Skipping...`);
-            await this.playNext();
+            await this.playNext(0, { manual: false });
             return;
         }
 
         if (contentBlockingSettings.shouldHideTrack(track)) {
             console.warn(`Attempted to play blocked track: ${track.title}. Skipping...`);
-            await this.playNext();
+            await this.playNext(0, { manual: false });
             return;
         }
 
         const previousActiveElement = this.activeElement;
+        const manualDeck = manual ? this.getManualCrossfadeDeck(track, previousActiveElement) : null;
         const shouldPreserveGestureToken =
-            preserveGestureToken && previousActiveElement === this.audio && track.type !== 'video';
+            (preserveGestureToken || manualDeck) && previousActiveElement === this.audio && track.type !== 'video';
 
         // Proactively fetch more artist tracks when the last track starts playing
         console.log('[playTrackFromQueue] Check for fetch:', {
@@ -1378,6 +1422,10 @@ export class Player {
             await this.saveQueueState(queueChange);
         }
 
+        if (this.playbackSequence !== currentSequence) return;
+        this.preloadAbortController?.abort();
+        // Finish a previous overlap before either of its decks can be repurposed.
+        audioContextManager.cancelCrossfade();
         this.currentTrack = track;
         window.dispatchEvent(new CustomEvent('player-track-changed', { detail: { track } }));
         this.setCompactPlayerAvailability(true);
@@ -1388,8 +1436,10 @@ export class Player {
             (gaplessPlaybackSettings.isEnabled() || crossfadeSettings.isEnabled()) &&
             !this.isRemotePlaybackActive() &&
             this.preloadCache.get(track.id)?.preloader;
-        if (preloadedAudioDeck) {
-            this.audio = preloadedAudioDeck;
+        const incomingDeck = preloadedAudioDeck || manualDeck;
+        if (incomingDeck) {
+            incomingDeck.muted = previousActiveElement.muted;
+            this.audio = incomingDeck;
         }
         const trackTitle = getTrackTitle(track);
         const artistName = getTrackArtists(track);
@@ -1419,9 +1469,8 @@ export class Player {
         const activeElement = isVideoTrack ? this.video : this.audio;
         const inactiveElement = isVideoTrack ? this.audio : this.video;
         const shouldCrossfade = Boolean(
-            crossfadeFrom &&
-            crossfadeFrom === previousActiveElement &&
-            preloadedAudioDeck === activeElement &&
+            (manualDeck || crossfadeFrom === previousActiveElement) &&
+            incomingDeck === activeElement &&
             activeElement !== previousActiveElement &&
             !isVideoTrack
         );
@@ -1432,22 +1481,21 @@ export class Player {
             activeElement !== previousActiveElement &&
             !isVideoTrack &&
             gaplessPlaybackSettings.isEnabled() &&
-            !crossfadeSettings.isEnabled()
+            !(crossfadeSettings.isEnabled() && crossfadeSettings.isAutoEnabled())
         );
         const finishGaplessHandoff = () => {
             if (shouldGapless && !previousActiveElement.paused) previousActiveElement.pause();
         };
+        let handoffStarted = false;
+        const fadeDuration = manualDeck ? crossfadeSettings.getDuration() : crossfadeDuration;
         const finishAudioHandoff = () => {
-            if (shouldCrossfade) {
-                const started = audioContextManager.startCrossfade(
-                    previousActiveElement,
-                    activeElement,
-                    crossfadeDuration
-                );
-                if (!started && !previousActiveElement.paused) previousActiveElement.pause();
-                return;
+            if (this.playbackSequence !== currentSequence) return;
+            if (crossfadePrepared) {
+                this.startPreparedCrossfade(previousActiveElement, activeElement, fadeDuration);
+                handoffStarted = true;
+            } else {
+                finishGaplessHandoff();
             }
-            finishGaplessHandoff();
         };
         if (this.hls) {
             this.hls.destroy();
@@ -1482,14 +1530,12 @@ export class Player {
             }
         }
 
+        this.forgetPreloadedDeck(activeElement, preloadedAudioDeck ? track.id : undefined);
         audioContextManager.changeSource(activeElement);
         const crossfadePrepared = shouldCrossfade
             ? audioContextManager.prepareCrossfade(previousActiveElement, activeElement)
             : false;
-        if (!crossfadePrepared) {
-            audioContextManager.cancelCrossfade();
-        }
-        if (preloadedAudioDeck && previousActiveElement !== activeElement && !crossfadePrepared && !shouldGapless) {
+        if (incomingDeck && previousActiveElement !== activeElement && !crossfadePrepared && !shouldGapless) {
             previousActiveElement.pause();
         }
 
@@ -1619,7 +1665,7 @@ export class Player {
                 if (!streamUrl) {
                     console.warn(`Podcast episode ${trackTitle} audio URL is missing. Skipping.`);
                     track.isUnavailable = true;
-                    await this.playNext();
+                    await this.playNext(0, { manual: false });
                     return;
                 }
 
@@ -1654,7 +1700,7 @@ export class Player {
                 if (!streamUrl) {
                     console.warn(`Track ${trackTitle} audio URL is missing. Skipping.`);
                     track.isUnavailable = true;
-                    await this.playNext();
+                    await this.playNext(0, { manual: false });
                     return;
                 }
 
@@ -1762,10 +1808,11 @@ export class Player {
                         currentSequence,
                         startTime,
                         recursiveCount,
-                        crossfadeDuration: crossfadePrepared ? crossfadeDuration : 0,
+                        crossfadeDuration: crossfadePrepared ? fadeDuration : 0,
                         gaplessFrom: shouldGapless ? previousActiveElement : null,
                     })
                 ) {
+                    handoffStarted = true; // The immediate path owns cleanup or its retry.
                     return;
                 }
 
@@ -1837,7 +1884,7 @@ export class Player {
 
                     // Instantly trigger playback rather than explicitly waiting for 'canplay'
                     // which delays the event loop and natively adds gap/latency
-                    await this.safePlay(activeElement);
+                    if (!(await this.safePlay(activeElement))) return;
                     finishAudioHandoff();
                 } else {
                     if (this.shakaInitialized) {
@@ -1886,6 +1933,10 @@ export class Player {
 
             console.error(`Could not play track: ${trackTitle}`, error);
             this.notifyPlaybackStatus('error', `Couldn’t play ${trackTitle}`, ['retry', 'lower-quality', 'skip']);
+        } finally {
+            if (crossfadePrepared && !handoffStarted && this.playbackSequence === currentSequence) {
+                audioContextManager.cancelCrossfade();
+            }
         }
     }
 
@@ -2002,8 +2053,10 @@ export class Player {
             this._crossfadeInFlight ||
             this.sleepTimer?.mode === 'track' ||
             !crossfadeSettings.isEnabled() ||
+            !crossfadeSettings.isAutoEnabled() ||
             element !== this.activeElement ||
-            this.currentTrack?.type === 'video' ||
+            !this.currentTrack ||
+            this.currentTrack.type === 'video' ||
             this.repeatMode === REPEAT_MODE.ONE ||
             this.isRemotePlaybackActive()
         ) {
@@ -2032,7 +2085,8 @@ export class Player {
         }
 
         this._crossfadeInFlight = true;
-        this._crossfadeOutgoingTrackId = this.currentTrack?.id ?? null;
+        const outgoingTrackId = String(this.currentTrack.id);
+        this._crossfadeOutgoingTrackId = outgoingTrackId;
         try {
             await this.playNext(0, {
                 preserveGestureToken: true,
@@ -2044,7 +2098,7 @@ export class Player {
             this._crossfadeInFlight = false;
             window.setTimeout(
                 () => {
-                    this._crossfadeOutgoingTrackId = null;
+                    if (this._crossfadeOutgoingTrackId === outgoingTrackId) this._crossfadeOutgoingTrackId = null;
                 },
                 duration * 1000 + 250
             );
@@ -2057,7 +2111,7 @@ export class Player {
             this._gaplessInFlight ||
             this.sleepTimer?.mode === 'track' ||
             !gaplessPlaybackSettings.isEnabled() ||
-            crossfadeSettings.isEnabled() ||
+            (crossfadeSettings.isEnabled() && crossfadeSettings.isAutoEnabled()) ||
             element !== this.activeElement ||
             this.currentTrack?.type === 'video' ||
             this.repeatMode === REPEAT_MODE.ONE ||
@@ -2343,7 +2397,7 @@ export class Player {
 
     async pauseWithFade(element = this.activeElement) {
         if (element.paused) return;
-        audioContextManager.finishCrossfade();
+        audioContextManager.cancelCrossfade();
         await audioContextManager.fadePlaybackOut(170);
         if (!element.paused) element.pause();
         audioContextManager.resetPlaybackFade();
