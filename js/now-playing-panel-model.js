@@ -19,8 +19,11 @@ export function normalizeSourceContext(value) {
 export function resolveArtwork(track, api) {
     const albumArtwork = getTrackDisplayAlbum(track) || {};
     const canvas = getTrackPlayerCanvas(track);
+    // `videoCoverUrl` is the legacy field used by the self-hosted mapper for Canvas. It is
+    // already included in `canvas`, so treating it as motion artwork as well makes the
+    // `motionOnStage` setting hide the actual Canvas and leave only its cover visible.
     const motion = getSpicyLyricsSetting('motionArtwork') === 'true'
-        ? track?.animatedCover || (track?.useOriginalTrackAssets === false ? null : albumArtwork.videoCoverUrl || albumArtwork.animatedCover)
+        ? track?.animatedCover || (track?.useOriginalTrackAssets === false ? null : albumArtwork.animatedCover)
         : null;
     const preferred = getSpicyLyricsSetting('canvasPreference') === 'motion' ? motion || canvas : canvas || motion;
     const coverId = getTrackPlayerArtwork(track);

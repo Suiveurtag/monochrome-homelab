@@ -747,6 +747,24 @@ describe('Now Playing panel interactions', () => {
         panel.destroy();
     });
 
+    test('keeps a legacy album Canvas on the Canvas stage when motion artwork is disabled there', async () => {
+        const { NowPlayingPanel } = await import('./now-playing-panel.js');
+        localStorage.setItem('spicyLyrics.motionOnStage', 'false');
+        const panel = new NowPlayingPanel(dependencies());
+        await waitForPanel(panel);
+        panel.currentTrack = {
+            id: 'legacy-album-canvas',
+            title: 'Canvas',
+            album: { cover: '/cover.jpg', videoCoverUrl: '/canvas.mp4' },
+        };
+
+        await panel.render({});
+
+        expect(panel.content.querySelector('.now-playing-panel-media')).toBeInstanceOf(HTMLButtonElement);
+        expect(panel.canvasMedia?.classList.contains('now-playing-panel-canvas')).toBe(true);
+        panel.destroy();
+    });
+
     test('fades the previous artwork over the next track instead of blanking it', async () => {
         const { NowPlayingPanel } = await import('./now-playing-panel.js');
         const panel = new NowPlayingPanel(dependencies());
