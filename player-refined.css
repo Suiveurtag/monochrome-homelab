@@ -3401,141 +3401,99 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     }
 }
 
-/* Lyrics preview above the seek bar while scrubbing.
-   The sweep of ink across each word is the one gesture this panel owns; the frame stays quiet. */
+/* Lyrics preview while scrubbing. It has no surface of its own: the line takes the place of the
+   transport buttons inside the player bar, which are out of reach during a drag anyway. */
+.now-playing-bar .player-controls .buttons {
+    transition:
+        opacity 200ms ease,
+        filter 200ms ease,
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Buttons and line trade places in depth, through the same blur, rather than sliding past each other. */
+.now-playing-bar.is-previewing-lyrics .player-controls .buttons {
+    opacity: 0;
+    filter: blur(5px);
+    transform: scale(0.92);
+    transition:
+        opacity 130ms ease,
+        filter 130ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .scrub-lyrics {
     --scrub-ink: var(--foreground);
-    --scrub-ink-dim: color-mix(in srgb, var(--foreground) 50%, transparent);
+    --scrub-ink-dim: color-mix(in srgb, var(--foreground) 48%, transparent);
+    --scrub-feather: 9px;
+
     position: fixed;
     z-index: 2110;
-    left: 0;
-    bottom: 0;
-    --scrub-halo: color-mix(in srgb, var(--background) 82%, transparent);
-    box-sizing: border-box;
-    padding: 0.4rem 1.25rem;
     color: var(--scrub-ink);
     text-align: center;
     pointer-events: none;
+
+    /* Blurred lines dissolve inside the slot instead of spilling over the bar edge or the track. */
+    mask-image:
+        linear-gradient(transparent, #000 var(--scrub-feather), #000 calc(100% - var(--scrub-feather)), transparent),
+        linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-composite: intersect;
     visibility: hidden;
-    transform: translateY(10px) scale(0.97);
-    transform-origin: 50% 100%;
-    /* No opacity here: on the parent it would switch the fog's backdrop blur off mid-fade. */
-    transition:
-        transform 180ms var(--ease-out),
-        visibility 0s linear 180ms;
-}
-
-/* No card: a feathered fog of blur and tint that dissolves into whatever is behind. */
-.scrub-lyrics::before {
-    position: absolute;
-    z-index: -1;
-    inset: -2.4rem -4.5rem;
-    content: '';
-    background: color-mix(in srgb, var(--background) 80%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(1.1);
-    backdrop-filter: blur(22px) saturate(1.1);
-    /* Dense core under the text, then a long soft falloff so no edge reads as a box. */
-    -webkit-mask-image: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.55) 78%, transparent);
-    mask-image: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.55) 78%, transparent);
     opacity: 0;
-    transition: opacity 150ms ease;
-}
-
-:root[data-theme='cover'] .scrub-lyrics::before {
-    background: var(--now-playing-cover, var(--background)) center / cover no-repeat;
-    filter: blur(22px) brightness(0.6) saturate(1.1);
+    filter: blur(5px);
+    transform: scale(0.94);
+    transition:
+        opacity 130ms ease,
+        filter 130ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 180ms;
 }
 
 .scrub-lyrics.is-visible {
     visibility: visible;
-    transform: translateY(0) scale(1);
+    opacity: 1;
+    filter: none;
+    transform: none;
     transition:
-        transform 340ms cubic-bezier(0.22, 1.3, 0.36, 1),
+        opacity 200ms ease 50ms,
+        filter 200ms ease 50ms,
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 50ms,
         visibility 0s;
 }
 
-.scrub-lyrics.is-visible::before,
-.scrub-lyrics.is-visible .scrub-lyrics-reel {
-    opacity: 1;
-    transition-duration: 200ms;
-}
-
-.scrub-lyrics-reel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.2rem;
-    padding-block: 0.55rem;
-    /* Lines leaving the reel fade at its top and bottom edges instead of being cut. */
-    -webkit-mask-image: linear-gradient(transparent, #000 0.55rem, #000 calc(100% - 0.55rem), transparent);
-    mask-image: linear-gradient(transparent, #000 0.55rem, #000 calc(100% - 0.55rem), transparent);
-    opacity: 0;
-    transition: opacity 150ms ease;
-}
-
 .scrub-lyrics-row {
+    position: absolute;
+    inset: 0 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 0;
     font-family: var(--font-family-key, var(--font-family));
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
     letter-spacing: -0.015em;
-}
-
-/* The current line reserves two lines so the panel never jumps in height while scrubbing. */
-.scrub-lyrics-row[data-role='current'] {
-    min-height: 2.6em;
-}
-
-.scrub-lyrics-row.is-leaving {
-    position: absolute;
-    left: 0;
-    right: 0;
+    will-change: transform, opacity, filter;
 }
 
 .scrub-lyrics-text {
-    display: block;
-    max-width: 100%;
-    /* Halo in the page color keeps glyphs readable over busy artwork. */
-    filter: drop-shadow(0 0 0.3em var(--scrub-halo)) drop-shadow(0 0 0.08em var(--scrub-halo));
-    transition:
-        opacity 240ms ease,
-        transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-        color 240ms ease;
-}
-
-/* During a fast drag the role change (scale, color) must keep up with the reel. */
-.scrub-lyrics.is-racing .scrub-lyrics-text {
-    transition-duration: 120ms;
-}
-
-.scrub-lyrics-row:not([data-role='current']) .scrub-lyrics-text {
-    overflow: hidden;
-    color: var(--scrub-ink-dim);
-    text-overflow: ellipsis;
+    flex: 0 0 auto;
     white-space: nowrap;
-    transform: scale(0.74);
 }
 
-.scrub-lyrics-row[data-role='prev'] .scrub-lyrics-text {
-    transform-origin: 50% 100%;
+/* Set in JS when the line is wider than the slot: two smaller lines instead of a cut. */
+.scrub-lyrics-row.is-long {
+    font-size: 1rem;
+    line-height: 1.22;
 }
 
-.scrub-lyrics-row[data-role='next'] .scrub-lyrics-text {
-    transform-origin: 50% 0;
-}
-
-.scrub-lyrics-row[data-role='current'] .scrub-lyrics-text {
+.scrub-lyrics-row.is-long .scrub-lyrics-text {
     display: -webkit-box;
+    flex-shrink: 1;
+    min-width: 0;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    color: var(--scrub-ink);
     text-wrap: balance;
+    white-space: normal;
 }
 
 .scrub-lyrics-group {
@@ -3545,8 +3503,13 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 
 .scrub-lyrics-word {
     --p: 0;
+
     display: inline-block;
     transition: transform 220ms var(--ease-out);
+}
+
+.scrub-lyrics-word.is-singing {
+    transform: translateY(-0.07em);
 }
 
 .scrub-lyrics-word.is-background {
@@ -3555,7 +3518,7 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
 }
 
 /* Word-timed lyrics: ink sweeps across each syllable with a soft leading edge. */
-.scrub-lyrics[data-mode='word'] .scrub-lyrics-row[data-role='current'] .scrub-lyrics-word {
+.scrub-lyrics[data-mode='word'] .scrub-lyrics-word {
     padding-block: 0.08em;
     margin-block: -0.08em;
     color: transparent;
@@ -3568,21 +3531,13 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     background-clip: text;
 }
 
-.scrub-lyrics[data-mode='word'] .scrub-lyrics-row[data-role='current'] .scrub-lyrics-word.is-singing {
-    transform: translateY(-0.07em);
-}
-
 .scrub-lyrics-row.is-gap {
     gap: 0.5rem;
-    height: 1.3em;
-}
-
-.scrub-lyrics-row.is-gap[data-role='current'] {
-    height: 2.6em;
 }
 
 .scrub-lyrics-dot {
     --p: 0;
+
     width: 0.42rem;
     height: 0.42rem;
     border-radius: 50%;
@@ -3591,51 +3546,60 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     transform: scale(calc(0.7 + var(--p) * 0.3));
 }
 
-.scrub-lyrics-row.is-gap:not([data-role='current']) .scrub-lyrics-dot {
-    opacity: 0.18;
-    transform: scale(0.6);
-}
-
-@media (max-width: 768px) {
-    .scrub-lyrics {
-        padding-inline: 1rem;
-    }
-
-    .scrub-lyrics-row {
-        font-size: 1.05rem;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .scrub-lyrics,
-    .scrub-lyrics.is-visible {
+    .scrub-lyrics-word.is-singing,
+    .now-playing-bar.is-previewing-lyrics .player-controls .buttons {
+        filter: none;
         transform: none;
-        transition: visibility 0s linear 120ms;
     }
 
-    .scrub-lyrics.is-visible {
-        transition: none;
-    }
-
-    .scrub-lyrics::before,
-    .scrub-lyrics-reel,
-    .scrub-lyrics.is-visible::before,
-    .scrub-lyrics.is-visible .scrub-lyrics-reel {
-        transition-duration: 120ms;
-    }
-
-    .scrub-lyrics-text,
     .scrub-lyrics-word {
         transition: none;
     }
+}
 
-    .scrub-lyrics[data-mode='word'] .scrub-lyrics-row[data-role='current'] .scrub-lyrics-word.is-singing {
-        transform: none;
+/* The elapsed time beside the track already follows the drag; the bubble would cover the line. */
+@media (min-width: 481px) {
+    .now-playing-bar.is-previewing-lyrics .progress-track-shell .progress-hover-time {
+        opacity: 0;
     }
 }
 
-.scrub-lyrics-row.is-spacer {
-    visibility: hidden;
+/* Narrow bars: the transport slot is too small for a sentence, so the line takes the whole row. */
+@media (max-width: 768px) {
+    .now-playing-bar :is(.track-info, .volume-controls) {
+        transition: opacity 180ms ease;
+    }
+
+    .now-playing-bar.is-previewing-lyrics :is(.track-info, .volume-controls) {
+        opacity: 0;
+        transition-duration: 110ms;
+    }
+
+    .scrub-lyrics-row {
+        font-size: 1.1rem;
+    }
+
+    .scrub-lyrics-row.is-long {
+        font-size: 0.9rem;
+    }
+}
+
+/* The time bubble is the only clock at this width, so the line sits above it. */
+@media (max-width: 480px) {
+    .scrub-lyrics {
+        --scrub-feather: 3px;
+    }
+
+    .scrub-lyrics-row {
+        font-size: 1rem;
+    }
+
+    .scrub-lyrics-row.is-long {
+        font-size: 0.78rem;
+        line-height: 1.15;
+    }
 }
 
 /* Hi-Res unavailable for this source: drop the gold surface, keep the row plain. */

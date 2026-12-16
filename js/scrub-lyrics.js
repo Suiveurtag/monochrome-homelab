@@ -6,12 +6,25 @@ import { playerBarEffectsSettings } from './storage.js';
 const INTERLUDE_MIN_MS = 3500;
 // Clicks shorter than this never open the preview, only real drags do.
 const REVEAL_DELAY_MS = 140;
-const PANEL_GAP_PX = 46;
-const VIEWPORT_GUTTER_PX = 16;
-const REEL_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
-// Line changes closer together than this count as a fast drag.
-const RACING_INTERVAL_MS = 180;
-const RACING_IDLE_MS = 260;
+const SLOT_GUTTER_PX = 8;
+// Room around the text for its blur to dissolve in; the rows are inset by BLEED_X_PX in player-refined.css.
+const BLEED_X_PX = 14;
+const BLEED_Y_PX = 6;
+const NARROW_BAR_MAX_PX = 768;
+// Below this width the time bubble stays visible and needs room above the track.
+const TIME_BUBBLE_MAX_PX = 480;
+const TIME_BUBBLE_SPACE_PX = 28;
+// The line wheel is one spring chasing the current line, so fast drags and reversals keep their momentum.
+const WHEEL_RESPONSE_S = 0.3;
+const WHEEL_DAMPING = 0.86;
+// The wheel never trails further than this many lines behind the thumb.
+const WHEEL_MAX_LAG = 1.2;
+const WHEEL_MIN_PITCH_PX = 18;
+// Distance from the center, in lines, at which a row has fully dissolved.
+const ROW_REACH = 0.85;
+const ROW_BLUR_PX = 4;
+// Smooths the word ink between pointer events.
+const INK_LAG_MS = 45;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -53,13 +66,6 @@ function buildLineElement(item) {
     const element = document.createElement('div');
     element.className = 'scrub-lyrics-row';
 
-    // Empty slot before the first or after the last line keeps the reel height stable.
-    if (!item) {
-        element.classList.add('is-spacer');
-        element.textContent = '\u00a0';
-        return element;
-    }
-
     if (item.type === 'gap') {
         element.classList.add('is-gap');
         for (let index = 0; index < 3; index++) {
@@ -99,7 +105,7 @@ function buildLineElement(item) {
 }
 
 /**
- * Lyrics preview shown above the seek bar while it is dragged.
+ * Lyrics preview shown in place of the transport buttons while the seek bar is dragged.
  * Stays silent for tracks without time-synced lyrics.
  */
 export function createScrubLyrics({ anchor, getTrack }) {
@@ -109,25 +115,25 @@ export function createScrubLyrics({ anchor, getTrack }) {
     let kind = 'line';
 
     let panel = null;
-    let reel = null;
     let isActive = false;
     let isVisible = false;
     let revealTimer = 0;
     let frame = 0;
     let latestTimeSeconds = 0;
     let focus = null;
-    let lastRenderAt = 0;
-    let racingTimer = 0;
+    let wheelPosition = 0;
+    let wheelVelocity = 0;
+    let wheelPitch = WHEEL_MIN_PITCH_PX;
+    let inkTime = 0;
+    let lastFrameAt = 0;
     const rows = new Map();
+    const bar = anchor.closest('.now-playing-bar');
 
     const ensurePanel = () => {
         if (panel) return;
         panel = document.createElement('div');
         panel.className = 'scrub-lyrics';
         panel.setAttribute('aria-hidden', 'true');
-        reel = document.createElement('div');
-        reel.className = 'scrub-lyrics-reel';
-        panel.appendChild(reel);
         document.body.appendChild(panel);
     };
 
@@ -176,16 +182,26 @@ export function createScrubLyrics({ anchor, getTrack }) {
     };
 
     const place = () => {
-        const rect = anchor.getBoundingClientRect();
-        const width = Math.min(560, window.innerWidth - VIEWPORT_GUTTER_PX * 2);
-        const center = rect.left + rect.width / 2;
-        const left = Math.max(
-            VIEWPORT_GUTTER_PX,
-            Math.min(window.innerWidth - VIEWPORT_GUTTER_PX - width, center - width / 2)
-        );
-        panel.style.width = `${width}px`;
-        panel.style.left = `${left}px`;
-        panel.style.bottom = `${window.innerHeight - rect.top + PANEL_GAP_PX}px`;
+        const track = anchor.getBoundingClientRect();
+        const barRect = bar.getBoundingClientRect();
+        // Wide bars lend the column of the progress row, narrow ones their whole width.
+        const isNarrow = window.innerWidth <= NARROW_BAR_MAX_PX;
+        const column = isNarrow ? barRect : anchor.parentElement.getBoundingClientRect();
+        const inset = isNarrow ? SLOT_GUTTER_PX * 2 : 0;
+        const bubble = window.innerWidth <= TIME_BUBBLE_MAX_PX ? TIME_BUBBLE_SPACE_PX : 0;
+        const top = barRect.top + SLOT_GUTTER_PX;
+        panel.style.left = `${column.left + inset - BLEED_X_PX}px`;
+        panel.style.width = `${column.width - (inset - BLEED_X_PX) * 2}px`;
+        panel.style.top = `${top - BLEED_Y_PX}px`;
+        const height = track.top - SLOT_GUTTER_PX - bubble - top;
+        panel.style.height = `${height + BLEED_Y_PX * 2}px`;
+        wheelPitch = Math.max(WHEEL_MIN_PITCH_PX, height * 0.6);
+    };
+
+    const fitRow = (row) => {
+        row.classList.remove('is-long');
+        const text = row.querySelector('.scrub-lyrics-text');
+        row.classList.toggle('is-long', Boolean(text) && text.offsetWidth > row.clientWidth);
     };
 
     const timeMs = () => {
@@ -199,120 +215,88 @@ export function createScrubLyrics({ anchor, getTrack }) {
         return latestTimeSeconds * 1000 - offset;
     };
 
-    const ghostOut = (element, direction) => {
-        // Pin the ghost where it is drawn right now, mid-animation included.
-        const top = element.getBoundingClientRect().top - reel.getBoundingClientRect().top;
-        element.getAnimations().forEach((animation) => animation.cancel());
-        element.classList.add('is-leaving');
-        element.style.top = `${top}px`;
-        const animation = element.animate(
-            [
-                { opacity: 1, transform: 'translateY(0)' },
-                { opacity: 0, transform: `translateY(${direction * -12}px)` },
-            ],
-            { duration: 180, easing: 'ease-out', fill: 'forwards' }
-        );
-        animation.onfinish = () => element.remove();
-    };
-
-    const markRacing = () => {
-        panel.classList.add('is-racing');
-        window.clearTimeout(racingTimer);
-        racingTimer = window.setTimeout(() => panel?.classList.remove('is-racing'), RACING_IDLE_MS);
-    };
-
-    const renderReel = (nextFocus) => {
-        const now = performance.now();
-        const direction = focus == null ? 0 : Math.sign(nextFocus - focus);
-        const animate = isVisible && focus != null && !reduceMotion.matches;
-        // Fast drags change lines faster than the reel can settle: skip ghosts,
-        // snap leftovers away and use short moves so nothing trails behind.
-        const racing = animate && (now - lastRenderAt < RACING_INTERVAL_MS || Math.abs(nextFocus - focus) > 1);
-        lastRenderAt = now;
-        if (racing) {
-            markRacing();
-            reel.querySelectorAll('.scrub-lyrics-row.is-leaving').forEach((ghost) => ghost.remove());
-        }
-
-        const firstTops = new Map();
-        if (animate) rows.forEach((element, index) => firstTops.set(index, element.getBoundingClientRect().top));
-
-        const wanted = [nextFocus - 1, nextFocus, nextFocus + 1].filter(
-            (index) => index >= -1 && index <= items.length
-        );
-        rows.forEach((element, index) => {
-            if (wanted.includes(index)) return;
-            rows.delete(index);
-            if (animate && !racing) ghostOut(element, direction);
-            else element.remove();
-        });
-
-        wanted.forEach((index) => {
-            let element = rows.get(index);
-            const isNew = !element;
-            if (isNew) {
-                element = buildLineElement(items[index]);
-                rows.set(index, element);
-            } else if (animate) {
-                // Positions were measured with transforms applied, so restarting is seamless.
-                element.getAnimations().forEach((animation) => animation.cancel());
-            }
-            element.dataset.role = index < nextFocus ? 'prev' : index > nextFocus ? 'next' : 'current';
-            reel.insertBefore(element, reel.querySelector('.scrub-lyrics-row.is-leaving'));
-            if (!animate || !isNew) return;
-            element.animate(
-                [
-                    { opacity: 0, transform: `translateY(${direction * (racing ? 8 : 18)}px)` },
-                    { opacity: 1, transform: 'translateY(0)' },
-                ],
-                { duration: racing ? 140 : 300, easing: REEL_EASING }
-            );
-        });
-
-        if (animate) {
-            rows.forEach((element, index) => {
-                if (!firstTops.has(index)) return;
-                const delta = firstTops.get(index) - element.getBoundingClientRect().top;
-                if (Math.abs(delta) < 0.5) return;
-                element.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], {
-                    duration: racing ? 160 : 340,
-                    easing: REEL_EASING,
-                });
-            });
-        }
-        focus = nextFocus;
-    };
-
-    const paintProgress = (now) => {
-        const item = items[focus];
-        const element = rows.get(focus);
-        if (!item || !element) return;
-
+    const paintInk = (index) => {
+        const item = items[index];
+        const row = rows.get(index);
         if (item.type === 'gap') {
-            const progress = progressBetween(now, item.begin, item.end);
-            element.querySelectorAll('.scrub-lyrics-dot').forEach((dot, index) => {
-                dot.style.setProperty('--p', String(Math.max(0, Math.min(1, progress * 3 - index))));
+            const progress = progressBetween(inkTime, item.begin, item.end);
+            row.querySelectorAll('.scrub-lyrics-dot').forEach((dot, dotIndex) => {
+                dot.style.setProperty('--p', Math.max(0, Math.min(1, progress * 3 - dotIndex)).toFixed(3));
             });
             return;
         }
-
         const { words } = item.line;
         if (!words) return;
-        element.querySelectorAll('.scrub-lyrics-word').forEach((span, index) => {
-            const word = words[index];
-            const progress = progressBetween(now, word.begin, word.end);
+        row.querySelectorAll('.scrub-lyrics-word').forEach((span, wordIndex) => {
+            const progress = progressBetween(inkTime, words[wordIndex].begin, words[wordIndex].end);
             span.style.setProperty('--p', progress.toFixed(3));
             span.classList.toggle('is-singing', progress > 0 && progress < 1);
         });
     };
 
-    const paint = () => {
+    const paintRows = () => {
+        rows.forEach((row, index) => {
+            if (Math.abs(index - wheelPosition) < ROW_REACH) return;
+            row.remove();
+            rows.delete(index);
+        });
+        const first = Math.max(0, Math.ceil(wheelPosition - ROW_REACH));
+        const last = Math.min(items.length - 1, Math.floor(wheelPosition + ROW_REACH));
+        for (let index = first; index <= last; index++) {
+            const offset = index - wheelPosition;
+            const distance = Math.min(1, Math.abs(offset) / ROW_REACH);
+            let row = rows.get(index);
+            if (!row) {
+                row = buildLineElement(items[index]);
+                rows.set(index, row);
+                panel.appendChild(row);
+                fitRow(row);
+            }
+            row.style.opacity = (1 - distance).toFixed(3);
+            row.style.transform = `translateY(${(offset * wheelPitch).toFixed(2)}px) scale(${(1 - distance * 0.1).toFixed(4)})`;
+            row.style.filter = distance < 0.02 ? 'none' : `blur(${(distance * ROW_BLUR_PX).toFixed(2)}px)`;
+            paintInk(index);
+        }
+    };
+
+    const snap = () => {
+        wheelPosition = focus;
+        wheelVelocity = 0;
+        inkTime = timeMs();
+    };
+
+    const advance = (seconds) => {
+        wheelPosition = Math.max(focus - WHEEL_MAX_LAG, Math.min(focus + WHEEL_MAX_LAG, wheelPosition));
+        const frequency = (2 * Math.PI) / WHEEL_RESPONSE_S;
+        // Small fixed steps keep the spring stable when a frame is dropped.
+        const steps = Math.max(1, Math.ceil(seconds / 0.004));
+        const step = seconds / steps;
+        for (let index = 0; index < steps; index++) {
+            const pull = frequency * frequency * (focus - wheelPosition);
+            wheelVelocity += (pull - 2 * WHEEL_DAMPING * frequency * wheelVelocity) * step;
+            wheelPosition += wheelVelocity * step;
+        }
+        inkTime += (timeMs() - inkTime) * (1 - Math.exp((-seconds * 1000) / INK_LAG_MS));
+    };
+
+    const paint = (now) => {
         frame = 0;
-        if (!isVisible || !items) return;
-        const now = timeMs();
-        const nextFocus = findFocus(items, now);
-        if (nextFocus !== focus) renderReel(nextFocus);
-        paintProgress(now);
+        if (!items || focus == null) return;
+        // Once released, the wheel only finishes its move while the panel fades out.
+        if (isVisible) focus = findFocus(items, timeMs());
+        const seconds = lastFrameAt ? Math.min(0.05, (now - lastFrameAt) / 1000) : 1 / 60;
+        lastFrameAt = now;
+        if (reduceMotion.matches) snap();
+        else advance(seconds);
+
+        const isSettled =
+            Math.abs(focus - wheelPosition) < 0.002 &&
+            Math.abs(wheelVelocity) < 0.02 &&
+            Math.abs(timeMs() - inkTime) < 2;
+        if (isSettled) snap();
+        paintRows();
+        if (isSettled) lastFrameAt = 0;
+        else schedulePaint();
     };
 
     const schedulePaint = () => {
@@ -324,16 +308,18 @@ export function createScrubLyrics({ anchor, getTrack }) {
         revealTimer = 0;
         if (!isActive || !items) return;
         ensurePanel();
-        reel.replaceChildren();
+        panel.replaceChildren();
         rows.clear();
-        focus = null;
         panel.dataset.mode = kind;
         place();
         isVisible = true;
-        paint();
+        focus = findFocus(items, timeMs());
+        snap();
+        paintRows();
         // Force the start state so the entrance transition runs on first show.
         void panel.offsetWidth;
         panel.classList.add('is-visible');
+        bar.classList.add('is-previewing-lyrics');
     }
 
     function hide() {
@@ -343,11 +329,15 @@ export function createScrubLyrics({ anchor, getTrack }) {
         if (!isVisible) return;
         isVisible = false;
         panel?.classList.remove('is-visible');
+        bar.classList.remove('is-previewing-lyrics');
     }
 
     window.addEventListener('player-track-changed', reset);
     window.addEventListener('resize', () => {
-        if (isVisible) place();
+        if (!isVisible) return;
+        place();
+        rows.forEach(fitRow);
+        paintRows();
     });
 
     return {
