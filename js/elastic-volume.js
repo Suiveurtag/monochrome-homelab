@@ -21,7 +21,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const rubber = (distance, limit) => 2 * (1 / (1 + Math.exp(-distance / limit)) - 0.5) * limit;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function createElasticVolume({ bar, fill, input, startIcon, pushed = [], onInput, onChangeEnd }) {
+export function createElasticVolume({ bar, fill, input, startIcon, endIcon, pushed = [], onInput, onChangeEnd }) {
     const m = {
         p: 0,
         vp: 0,
@@ -56,9 +56,13 @@ export function createElasticVolume({ bar, fill, input, startIcon, pushed = [], 
         bar.style.transform = `scale(${along.toFixed(4)}, ${across.toFixed(4)})`;
         fill.style.width = `${(clamp(m.p, 0, 1) * 100).toFixed(3)}%`;
         bar.style.opacity = (REST_OPACITY + (1 - REST_OPACITY) * m.a).toFixed(3);
-        const offset = `translate3d(${(-m.shift).toFixed(2)}px, 0, 0)`;
-        if (startIcon) startIcon.style.transform = `${offset} scale(${(1 + 0.08 * m.a).toFixed(3)})`;
-        for (const element of pushed) element.style.transform = offset;
+        const startOffset = m.side < 0 ? -m.shift : 0;
+        const endOffset = m.side > 0 ? m.shift : 0;
+        if (startIcon) {
+            startIcon.style.transform = `translate3d(${startOffset.toFixed(2)}px, 0, 0) scale(${(1 + 0.08 * m.a).toFixed(3)})`;
+        }
+        if (endIcon) endIcon.style.transform = `translate3d(${endOffset.toFixed(2)}px, 0, 0)`;
+        for (const element of pushed) element.style.transform = `translate3d(${startOffset.toFixed(2)}px, 0, 0)`;
     };
 
     const frame = (now) => {
@@ -85,7 +89,7 @@ export function createElasticVolume({ bar, fill, input, startIcon, pushed = [], 
             const stretchZeta = 1 - 0.9 * BOUNCE;
             const activeOmega = TAU / 0.32;
             const shiftOmega = TAU / 0.22;
-            const shiftGoal = m.side > 0 ? 0 : Math.max(0, m.s);
+            const shiftGoal = Math.max(0, m.s);
             for (let i = 0; i < steps; i++) {
                 m.vshift += (-shiftOmega * shiftOmega * (m.shift - shiftGoal) - 2 * shiftOmega * m.vshift) * dt;
                 m.shift += m.vshift * dt;

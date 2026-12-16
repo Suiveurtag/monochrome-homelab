@@ -568,6 +568,7 @@ export class FullscreenPlayer {
             currentTime: $('#fs-current-time'),
             totalTime: $('#fs-total-duration'),
             volumeButton: $('#fs-volume-btn'),
+            volumeMax: $('.fsp-volume-max'),
             volumeBar: $('#fs-volume-bar'),
             volumeFill: $('#fs-volume-fill'),
             volumeHoverFill: $('#fs-volume-hover-fill'),
@@ -733,6 +734,7 @@ export class FullscreenPlayer {
             fill,
             input,
             startIcon: volumeButton,
+            endIcon: this.el.volumeMax,
             onInput: (fraction) => {
                 pending = fraction;
                 bar.style.setProperty('--fsp-volume-level', `${Math.round(fraction * 100)}%`);

@@ -3441,6 +3441,11 @@ html:not(.popover-backdrop-blur) .quality-floating-backdrop.is-open {
     transition: opacity 150ms ease;
 }
 
+:root[data-theme='cover'] .scrub-lyrics::before {
+    background: var(--now-playing-cover, var(--background)) center / cover no-repeat;
+    filter: blur(22px) brightness(0.6) saturate(1.1);
+}
+
 .scrub-lyrics.is-visible {
     visibility: visible;
     transform: translateY(0) scale(1);
