@@ -16,13 +16,56 @@ const GROUPS = [
     ['Moves', '🕺 💃 🙌 👏 🤘 🫡 👀 🙏 💪 🤝 👌 ✌️ 🫶 🤌'],
 ];
 const NAMES = {
-    '🔥': 'fire', '❤️': 'heart love', '🤯': 'mind blown', '😭': 'crying', '🎧': 'headphones', '🕺': 'dance',
-    '💃': 'dance', '🎶': 'notes music', '🎵': 'note music', '🎤': 'mic sing', '🎸': 'guitar', '🥁': 'drum', '🎹': 'piano keys',
-    '🪩': 'disco ball', '💿': 'cd', '📀': 'dvd', '📻': 'radio', '🔊': 'loud speaker', '😍': 'heart eyes', '🥹': 'touched',
-    '😮': 'wow', '😌': 'calm', '😎': 'cool', '🤩': 'star struck', '😂': 'laugh', '🥰': 'love', '😱': 'scream', '🙌': 'hands',
-    '👏': 'clap', '🤘': 'rock', '👀': 'eyes', '🙏': 'thanks', '💯': 'hundred', '✨': 'sparkles', '⚡': 'lightning', '🌊': 'wave',
-    '🌙': 'moon night', '☀️': 'sun', '💔': 'broken heart', '🖤': 'black heart', '🫠': 'melting', '😴': 'sleep', '🤔': 'thinking',
-    '🚀': 'rocket', '💫': 'dizzy', '🌧️': 'rain', '❄️': 'snow cold', '🌸': 'flower', '🍂': 'autumn', '🫶': 'heart hands',
+    '🔥': 'fire',
+    '❤️': 'heart love',
+    '🤯': 'mind blown',
+    '😭': 'crying',
+    '🎧': 'headphones',
+    '🕺': 'dance',
+    '💃': 'dance',
+    '🎶': 'notes music',
+    '🎵': 'note music',
+    '🎤': 'mic sing',
+    '🎸': 'guitar',
+    '🥁': 'drum',
+    '🎹': 'piano keys',
+    '🪩': 'disco ball',
+    '💿': 'cd',
+    '📀': 'dvd',
+    '📻': 'radio',
+    '🔊': 'loud speaker',
+    '😍': 'heart eyes',
+    '🥹': 'touched',
+    '😮': 'wow',
+    '😌': 'calm',
+    '😎': 'cool',
+    '🤩': 'star struck',
+    '😂': 'laugh',
+    '🥰': 'love',
+    '😱': 'scream',
+    '🙌': 'hands',
+    '👏': 'clap',
+    '🤘': 'rock',
+    '👀': 'eyes',
+    '🙏': 'thanks',
+    '💯': 'hundred',
+    '✨': 'sparkles',
+    '⚡': 'lightning',
+    '🌊': 'wave',
+    '🌙': 'moon night',
+    '☀️': 'sun',
+    '💔': 'broken heart',
+    '🖤': 'black heart',
+    '🫠': 'melting',
+    '😴': 'sleep',
+    '🤔': 'thinking',
+    '🚀': 'rocket',
+    '💫': 'dizzy',
+    '🌧️': 'rain',
+    '❄️': 'snow cold',
+    '🌸': 'flower',
+    '🍂': 'autumn',
+    '🫶': 'heart hands',
 };
 
 /** Aggregates the reactions of several targets (e.g. every listener in a room) by person. */
@@ -74,7 +117,10 @@ async function send(keys, emoji, origin) {
     setReactions(optimistic);
     if (emoji && origin) burst(origin, emoji);
     try {
-        const result = await api('/reactions', { method: 'POST', body: { targets: targetsOf(keys), emoji: emoji || null } });
+        const result = await api('/reactions', {
+            method: 'POST',
+            body: { targets: targetsOf(keys), emoji: emoji || null },
+        });
         const settled = {};
         for (const key of keys) settled[key] = result.reactions?.[key] || [];
         setReactions(settled);
@@ -112,7 +158,8 @@ function closePicker({ restoreFocus = true } = {}) {
 }
 
 function outside(event) {
-    if (picker && !picker.contains(event.target) && !pickerOrigin?.contains(event.target)) closePicker({ restoreFocus: false });
+    if (picker && !picker.contains(event.target) && !pickerOrigin?.contains(event.target))
+        closePicker({ restoreFocus: false });
 }
 
 function emojiButton(emoji, mine) {
@@ -122,7 +169,9 @@ function emojiButton(emoji, mine) {
 function renderFull(mine, query = '') {
     const q = query.trim().toLowerCase();
     const groups = GROUPS.map(([name, list]) => {
-        const emoji = list.split(' ').filter((e) => !q || (NAMES[e] || '').includes(q) || name.toLowerCase().includes(q));
+        const emoji = list
+            .split(' ')
+            .filter((e) => !q || (NAMES[e] || '').includes(q) || name.toLowerCase().includes(q));
         if (!emoji.length) return '';
         return `<div class="cm-picker-group" role="group" aria-label="${esc(name)}"><p class="cm-picker-label">${esc(name)}</p><div class="cm-picker-grid">${emoji.map((e) => emojiButton(e, mine)).join('')}</div></div>`;
     }).join('');
@@ -178,7 +227,8 @@ export function openPicker(origin, keys) {
             closePicker();
             return;
         }
-        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) || event.target.matches('input')) return;
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key) || event.target.matches('input'))
+            return;
         const buttons = [...picker.querySelectorAll('.cm-picker-emoji, .cm-picker-more')].filter((b) => b.offsetParent);
         const index = buttons.indexOf(document.activeElement);
         if (index < 0) return;

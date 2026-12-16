@@ -16,8 +16,12 @@ export function createBloomPlaybackClock() {
         read(media, now) {
             const measured = media.currentTime * 1000;
             const rate = media.playbackRate;
-            const playing = !media.paused && !media.ended && !media.seeking &&
-                media.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA && rate > 0;
+            const playing =
+                !media.paused &&
+                !media.ended &&
+                !media.seeking &&
+                media.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
+                rate > 0;
 
             const sampleResumed = measured !== sample && now - sampledAt >= RESYNC_THRESHOLD_MS;
             if (updatedAt === null || !playing || measured < sample || sampleResumed) {
@@ -44,9 +48,10 @@ export function createBloomPlaybackClock() {
             const livePosition = sample + sampleAge * rate;
             const predicted = position + elapsed * rate;
             const error = livePosition - predicted;
-            position = Math.abs(error) > RESYNC_THRESHOLD_MS
-                ? measured
-                : predicted + error * (1 - Math.exp(-elapsed / JITTER_TIME_CONSTANT_MS));
+            position =
+                Math.abs(error) > RESYNC_THRESHOLD_MS
+                    ? measured
+                    : predicted + error * (1 - Math.exp(-elapsed / JITTER_TIME_CONSTANT_MS));
             const duration = media.duration > 0 ? media.duration * 1000 : Infinity;
             position = Math.min(duration, Math.max(0, position));
             return position;

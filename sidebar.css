@@ -802,12 +802,15 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
         transform-origin: 50% 100%;
         animation: nav-icon-book 700ms var(--sidebar-ease);
     }
+
     #sidebar-nav-library a.icon-anim svg path:nth-child(3) {
         animation-delay: 70ms;
     }
+
     #sidebar-nav-library a.icon-anim svg path:nth-child(2) {
         animation-delay: 140ms;
     }
+
     #sidebar-nav-library a.icon-anim svg path:nth-child(1) {
         animation-delay: 210ms;
     }
@@ -817,18 +820,23 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
         transform-origin: 50% 100%;
         animation: nav-icon-bar 600ms var(--sidebar-ease) backwards;
     }
+
     #sidebar-nav-recent a.icon-anim svg path:nth-child(5) {
         animation-delay: 60ms;
     }
+
     #sidebar-nav-recent a.icon-anim svg path:nth-child(1) {
         animation-delay: 120ms;
     }
+
     #sidebar-nav-recent a.icon-anim svg path:nth-child(2) {
         animation-delay: 180ms;
     }
+
     #sidebar-nav-recent a.icon-anim svg path:nth-child(3) {
         animation-delay: 240ms;
     }
+
     #sidebar-nav-recent a.icon-anim svg path:nth-child(4) {
         stroke-dasharray: 40;
         animation: nav-icon-draw 700ms ease-out 200ms backwards;
@@ -849,6 +857,7 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
         stroke-dasharray: 10;
         animation: nav-icon-draw-check 600ms ease-out;
     }
+
     #sidebar-nav-admin a.icon-anim svg path:nth-child(1) {
         animation: nav-icon-pop 500ms var(--sidebar-ease);
     }
@@ -858,6 +867,7 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
     30% {
         transform: translateY(-4px) rotate(-8deg);
     }
+
     60% {
         transform: translateY(1px) rotate(4deg);
     }
@@ -867,6 +877,7 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
     35% {
         transform: translateY(-3px) rotate(-10deg);
     }
+
     70% {
         transform: translateY(0) rotate(3deg);
     }
@@ -877,14 +888,17 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
         transform: translate(0, 0);
         opacity: 1;
     }
+
     30% {
         transform: translate(0, -9px);
         opacity: 0;
     }
+
     31% {
         transform: translate(-16px, 0);
         opacity: 0;
     }
+
     100% {
         transform: translate(0, 0);
         opacity: 1;
@@ -896,14 +910,17 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
         transform: translate(0, 0);
         opacity: 1;
     }
+
     30% {
         transform: translate(0, 9px);
         opacity: 0;
     }
+
     31% {
         transform: translate(16px, 0);
         opacity: 0;
     }
+
     100% {
         transform: translate(0, 0);
         opacity: 1;
@@ -921,6 +938,7 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
     from {
         stroke-dashoffset: 40;
     }
+
     to {
         stroke-dashoffset: 0;
     }
@@ -937,14 +955,17 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
         transform: translateY(0);
         opacity: 1;
     }
+
     45% {
         transform: translateY(-14px);
         opacity: 0;
     }
+
     46% {
         transform: translateY(14px);
         opacity: 0;
     }
+
     100% {
         transform: translateY(0);
         opacity: 1;
@@ -955,6 +976,7 @@ body.sidebar-collapsed .sidebar-library-item.is-current .sidebar-library-art {
     from {
         stroke-dashoffset: 10;
     }
+
     to {
         stroke-dashoffset: 0;
     }

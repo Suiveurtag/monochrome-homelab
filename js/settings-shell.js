@@ -138,11 +138,7 @@ export function activateSettingsTab(name, { animate: withMotion = true, save = t
         const vertical = !isHorizontalNav();
         animate(
             pill,
-            [
-                { scale: '1 1' },
-                { scale: vertical ? '0.97 1.08' : '1.05 0.9', offset: 0.4 },
-                { scale: '1 1' },
-            ],
+            [{ scale: '1 1' }, { scale: vertical ? '0.97 1.08' : '1.05 0.9', offset: 0.4 }, { scale: '1 1' }],
             { duration: 420, easing: EASE_OUT }
         );
         if (previous >= 0) keepPanelInView();
@@ -196,10 +192,7 @@ function setupNavigation() {
 let highlightRanges = [];
 
 function normalise(value) {
-    return value
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '');
+    return value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 function textOf(element) {
@@ -524,16 +517,19 @@ function buildChoiceGroup(select, { labels = {}, variant }) {
         sync();
         if (focus) button.focus();
         if (variant === 'segmented') {
-            animate(
-                indicator,
-                [{ scale: '1 1' }, { scale: '1.06 0.88', offset: 0.35 }, { scale: '1 1' }],
-                { duration: 420, easing: EASE_OUT }
-            );
-        } else {
-            animate(button, [{ transform: 'scale(0.9)' }, { transform: 'scale(1.06)', offset: 0.5 }, { transform: 'none' }], {
-                duration: 380,
-                easing: SPRING,
+            animate(indicator, [{ scale: '1 1' }, { scale: '1.06 0.88', offset: 0.35 }, { scale: '1 1' }], {
+                duration: 420,
+                easing: EASE_OUT,
             });
+        } else {
+            animate(
+                button,
+                [{ transform: 'scale(0.9)' }, { transform: 'scale(1.06)', offset: 0.5 }, { transform: 'none' }],
+                {
+                    duration: 380,
+                    easing: SPRING,
+                }
+            );
         }
     };
 
@@ -582,10 +578,16 @@ function buildFormatMatrix(select, details) {
     const matrix = document.createElement('div');
     matrix.className = 'settings-formats';
     matrix.setAttribute('role', 'radiogroup');
-    matrix.setAttribute('aria-label', select.closest('.setting-item')?.querySelector('.label')?.textContent?.trim() || '');
+    matrix.setAttribute(
+        'aria-label',
+        select.closest('.setting-item')?.querySelector('.label')?.textContent?.trim() || ''
+    );
 
     const families = select.querySelector('optgroup')
-        ? [...select.querySelectorAll('optgroup')].map((group) => ({ label: group.label, options: [...group.children] }))
+        ? [...select.querySelectorAll('optgroup')].map((group) => ({
+              label: group.label,
+              options: [...group.children],
+          }))
         : [{ label: 'Format', options: [...select.options] }];
 
     const chips = [];
@@ -600,7 +602,14 @@ function buildFormatMatrix(select, details) {
         for (const option of family.options) {
             const info = details[option.value];
             const full = option.textContent.trim();
-            const short = info?.name || full.replace(new RegExp(`^${family.label}\\s*`, 'i'), '').replace(/kbps/i, ' kb/s').replace(/^\((.*)\)$/, '$1').trim() || full;
+            const short =
+                info?.name ||
+                full
+                    .replace(new RegExp(`^${family.label}\\s*`, 'i'), '')
+                    .replace(/kbps/i, ' kb/s')
+                    .replace(/^\((.*)\)$/, '$1')
+                    .trim() ||
+                full;
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'settings-formats-chip';
@@ -628,9 +637,9 @@ function buildFormatMatrix(select, details) {
             chip.setAttribute('aria-checked', String(on));
             chip.tabIndex = on ? 0 : -1;
         });
-        matrix.querySelectorAll('.settings-formats-row').forEach((row) =>
-            row.classList.toggle('is-current', Boolean(row.querySelector('[aria-checked="true"]')))
-        );
+        matrix
+            .querySelectorAll('.settings-formats-row')
+            .forEach((row) => row.classList.toggle('is-current', Boolean(row.querySelector('[aria-checked="true"]'))));
     };
     const choose = (chip, focus = false) => {
         if (!chip || chip.dataset.value === select.value) return;
@@ -666,7 +675,10 @@ function buildQualityCards(select, details) {
     const group = document.createElement('div');
     group.className = 'settings-quality';
     group.setAttribute('role', 'radiogroup');
-    group.setAttribute('aria-label', select.closest('.setting-item')?.querySelector('.label')?.textContent?.trim() || '');
+    group.setAttribute(
+        'aria-label',
+        select.closest('.setting-item')?.querySelector('.label')?.textContent?.trim() || ''
+    );
 
     const cards = [...select.options].map((option) => {
         const info = details[option.value] || { level: 2, name: option.textContent.trim(), detail: '' };
@@ -703,10 +715,14 @@ function buildQualityCards(select, details) {
         select.dispatchEvent(new Event('change', { bubbles: true }));
         sync();
         if (focus) card.focus();
-        animate(card, [{ transform: 'scale(0.94)' }, { transform: 'scale(1.03)', offset: 0.5 }, { transform: 'none' }], {
-            duration: 420,
-            easing: SPRING,
-        });
+        animate(
+            card,
+            [{ transform: 'scale(0.94)' }, { transform: 'scale(1.03)', offset: 0.5 }, { transform: 'none' }],
+            {
+                duration: 420,
+                easing: SPRING,
+            }
+        );
         const bars = [...card.querySelectorAll('.settings-quality-meter i, .settings-quality-auto i')];
         bars.forEach((bar, index) =>
             animate(bar, [{ transform: 'scaleY(0.2)' }, { transform: 'none' }], {
@@ -813,10 +829,14 @@ function setupSavedFeedback() {
         }
         if (control.type === 'checkbox') {
             const thumb = control.closest('.toggle-switch')?.querySelector('.slider');
-            animate(thumb, [{ transform: 'scale(1)' }, { transform: 'scale(0.92, 1.06)', offset: 0.3 }, { transform: 'none' }], {
-                duration: 360,
-                easing: SPRING,
-            });
+            animate(
+                thumb,
+                [{ transform: 'scale(1)' }, { transform: 'scale(0.92, 1.06)', offset: 0.3 }, { transform: 'none' }],
+                {
+                    duration: 360,
+                    easing: SPRING,
+                }
+            );
         }
 
         badge.classList.add('is-visible');

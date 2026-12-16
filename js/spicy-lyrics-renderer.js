@@ -33,7 +33,7 @@ function getBloomScroll(lines, position) {
     }
     const room = lines[next].start - prevEnd;
     const gap = Math.min(750, Math.max(200, room));
-    const ms = Math.round(480 + (750 - 480) * (gap - 200) / (750 - 200));
+    const ms = Math.round(480 + ((750 - 480) * (gap - 200)) / (750 - 200));
     return { ms, leadMs: Math.min(ms, Math.max(0, room)) };
 }
 
@@ -296,7 +296,7 @@ function prepareTimedLines(lines, bloom, fadePrevious) {
     }
     lines.forEach((line, index) => {
         const nextLine = lines[index + 1];
-        const sungEnd = bloom ? line.leadEnd ?? lineEnd(line) : lineEnd(line);
+        const sungEnd = bloom ? (line.leadEnd ?? lineEnd(line)) : lineEnd(line);
         const gap = nextLine ? nextLine.start - sungEnd : 0;
         // Spicy fills short gaps with the current line, while the lead's real
         // end still limits how early the next line can scroll into view.
@@ -398,23 +398,25 @@ function toSyllable(word) {
 
 function renderWords(line, element, replaceRomanization) {
     const bloom = getSpicyLyricsSetting('style') === 'bloom';
-    const textOf = (word) => StripZeroWidth(replaceRomanization ? word.TransliteratedText ?? word.Text : word.Text).trim();
+    const textOf = (word) =>
+        StripZeroWidth(replaceRomanization ? (word.TransliteratedText ?? word.Text) : word.Text).trim();
     const canEmphasize = (word, letterCount) =>
-        !line.musical && !line.rtl && IsLetterCapable(
-            letterCount,
-            ConvertTime(word.EndTime) - ConvertTime(word.StartTime),
-            line.background
-        );
+        !line.musical &&
+        !line.rtl &&
+        IsLetterCapable(letterCount, ConvertTime(word.EndTime) - ConvertTime(word.StartTime), line.background);
     const source = line.words.map(toSyllable);
     if (replaceRomanization) {
-        source.forEach((word) => { word.IsPartOfWord = word.TransliteratedIsPartOfWord ?? word.IsPartOfWord; });
+        source.forEach((word) => {
+            word.IsPartOfWord = word.TransliteratedIsPartOfWord ?? word.IsPartOfWord;
+        });
     }
     const join = getSpicyLyricsSetting('joinWords');
-    const words = line.musical || join === 'off'
-        ? source
-        : JoinSplitWords(source, join === 'all' ? 'full' : join, (word) =>
-            canEmphasize(word, SplitLetters(textOf(word)).length)
-        );
+    const words =
+        line.musical || join === 'off'
+            ? source
+            : JoinSplitWords(source, join === 'all' ? 'full' : join, (word) =>
+                  canEmphasize(word, SplitLetters(textOf(word)).length)
+              );
     const dotGroup = line.musical ? document.createElement('div') : null;
     if (dotGroup) {
         dotGroup.className = 'dotGroup';
@@ -422,15 +424,16 @@ function renderWords(line, element, replaceRomanization) {
     }
 
     const states = [];
-    for (let start = 0; start < words.length;) {
+    for (let start = 0; start < words.length; ) {
         let last = start;
         while (words[last].IsPartOfWord && last + 1 < words.length) last += 1;
         const group = words.slice(start, last + 1);
         const wordLetters = SplitLetters(group.map(textOf).join('')).length;
         const wholeWord = { StartTime: group[0].StartTime, EndTime: group.at(-1).EndTime };
-        const flame = bloom && group.length > 1 && canEmphasize(wholeWord, wordLetters)
-            ? createFlameGroup(wholeWord.StartTime, wholeWord.EndTime)
-            : null;
+        const flame =
+            bloom && group.length > 1 && canEmphasize(wholeWord, wordLetters)
+                ? createFlameGroup(wholeWord.StartTime, wholeWord.EndTime)
+                : null;
         const token = document.createElement('span');
         token.className = 'spicy-word-token';
         const content = group.length > 1 ? document.createElement('span') : token;
@@ -454,10 +457,12 @@ function renderWords(line, element, replaceRomanization) {
             (dotGroup ?? content).append(node);
             let state;
             if (emphasize) {
-                const parts = getSpicyLyricsSetting('keepSyllablePace') === 'true' && word.Parts?.map((part) => ({
-                    StartTime: part.StartTime,
-                    Letters: SplitLetters(textOf(part)).length,
-                }));
+                const parts =
+                    getSpicyLyricsSetting('keepSyllablePace') === 'true' &&
+                    word.Parts?.map((part) => ({
+                        StartTime: part.StartTime,
+                        Letters: SplitLetters(textOf(part)).length,
+                    }));
                 const paced = parts && parts.reduce((sum, part) => sum + part.Letters, 0) === letters.length;
                 state = Emphasize(letters, node, word, line.background, paced ? parts : undefined, flame);
             } else {
@@ -508,7 +513,16 @@ export class SpicyLyricsElement extends HTMLElement {
         this._applySettings = (event) => {
             const key = event.detail?.key;
             if (
-                ['style', 'joinWords', 'keepSyllablePace', 'romanization', 'credits', 'reviewer', 'staticScroll', 'romajiAsWritten'].includes(key) ||
+                [
+                    'style',
+                    'joinWords',
+                    'keepSyllablePace',
+                    'romanization',
+                    'credits',
+                    'reviewer',
+                    'staticScroll',
+                    'romajiAsWritten',
+                ].includes(key) ||
                 (key === 'fadePrevious' && this._page?.classList.contains('BloomRenderer'))
             ) {
                 this.render();
@@ -519,10 +533,21 @@ export class SpicyLyricsElement extends HTMLElement {
                 this._updateSyncState();
                 return;
             }
-            if (!['font', 'size', 'fadePrevious', 'backgroundLinePop', 'keepOverlappingLines', 'largerCinemaLyrics'].includes(key)) return;
+            if (
+                ![
+                    'font',
+                    'size',
+                    'fadePrevious',
+                    'backgroundLinePop',
+                    'keepOverlappingLines',
+                    'largerCinemaLyrics',
+                ].includes(key)
+            )
+                return;
             const previousSize = Number(this._page.style.getPropertyValue('--SL-LyricsScale')) || 1;
             this._updatePageSettings();
-            if (key === 'size') this._virtualizer.lyricsSizeChanged(Number(getSpicyLyricsSetting('size')) / 100 / previousSize);
+            if (key === 'size')
+                this._virtualizer.lyricsSizeChanged(Number(getSpicyLyricsSetting('size')) / 100 / previousSize);
             else this._virtualizer.remeasure();
             this.animate(true);
         };
@@ -536,7 +561,8 @@ export class SpicyLyricsElement extends HTMLElement {
             this.dispatchEvent(new CustomEvent('lyrics-sync-change', { detail: { offSync, direction } }));
         };
         this._onScrollKey = (event) => {
-            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) this._suspendAutoScroll();
+            if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key))
+                this._suspendAutoScroll();
         };
         this._suspendAutoScroll = () => {
             this._manualScrollUntil = performance.now() + 1500;
@@ -576,8 +602,19 @@ export class SpicyLyricsElement extends HTMLElement {
         const setting = getSpicyLyricsSetting('romanization');
         const written = getSpicyLyricsSetting('romajiAsWritten');
         const source = this._lines;
-        if (setting === 'off' || this._romanizationRequest?.source === source && this._romanizationRequest.written === written) return;
-        if (!source.some((line) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Cyrillic}\p{Script=Greek}]/u.test(line.text))) return;
+        if (
+            setting === 'off' ||
+            (this._romanizationRequest?.source === source && this._romanizationRequest.written === written)
+        )
+            return;
+        if (
+            !source.some((line) =>
+                /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Cyrillic}\p{Script=Greek}]/u.test(
+                    line.text
+                )
+            )
+        )
+            return;
         const request = { source, written };
         this._romanizationRequest = request;
         try {
@@ -600,7 +637,12 @@ export class SpicyLyricsElement extends HTMLElement {
     }
 
     getOffSyncDirection() {
-        if (!this._manualScrollUntil || this._lyricsType === 'Static' || getSpicyLyricsSetting('scrollToActive') !== 'true') return null;
+        if (
+            !this._manualScrollUntil ||
+            this._lyricsType === 'Static' ||
+            getSpicyLyricsSetting('scrollToActive') !== 'true'
+        )
+            return null;
         const index = getScrollLineIndex(this._lineStates, this._currentTime);
         const line = this._lineStates[index]?.element;
         if (!line || !this._scrollElement) return null;
@@ -688,8 +730,13 @@ export class SpicyLyricsElement extends HTMLElement {
     }
 
     setPlaybackProgress(fraction) {
-        if (this._lyricsType !== 'Static' || getSpicyLyricsSetting('staticScroll') === 'off' ||
-            performance.now() < this._manualScrollUntil || !this._scrollElement) return;
+        if (
+            this._lyricsType !== 'Static' ||
+            getSpicyLyricsSetting('staticScroll') === 'off' ||
+            performance.now() < this._manualScrollUntil ||
+            !this._scrollElement
+        )
+            return;
         const { scrollHeight, clientHeight } = this._scrollElement;
         this._virtualizer.setScrollPosition(Math.max(0, scrollHeight - clientHeight) * fraction);
     }
@@ -723,13 +770,16 @@ export class SpicyLyricsElement extends HTMLElement {
         clearTimeout(this._pendingScrollTimer);
         this._pendingScrollTimer = null;
         this._root.replaceChildren();
-        const sourceLines = getSpicyLyricsSetting('romanization') === 'off' ? this._lines : this._romanizedLines ?? this._lines;
+        const sourceLines =
+            getSpicyLyricsSetting('romanization') === 'off' ? this._lines : (this._romanizedLines ?? this._lines);
         const staticLyrics = sourceLines[0]?.syncType === 'Static';
-        const renderedLines = staticLyrics ? sourceLines : prepareTimedLines(
-            sourceLines,
-            getSpicyLyricsSetting('style') === 'bloom',
-            getSpicyLyricsSetting('fadePrevious') === 'true'
-        );
+        const renderedLines = staticLyrics
+            ? sourceLines
+            : prepareTimedLines(
+                  sourceLines,
+                  getSpicyLyricsSetting('style') === 'bloom',
+                  getSpicyLyricsSetting('fadePrevious') === 'true'
+              );
 
         const styles = document.createElement('style');
         styles.textContent = `${simplebarCss}\n${upstreamSimplebarCss}\n${upstreamMainCss}\n${upstreamMixedCss}\n${upstreamCreditsCss}\n${SHADOW_BRIDGE_CSS}`;
@@ -757,11 +807,21 @@ export class SpicyLyricsElement extends HTMLElement {
         content.className = 'LyricsContent';
         const scroll = document.createElement('div');
         scroll.className = 'SpicyLyricsScrollContainer';
-        const lyricsType = staticLyrics ? 'Static' : renderedLines.some((line) => line.syncType === 'Syllable') ? 'Syllable' : 'Line';
+        const lyricsType = staticLyrics
+            ? 'Static'
+            : renderedLines.some((line) => line.syncType === 'Syllable')
+              ? 'Syllable'
+              : 'Line';
         this._lyricsType = lyricsType;
         scroll.dataset.lyricsType = lyricsType;
-        scroll.classList.toggle('HasDuetLines', renderedLines.some((line) => line.opposite));
-        scroll.classList.toggle('HasRtlLines', renderedLines.some((line) => line.rtl));
+        scroll.classList.toggle(
+            'HasDuetLines',
+            renderedLines.some((line) => line.opposite)
+        );
+        scroll.classList.toggle(
+            'HasRtlLines',
+            renderedLines.some((line) => line.rtl)
+        );
         const virtualContainer = document.createElement('div');
         virtualContainer.className = 'VirtualLyricsContainer';
         const romanization = getSpicyLyricsSetting('romanization');
@@ -778,9 +838,13 @@ export class SpicyLyricsElement extends HTMLElement {
                 const label = romanization === 'replace' ? line.romanized || line.text : line.text;
                 element.setAttribute('aria-label', line.musical ? 'Instrumental break' : label);
                 element.tabIndex = 0;
-                const seek = () => this.dispatchEvent(
-                    new CustomEvent('line-click', { bubbles: true, detail: { timestamp: line.start, index, text: line.text } })
-                );
+                const seek = () =>
+                    this.dispatchEvent(
+                        new CustomEvent('line-click', {
+                            bubbles: true,
+                            detail: { timestamp: line.start, index, text: line.text },
+                        })
+                    );
                 element.addEventListener('click', seek);
                 element.addEventListener('keydown', (event) => {
                     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -791,7 +855,7 @@ export class SpicyLyricsElement extends HTMLElement {
 
             const hasWords = line.musical || lyricsType === 'Syllable';
             const wordStates = hasWords ? renderWords(line, element, romanization === 'replace') : [];
-            if (!hasWords) element.textContent = romanization === 'replace' ? line.romanized ?? line.text : line.text;
+            if (!hasWords) element.textContent = romanization === 'replace' ? (line.romanized ?? line.text) : line.text;
             if (romanization === 'underLine' && !line.musical) {
                 if (hasWords && line.words.some((word) => word.romanized != null)) {
                     AppendSyllableRomanization(element, line.words.map(toSyllable), Boolean(line.backgrounds?.length));
@@ -841,13 +905,18 @@ export class SpicyLyricsElement extends HTMLElement {
                     provider.rel = 'noopener noreferrer';
                     provider.textContent = 'Spicy Lyrics';
                     text.append(provider);
-                    for (const [role, person] of [['Uploaded by', this.attribution?.uploader], ['Made by', this.attribution?.maker]]) {
+                    for (const [role, person] of [
+                        ['Uploaded by', this.attribution?.uploader],
+                        ['Made by', this.attribution?.maker],
+                    ]) {
                         if (!person?.username) continue;
                         const group = document.createElement('span');
                         group.className = 'spicy-attribution-person';
                         group.append(`${role} `);
                         let url;
-                        try { url = new URL(person.url); } catch {}
+                        try {
+                            url = new URL(person.url);
+                        } catch {}
                         const name = document.createElement(url?.protocol === 'https:' ? 'a' : 'span');
                         if (name.tagName === 'A') {
                             name.href = url.href;
@@ -855,7 +924,9 @@ export class SpicyLyricsElement extends HTMLElement {
                             name.rel = 'noopener noreferrer';
                         }
                         let avatar;
-                        try { avatar = new URL(person.avatar); } catch {}
+                        try {
+                            avatar = new URL(person.avatar);
+                        } catch {}
                         if (avatar?.protocol === 'https:') {
                             const image = document.createElement('img');
                             image.src = avatar.href;
@@ -868,7 +939,9 @@ export class SpicyLyricsElement extends HTMLElement {
                         text.append(group);
                     }
                 } else text.textContent = label;
-                (creditMode === 'full' || creditMode === 'source' && index === 0 ? pinnedCredits : scrolling).append(text);
+                (creditMode === 'full' || (creditMode === 'source' && index === 0) ? pinnedCredits : scrolling).append(
+                    text
+                );
             });
             if (pinnedCredits.childElementCount) {
                 pinned.append(pinnedCredits);
@@ -923,7 +996,11 @@ export class SpicyLyricsElement extends HTMLElement {
         this._activeLineIndex = -1;
         this._lastPosition = 0;
         this._bloomFocus = null;
-        this._virtualizer.init(this._scrollElement, virtualContainer, this._lineStates.map((line) => line.element));
+        this._virtualizer.init(
+            this._scrollElement,
+            virtualContainer,
+            this._lineStates.map((line) => line.element)
+        );
         void this.applyDynamicBackground();
         this.animate(true);
         this.dispatchEvent(new Event('lyrics-rendered'));
@@ -948,7 +1025,9 @@ export class SpicyLyricsElement extends HTMLElement {
         const bloomTimed = bloom && !fadesAwayPreviousLines(this._page);
         const bloomEarly = bloomTimed && this._page.classList.contains('CardMode');
         const bloomScroll = bloomTimed ? getBloomScroll(this._lineStates, this._currentTime) : null;
-        const earlyIndex = bloomEarly ? getScrollLineIndex(this._lineStates, this._currentTime + bloomScroll.leadMs) : -1;
+        const earlyIndex = bloomEarly
+            ? getScrollLineIndex(this._lineStates, this._currentTime + bloomScroll.leadMs)
+            : -1;
         const scrollIndex = earlyIndex >= 0 ? earlyIndex : activeIndex;
         this._animator?.setEarlySungBefore(earlyIndex);
         this._animator?.animate(this._currentTime);
@@ -965,23 +1044,35 @@ export class SpicyLyricsElement extends HTMLElement {
         this._lastPosition = this._currentTime;
 
         this._updateSyncState();
-        if (now < this._manualScrollUntil || this._offSync && !shouldForceScroll) return;
+        if (now < this._manualScrollUntil || (this._offSync && !shouldForceScroll)) return;
         if (this._manualScrollUntil) {
             this._manualScrollUntil = 0;
             this._lyricsContent.classList.remove('HideLineBlur');
         }
-        if (scrollIndex < 0 || scrollIndex === this._activeLineIndex && !shouldForceScroll) return;
+        if (scrollIndex < 0 || (scrollIndex === this._activeLineIndex && !shouldForceScroll)) return;
 
         this._manualScrollUntil = 0;
         this._activeLineIndex = scrollIndex;
         this._lyricsContent.classList.remove('HideLineBlur');
         const instant = shouldForceScroll || reducedMotion();
         const scroll = () => {
-            this._virtualizer.scrollToIndex(scrollIndex, 'center', instant, this._scrollPadding, false, bloomScroll?.ms);
+            this._virtualizer.scrollToIndex(
+                scrollIndex,
+                'center',
+                instant,
+                this._scrollPadding,
+                false,
+                bloomScroll?.ms
+            );
             if (instant) this._animator?.animate(this._currentTime);
         };
         clearTimeout(this._pendingScrollTimer);
-        if (!instant && !bloom && getSpicyLyricsSetting('smoothScrolling') !== 'true' && this._lineStates[scrollIndex - 1]?.musical) {
+        if (
+            !instant &&
+            !bloom &&
+            getSpicyLyricsSetting('smoothScrolling') !== 'true' &&
+            this._lineStates[scrollIndex - 1]?.musical
+        ) {
             this._pendingScrollTimer = window.setTimeout(scroll, 240);
         } else {
             scroll();

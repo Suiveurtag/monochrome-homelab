@@ -24,13 +24,23 @@ async function trackContributors(track) {
     try {
         const record = await pb.collection('music_tracks').getOne(track.id, { requestKey: null });
         const ids = [...new Set([record.owner, ...(record.editors || [])].filter(Boolean))];
-        const profiles = await Promise.all(ids.map((id) => pb.collection('social_profiles')
-            .getFirstListItem(`user = "${id}"`, { requestKey: null }).catch(() => null)));
+        const profiles = await Promise.all(
+            ids.map((id) =>
+                pb
+                    .collection('social_profiles')
+                    .getFirstListItem(`user = "${id}"`, { requestKey: null })
+                    .catch(() => null)
+            )
+        );
         const people = new Map(ids.map((id, index) => [id, profiles[index]]));
         const person = (id) => {
             const profile = people.get(id);
             if (!profile) return null;
-            return { name: displayName(profile), avatar: avatarFor(profile), url: profile.username ? profileHref(profile) : '' };
+            return {
+                name: displayName(profile),
+                avatar: avatarFor(profile),
+                url: profile.username ? profileHref(profile) : '',
+            };
         };
         return { uploader: person(record.owner), editors: (record.editors || []).map(person).filter(Boolean) };
     } catch {
@@ -372,9 +382,10 @@ export class LyricsManager {
                                 cached.ttml &&
                                 cached.rawResponse
                             ) {
-                                const ttml = cached.wordBoundariesVersion === 1
-                                    ? cached.ttml
-                                    : repairCachedSpicyTtml(cached.ttml, cached.rawResponse);
+                                const ttml =
+                                    cached.wordBoundariesVersion === 1
+                                        ? cached.ttml
+                                        : repairCachedSpicyTtml(cached.ttml, cached.rawResponse);
                                 if (ttml) {
                                     cached.ttml = ttml;
                                     cached.wordBoundariesVersion = 1;
@@ -383,7 +394,8 @@ export class LyricsManager {
                                         ttml: cached.ttml,
                                         lyricsProvider: cached.provider || 'Spicy Lyrics',
                                         lyricsAttribution: cached.attribution || {
-                                            uploader: cached.rawResponse?.lyrics?.body?.Body?.UploadAttribution?.Uploader,
+                                            uploader:
+                                                cached.rawResponse?.lyrics?.body?.Body?.UploadAttribution?.Uploader,
                                             maker: cached.rawResponse?.lyrics?.body?.Body?.UploadAttribution?.Maker,
                                         },
                                         spicyLyricsResponse: cached.rawResponse,
@@ -435,7 +447,6 @@ export class LyricsManager {
                     this.spicyLookupPromises.delete(trackId);
                 }
             }
-
         }
 
         return null;
@@ -542,9 +553,7 @@ export class LyricsManager {
                     const line = lineElements[j];
 
                     const lineClone = line.cloneNode(true);
-                    lineClone
-                        .querySelectorAll('.RomanizedRow, .genius-indicator')
-                        .forEach((n) => n.remove());
+                    lineClone.querySelectorAll('.RomanizedRow, .genius-indicator').forEach((n) => n.remove());
                     const text = normalize(lineClone.textContent || '');
 
                     if (!text) continue;
@@ -778,7 +787,10 @@ async function mountSpicyLyrics(
 }
 
 function plainLyricsToTtml(text) {
-    const lines = text?.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const lines = text
+        ?.split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
     if (!lines?.length) return '';
     const doc = document.implementation.createDocument('http://www.w3.org/ns/ttml', 'tt');
     const body = doc.createElementNS(doc.documentElement.namespaceURI, 'body');
@@ -796,9 +808,9 @@ function plainLyricsToTtml(text) {
 const LYRICS_SKELETON_LINE_WIDTHS = [74, 58, 86, 49, 68, 81, 55, 72, 63, 84, 52, 77, 66, 88, 57, 70];
 
 function createLyricsLoadingSkeleton() {
-    const lines = LYRICS_SKELETON_LINE_WIDTHS
-        .map((width, index) => `<div class="SkeletonLine" style="width: ${width}%; --i: ${index}"></div>`)
-        .join('');
+    const lines = LYRICS_SKELETON_LINE_WIDTHS.map(
+        (width, index) => `<div class="SkeletonLine" style="width: ${width}%; --i: ${index}"></div>`
+    ).join('');
     return `<div class="LyricsSkeleton active">
         <div class="SkeletonLines" aria-hidden="true">${lines}</div>
         <div class="SkeletonStatus" role="status" aria-live="polite">
@@ -807,7 +819,13 @@ function createLyricsLoadingSkeleton() {
     </div>`;
 }
 
-async function renderLyricsComponent(container, track, playbackSource, lyricsManager, { signal, skeleton = false } = {}) {
+async function renderLyricsComponent(
+    container,
+    track,
+    playbackSource,
+    lyricsManager,
+    { signal, skeleton = false } = {}
+) {
     if (signal?.aborted) return null;
     clearFullscreenLyricsSync(container);
     container.innerHTML = skeleton
@@ -823,8 +841,9 @@ async function renderLyricsComponent(container, track, playbackSource, lyricsMan
         const source = data?.ttml || data?.subtitles || track.lyrics || '';
         const lineOnly = isLineOnlyLyrics(source);
         const sourceIsStatic = isTtml(source) && parseSpicyTtml(source, { lineOnly })[0]?.syncType === 'Static';
-        const ttml = sourceIsStatic ? source : lyricsToTtml(source, track.duration) ||
-            plainLyricsToTtml(data?.plain || source);
+        const ttml = sourceIsStatic
+            ? source
+            : lyricsToTtml(source, track.duration) || plainLyricsToTtml(data?.plain || source);
         if (!ttml || !parseSpicyTtml(ttml, { lineOnly }).length) {
             container.innerHTML = '<div class="lyrics-empty">Lyrics are not available for this track.</div>';
             return null;
@@ -870,9 +889,10 @@ function setupSync(track, playbackSource, amLyrics, lyricsManager) {
         const audioPlayer = syncPlaybackSource();
         if (!audioPlayer) return;
         const staticLyrics = amLyrics.lyricsType === 'Static';
-        const currentTime = bloom && !staticLyrics
-            ? bloomClock.read(audioPlayer, view.performance.now()) / 1000
-            : audioPlayer.currentTime;
+        const currentTime =
+            bloom && !staticLyrics
+                ? bloomClock.read(audioPlayer, view.performance.now()) / 1000
+                : audioPlayer.currentTime;
         amLyrics.currentTime = currentTime * 1000 - offset;
         if (!staticLyrics) return;
         const duration = audioPlayer.duration || track.duration;
@@ -890,9 +910,13 @@ function setupSync(track, playbackSource, amLyrics, lyricsManager) {
                 for (const sample of waveform) energy += ((sample - 128) / 128) ** 2;
                 strength = Math.sqrt(energy / waveform.length) > 0.018 ? 1 : 0;
             }
-            staticPace.progress = Math.min(1, staticPace.progress +
-                Math.max(0, currentTime - staticPace.time) / Math.max(1, duration - staticPace.time) *
-                (1 - staticPace.progress) * strength);
+            staticPace.progress = Math.min(
+                1,
+                staticPace.progress +
+                    (Math.max(0, currentTime - staticPace.time) / Math.max(1, duration - staticPace.time)) *
+                        (1 - staticPace.progress) *
+                        strength
+            );
             staticPace.time = currentTime;
             lastSample = performance.now();
         }

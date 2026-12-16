@@ -22,9 +22,10 @@ export function resolveArtwork(track, api) {
     // `videoCoverUrl` is the legacy field used by the self-hosted mapper for Canvas. It is
     // already included in `canvas`, so treating it as motion artwork as well makes the
     // `motionOnStage` setting hide the actual Canvas and leave only its cover visible.
-    const motion = getSpicyLyricsSetting('motionArtwork') === 'true'
-        ? track?.animatedCover || (track?.useOriginalTrackAssets === false ? null : albumArtwork.animatedCover)
-        : null;
+    const motion =
+        getSpicyLyricsSetting('motionArtwork') === 'true'
+            ? track?.animatedCover || (track?.useOriginalTrackAssets === false ? null : albumArtwork.animatedCover)
+            : null;
     const preferred = getSpicyLyricsSetting('canvasPreference') === 'motion' ? motion || canvas : canvas || motion;
     const coverId = getTrackPlayerArtwork(track);
     const sources = getArtworkSources({
@@ -45,8 +46,11 @@ export function resolveArtwork(track, api) {
         staticSrc,
         animatedSrc,
         heroSrc: animatedSrc || staticSrc,
-        isVideo: Boolean(animatedSrc && !/\.gif(?:$|[?#])/i.test(animatedSrc) &&
-            (preferred || isVideoArtwork(animatedSrc) || /\.m3u8(?:$|[?#])/i.test(animatedSrc))),
+        isVideo: Boolean(
+            animatedSrc &&
+            !/\.gif(?:$|[?#])/i.test(animatedSrc) &&
+            (preferred || isVideoArtwork(animatedSrc) || /\.m3u8(?:$|[?#])/i.test(animatedSrc))
+        ),
         isMotion,
     };
 }

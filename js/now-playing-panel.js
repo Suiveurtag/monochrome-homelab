@@ -260,7 +260,11 @@ export class NowPlayingPanel {
             getAnalyser: () => audioContextManager.getAnalyser(),
         });
         this.boundSpicySettingsChanged = (event) => {
-            if (['motionArtwork', 'canvasPreference', 'motionOnStage', 'releaseYear', 'groupedControls'].includes(event.detail?.key)) {
+            if (
+                ['motionArtwork', 'canvasPreference', 'motionOnStage', 'releaseYear', 'groupedControls'].includes(
+                    event.detail?.key
+                )
+            ) {
                 if (this.isOpen) void this.render({ preserveScroll: true });
                 else this.nowPlayingNeedsRender = true;
             }
@@ -290,10 +294,15 @@ export class NowPlayingPanel {
                 this.renderQueueControls({ preserveScroll: true });
                 this.cleanupMedia();
                 this.queueCanvasStage = null;
-                void this.background?.setSource(nextTrack ? resolveArtwork(nextTrack, this.api).staticSrc : '', { deferToVideo: false });
+                void this.background?.setSource(nextTrack ? resolveArtwork(nextTrack, this.api).staticSrc : '', {
+                    deferToVideo: false,
+                });
             }
             this.canvasExpanded = false;
-            void this.render({ preserveScroll: this.activeView === 'queue', skipQueueRender: this.activeView === 'queue' });
+            void this.render({
+                preserveScroll: this.activeView === 'queue',
+                skipQueueRender: this.activeView === 'queue',
+            });
         };
         this.boundCanvasChanged = (event) => {
             if (String(event.detail?.trackId) !== String(this.currentTrack?.id)) return;
@@ -440,9 +449,12 @@ export class NowPlayingPanel {
             if (this.model) {
                 void this.background?.setSource(this.model.artwork.staticSrc, {
                     deferToVideo:
-                        this.canvasBackgroundSource === 'canvas' && this.canvasEnabled &&
-                        this.model.artwork.isVideo && (!this.model.artwork.isMotion || getSpicyLyricsSetting('motionOnStage') === 'true') &&
-                        !this.expandedLyrics && !this.reducedMotionMedia.matches,
+                        this.canvasBackgroundSource === 'canvas' &&
+                        this.canvasEnabled &&
+                        this.model.artwork.isVideo &&
+                        (!this.model.artwork.isMotion || getSpicyLyricsSetting('motionOnStage') === 'true') &&
+                        !this.expandedLyrics &&
+                        !this.reducedMotionMedia.matches,
                 });
             }
             this.syncCanvasPlayback();
@@ -811,7 +823,11 @@ export class NowPlayingPanel {
     getHistoryDayKey(track) {
         const date = new Date(this.getHistoryTimestamp(track));
         if (Number.isNaN(date.getTime())) return 'unknown';
-        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+        return [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, '0'),
+            String(date.getDate()).padStart(2, '0'),
+        ].join('-');
     }
 
     getHistoryDayLabel(track) {
@@ -869,9 +885,7 @@ export class NowPlayingPanel {
     renderHistorySections() {
         const { currentQueue, allHistory } = this.getFilteredHistory();
         let rowOffset = 0;
-        const currentRows = currentQueue
-            .map((track) => this.renderHistoryRow(track, rowOffset++, 'current'))
-            .join('');
+        const currentRows = currentQueue.map((track) => this.renderHistoryRow(track, rowOffset++, 'current')).join('');
         const currentEmpty = this.historySearchQuery
             ? 'No track from this queue matches your search.'
             : 'Tracks played from this queue will appear here.';
@@ -902,9 +916,7 @@ export class NowPlayingPanel {
         }
         const groupedMarkup = groups
             .map((group, groupIndex) => {
-                const rows = group.tracks
-                    .map((track) => this.renderHistoryRow(track, rowOffset++, 'all'))
-                    .join('');
+                const rows = group.tracks.map((track) => this.renderHistoryRow(track, rowOffset++, 'all')).join('');
                 const headingId = `queue-history-day-${groupIndex}`;
                 const songCount = dayCounts.get(group.key) || group.tracks.length;
                 return `<section class="queue-history-day" aria-labelledby="${headingId}"><div class="queue-history-day-heading"><h3 id="${headingId}">${escapeHtml(group.label)}</h3><span>${songCount} ${songCount === 1 ? 'song' : 'songs'}</span></div><div class="queue-track-list queue-history-list">${rows}</div></section>`;
@@ -1211,8 +1223,8 @@ export class NowPlayingPanel {
                 this.setOpen(this.desktopMedia.matches && this.desktopOpenState, { restoreFocus: false });
                 if (this.nowPlayingNeedsRender) void this.render({ preserveScroll: false });
             };
-            const animations = [this.queueCoverAnimation, this.queueCanvasAnimation].filter((animation) =>
-                animation?.finished?.then
+            const animations = [this.queueCoverAnimation, this.queueCanvasAnimation].filter(
+                (animation) => animation?.finished?.then
             );
             if (animations.length) {
                 Promise.allSettled(animations.map((animation) => animation.finished)).then(complete, complete);
@@ -1281,15 +1293,17 @@ export class NowPlayingPanel {
             hadRenderedNowPlaying && !isQueueView
                 ? new Promise((resolve) => window.setTimeout(resolve, TRACK_FADE_OUT_DURATION))
                 : Promise.resolve();
-        const previousScroll =
-            isQueueView
-                ? preserveScroll
-                    ? scrollContainer?.scrollTop || 0
-                    : 0
-                : preserveScroll
-                  ? this.content.scrollTop
-                  : this.scrollByTrack.get(String(this.currentTrack?.id)) || 0;
-        this.root.classList.toggle('is-track-transitioning', hadRenderedNowPlaying && shouldRenderNowPlaying && !isQueueView);
+        const previousScroll = isQueueView
+            ? preserveScroll
+                ? scrollContainer?.scrollTop || 0
+                : 0
+            : preserveScroll
+              ? this.content.scrollTop
+              : this.scrollByTrack.get(String(this.currentTrack?.id)) || 0;
+        this.root.classList.toggle(
+            'is-track-transitioning',
+            hadRenderedNowPlaying && shouldRenderNowPlaying && !isQueueView
+        );
         if (!hadRenderedContent) {
             this.content.innerHTML = '<div class="now-playing-panel-loading" role="status">Loading now playing…</div>';
         }
@@ -1308,7 +1322,8 @@ export class NowPlayingPanel {
                 void this.background?.setSource(model.empty ? '' : model.artwork.staticSrc, {
                     deferToVideo:
                         this.usesCanvasStage(model.artwork) &&
-                        this.canvasBackgroundSource === 'canvas' && !this.expandedLyrics,
+                        this.canvasBackgroundSource === 'canvas' &&
+                        !this.expandedLyrics,
                 });
             }
             await fadeOut;
@@ -1337,8 +1352,12 @@ export class NowPlayingPanel {
                     !this.nowPlayingNeedsRender;
                 if (!skipQueueRender && !queueIsStableAfterOpening) {
                     if (
-                        (this.queueCoverAnimation || this.queueOpeningScheduled || this.queueTransition?.type === 'closing') &&
-                        (this.queueTransition?.type !== 'opening' || queueChangedDuringOpening || this.nowPlayingNeedsRender)
+                        (this.queueCoverAnimation ||
+                            this.queueOpeningScheduled ||
+                            this.queueTransition?.type === 'closing') &&
+                        (this.queueTransition?.type !== 'opening' ||
+                            queueChangedDuringOpening ||
+                            this.nowPlayingNeedsRender)
                     ) {
                         this.queueLayerRefreshPending = true;
                     } else {
@@ -1347,7 +1366,9 @@ export class NowPlayingPanel {
                 }
                 this.syncQueueLoopButton();
                 if (this.root.classList.contains('is-queue-opening')) {
-                    requestAnimationFrame(() => this.root.querySelector('.queue-close-button')?.focus({ preventScroll: true }));
+                    requestAnimationFrame(() =>
+                        this.root.querySelector('.queue-close-button')?.focus({ preventScroll: true })
+                    );
                 }
             }
             this.updateScrollbar();
@@ -1471,8 +1492,10 @@ export class NowPlayingPanel {
         const canvasLayout = this.usesCanvasStage(model.artwork);
         const groupedControls = getSpicyLyricsSetting('groupedControls') === 'true';
         const placement = getSpicyLyricsSetting('releaseYear');
-        const releaseYear = model.releaseYear && placement !== 'off'
-            ? `<span class="now-playing-release-year">${escapeHtml(model.releaseYear)}</span>` : '';
+        const releaseYear =
+            model.releaseYear && placement !== 'off'
+                ? `<span class="now-playing-release-year">${escapeHtml(model.releaseYear)}</span>`
+                : '';
         const artistLinks = model.artists
             .map((artist) =>
                 artist.id
@@ -1647,7 +1670,8 @@ export class NowPlayingPanel {
         const rect = element.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
         const visualElement =
-            element.closest?.('.now-playing-panel-canvas-cover, .now-playing-panel-media, .queue-current-artwork') || element;
+            element.closest?.('.now-playing-panel-canvas-cover, .now-playing-panel-media, .queue-current-artwork') ||
+            element;
         const computed = getComputedStyle(element);
         const visualComputed = getComputedStyle(visualElement);
         return {
@@ -1753,8 +1777,7 @@ export class NowPlayingPanel {
             };
             const previousOccurrenceKeys = getOccurrenceKeys(previousIds);
             const nextOccurrenceKeys = getOccurrenceKeys(nextIds);
-            const idsMatchAt = (offset) =>
-                previousIds.every((id, index) => id === nextIds[index + offset]);
+            const idsMatchAt = (offset) => previousIds.every((id, index) => id === nextIds[index + offset]);
             const insertionIndex = Number(insertion?.index);
             const insertionCount = Number(insertion?.count);
             const hasExactInsertion =
@@ -1765,7 +1788,12 @@ export class NowPlayingPanel {
             let insertionPlacement = null;
             if (!hasExactInsertion && insertion?.mode === 'next' && count === insertion.count && idsMatchAt(count)) {
                 insertionPlacement = 'next';
-            } else if (!hasExactInsertion && insertion?.mode === 'queue' && count === insertion.count && idsMatchAt(0)) {
+            } else if (
+                !hasExactInsertion &&
+                insertion?.mode === 'queue' &&
+                count === insertion.count &&
+                idsMatchAt(0)
+            ) {
                 insertionPlacement = 'queue';
             }
             let addedRowSequence = 0;
@@ -1821,7 +1849,8 @@ export class NowPlayingPanel {
             row.classList.remove('queue-track-row-static');
             row.classList.add('queue-track-row-added');
             row.dataset.queueAddedOrder = previousRow.dataset.queueAddedOrder || '0';
-            row.dataset.queueMotionKey = previousRow.dataset.queueMotionKey || `inserted-${++this.queueRowMotionKeySequence}`;
+            row.dataset.queueMotionKey =
+                previousRow.dataset.queueMotionKey || `inserted-${++this.queueRowMotionKeySequence}`;
         });
         markup = nextMarkupRoot.innerHTML;
 
@@ -1836,7 +1865,9 @@ export class NowPlayingPanel {
         if (queueChangeInfo?.type === 'remove') {
             const removedIndex = Number(queueChangeInfo.index);
             const exactRemovedRow = previousRows.filter((row) => Number(row.dataset.queueIndex) === removedIndex);
-            removedRows = exactRemovedRow.length ? exactRemovedRow : this.getQueueRowsRemovedByCount(previousRows, nextRows);
+            removedRows = exactRemovedRow.length
+                ? exactRemovedRow
+                : this.getQueueRowsRemovedByCount(previousRows, nextRows);
         } else if (queueChangeInfo?.type === 'clear') {
             removedRows = previousRows;
         } else {
@@ -1869,14 +1900,18 @@ export class NowPlayingPanel {
             (motionReason === 'remove' || motionReason === 'clear');
 
         if (shouldExitRows) {
-            this.startQueueRowExit(removedRows, () => {
-                this.commitQueueLayerMarkup(markup, previousScroll, {
-                    motionReason,
-                    startTransition,
-                    pendingTransition,
-                    queueChangeInfo,
-                });
-            }, motionReason);
+            this.startQueueRowExit(
+                removedRows,
+                () => {
+                    this.commitQueueLayerMarkup(markup, previousScroll, {
+                        motionReason,
+                        startTransition,
+                        pendingTransition,
+                        queueChangeInfo,
+                    });
+                },
+                motionReason
+            );
             if (this.queueChangeInfo === pendingQueueChange) this.queueChangeInfo = null;
             return;
         }
@@ -1954,14 +1989,18 @@ export class NowPlayingPanel {
         for (const className of [...clone.classList]) {
             if (className.startsWith('queue-motion-')) clone.classList.remove(className);
         }
-        clone.querySelectorAll('.queue-track-row-static').forEach((row) => row.classList.remove('queue-track-row-static'));
+        clone
+            .querySelectorAll('.queue-track-row-static')
+            .forEach((row) => row.classList.remove('queue-track-row-static'));
         // Reflow is presentation state; including it here forces a DOM swap mid-animation.
         clone.querySelectorAll('.queue-track-row.is-reconciling').forEach((row) => {
             row.classList.remove('is-reconciling');
             row.style.removeProperty('transition');
             row.style.removeProperty('transform');
         });
-        clone.querySelectorAll('[data-queue-motion-key]').forEach((row) => row.removeAttribute('data-queue-motion-key'));
+        clone
+            .querySelectorAll('[data-queue-motion-key]')
+            .forEach((row) => row.removeAttribute('data-queue-motion-key'));
         clone.querySelectorAll('.queue-track-row-added').forEach((row) => {
             row.classList.remove('queue-track-row-added');
             row.removeAttribute('data-queue-added-order');
@@ -2038,7 +2077,9 @@ export class NowPlayingPanel {
         const previousView = this.queueLayer.querySelector('.now-playing-panel-queue-view');
         const previousRows = this.getQueueTrackRows(previousView);
         const previousRects = new Map(
-            this.getQueueRowEntries(previousRows, motionReason, { useMappedQueuePosition: false }).map(({ key, row }) => [key, { row, rect: row.getBoundingClientRect() }])
+            this.getQueueRowEntries(previousRows, motionReason, { useMappedQueuePosition: false }).map(
+                ({ key, row }) => [key, { row, rect: row.getBoundingClientRect() }]
+            )
         );
         const advanceTrackId = String(this.currentTrack?.id ?? '');
         const advanceSourceRow =
@@ -2107,7 +2148,8 @@ export class NowPlayingPanel {
         if (this.queueView === 'history') requestAnimationFrame(() => this.setupHistoryRowReveal());
         // The advance morph belongs to the queue's Now Playing slot. The underlying
         // Now Playing cover must stay untouched while the queue remains open.
-        if (advanceSource) this.animateQueueAdvanceArtwork(advanceSource, nextView.querySelector('.queue-current-artwork img'));
+        if (advanceSource)
+            this.animateQueueAdvanceArtwork(advanceSource, nextView.querySelector('.queue-current-artwork img'));
         if (startTransition && pendingTransition?.type === 'opening') this.startQueueOpening(pendingTransition);
     }
 
@@ -2153,13 +2195,12 @@ export class NowPlayingPanel {
                 continue;
             }
             const animation = row.animate(
-                [
-                    { transform: `translate3d(${deltaX}px, ${deltaY}px, 0)` },
-                    { transform: 'translate3d(0, 0, 0)' },
-                ],
+                [{ transform: `translate3d(${deltaX}px, ${deltaY}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
                 {
                     duration: QUEUE_ROW_RECONCILE_DURATION,
-                    delay: Math.min(Number(row.style.getPropertyValue('--queue-order')) || 0, QUEUE_ROW_MAX_STAGGER) * QUEUE_ROW_RECONCILE_STAGGER,
+                    delay:
+                        Math.min(Number(row.style.getPropertyValue('--queue-order')) || 0, QUEUE_ROW_MAX_STAGGER) *
+                        QUEUE_ROW_RECONCILE_STAGGER,
                     easing: QUEUE_EASE_OUT,
                     fill: 'both',
                 }
@@ -2183,22 +2224,25 @@ export class NowPlayingPanel {
         this.queueRowReflowActive = true;
         this.queueRowReflowAnimations = animations;
         const maxDelay = Math.max(...animations.map(({ delay }) => delay));
-        this.queueRowReflowTimer = window.setTimeout(() => {
-            if (token !== this.queueRowReflowToken) return;
-            this.queueRowReflowActive = false;
-            this.queueRowReflowTimer = null;
-            for (const { row, fallback } of animations) {
-                row.classList.remove('is-reconciling');
-                if (fallback) {
-                    row.style.removeProperty('transition');
-                    row.style.removeProperty('transform');
+        this.queueRowReflowTimer = window.setTimeout(
+            () => {
+                if (token !== this.queueRowReflowToken) return;
+                this.queueRowReflowActive = false;
+                this.queueRowReflowTimer = null;
+                for (const { row, fallback } of animations) {
+                    row.classList.remove('is-reconciling');
+                    if (fallback) {
+                        row.style.removeProperty('transition');
+                        row.style.removeProperty('transform');
+                    }
                 }
-            }
-            this.queueRowReflowAnimations = [];
-            const pending = this.queueRowReflowPending;
-            this.queueRowReflowPending = null;
-            if (pending) this.renderQueueLayer(pending.model, pending.previousScroll, pending);
-        }, QUEUE_ROW_RECONCILE_DURATION + maxDelay + 40);
+                this.queueRowReflowAnimations = [];
+                const pending = this.queueRowReflowPending;
+                this.queueRowReflowPending = null;
+                if (pending) this.renderQueueLayer(pending.model, pending.previousScroll, pending);
+            },
+            QUEUE_ROW_RECONCILE_DURATION + maxDelay + 40
+        );
     }
 
     cancelQueueRowReflow() {
@@ -2458,10 +2502,7 @@ export class NowPlayingPanel {
         const toY = direction === 'closing' ? this.getQueueLayerHeight() : 0;
         this.queueLayer.style.setProperty('opacity', '1');
         const animation = this.queueLayer.animate(
-            [
-                { transform: `translate3d(0, ${fromY}px, 0)` },
-                { transform: `translate3d(0, ${toY}px, 0)` },
-            ],
+            [{ transform: `translate3d(0, ${fromY}px, 0)` }, { transform: `translate3d(0, ${toY}px, 0)` }],
             {
                 duration,
                 easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
@@ -2497,8 +2538,8 @@ export class NowPlayingPanel {
                 });
             }
         };
-        const animations = [this.queueCoverAnimation, this.queueCanvasAnimation].filter((animation) =>
-            animation?.finished?.then
+        const animations = [this.queueCoverAnimation, this.queueCanvasAnimation].filter(
+            (animation) => animation?.finished?.then
         );
         if (animations.length) {
             Promise.allSettled(animations.map((animation) => animation.finished)).then(finish, finish);
@@ -2620,14 +2661,11 @@ export class NowPlayingPanel {
             window.setTimeout(finish, duration);
             return;
         }
-        this.queueCoverAnimation = morph.animate(
-            [morphFrom, morphTo],
-            {
-                duration,
-                easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
-                fill: 'both',
-            }
-        );
+        this.queueCoverAnimation = morph.animate([morphFrom, morphTo], {
+            duration,
+            easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+            fill: 'both',
+        });
         this.queueCoverAnimation.onfinish = finish;
     }
 
@@ -2668,7 +2706,10 @@ export class NowPlayingPanel {
         // A model refresh (for example playback state or metadata) must not
         // replay the list entrance. Only a structural queue change owns row motion.
         const rowMotionStyle = '';
-        const staticRowClass = this.queueRowsStatic || ['advance', 'refresh', 'reorder'].includes(motionReason) ? ' queue-track-row-static' : '';
+        const staticRowClass =
+            this.queueRowsStatic || ['advance', 'refresh', 'reorder'].includes(motionReason)
+                ? ' queue-track-row-static'
+                : '';
         this.queueMotionReason = null;
         const imageFor = (track) => {
             const source = getTrackPlayerArtwork(track);
@@ -2759,7 +2800,8 @@ export class NowPlayingPanel {
     renderQueueShuffleCard() {
         const mode = getShuffleMode();
         const summary = mode === 'smart' ? 'Smart Random' : 'Real Random';
-        const option = (value, label, detail) => `<button type="button" class="queue-transition-option${mode === value ? ' is-selected' : ''}" data-shuffle-mode="${value}" aria-pressed="${String(mode === value)}"><span>${label}</span><small>${detail}</small>${mode === value ? '<span class="queue-option-check" aria-hidden="true"></span>' : ''}</button>`;
+        const option = (value, label, detail) =>
+            `<button type="button" class="queue-transition-option${mode === value ? ' is-selected' : ''}" data-shuffle-mode="${value}" aria-pressed="${String(mode === value)}"><span>${label}</span><small>${detail}</small>${mode === value ? '<span class="queue-option-check" aria-hidden="true"></span>' : ''}</button>`;
         return `<div class="queue-transition-card${this.transitionMenuOpen ? ' is-open' : ''}"><button type="button" class="queue-quick-action queue-transition-trigger" aria-expanded="${String(this.transitionMenuOpen)}" aria-controls="queue-shuffle-menu"><span class="queue-setting-copy"><span class="queue-setting-icon">${icon('shuffle', 19)}</span><span class="queue-transition-copy"><span class="queue-quick-label">Shuffle mode</span><small class="queue-transition-summary">${summary}</small></span></span>${icon('chevron-right', 15)}</button><div id="queue-shuffle-menu" class="queue-transition-menu"${this.transitionMenuOpen ? '' : ' hidden'}><div class="queue-transition-options">${option('smart', 'Smart Random', 'Spaces artists out')}${option('real', 'Real Random', 'Fully random order')}</div></div></div>`;
     }
 
@@ -2790,8 +2832,12 @@ export class NowPlayingPanel {
     }
 
     usesCanvasStage(artwork) {
-        return this.canvasEnabled && artwork.isVideo && !this.reducedMotionMedia.matches &&
-            (!artwork.isMotion || getSpicyLyricsSetting('motionOnStage') === 'true');
+        return (
+            this.canvasEnabled &&
+            artwork.isVideo &&
+            !this.reducedMotionMedia.matches &&
+            (!artwork.isMotion || getSpicyLyricsSetting('motionOnStage') === 'true')
+        );
     }
 
     async mountMedia(model, signal, { crossfade = false } = {}) {
@@ -2852,7 +2898,8 @@ export class NowPlayingPanel {
         // A skip keeps the transitions so the Canvas fades in over the previous track's fading artwork.
         if (!this.canvasHandoff) {
             if (!crossfade) stage.classList.add('is-canvas-instant');
-            if (this.canvasPauseBehavior !== 'cover' || this.shouldCanvasPlay()) stage.classList.add('is-canvas-pending');
+            if (this.canvasPauseBehavior !== 'cover' || this.shouldCanvasPlay())
+                stage.classList.add('is-canvas-pending');
         }
         this.canvasMedia = video;
         this.canvasStage = stage;
@@ -3018,7 +3065,11 @@ export class NowPlayingPanel {
 
     // Once the first frame decision is made, drop the no-transition mount state so later changes animate.
     settleCanvasStage(stage, ready, playing) {
-        if (!ready || !stage.classList.contains('is-canvas-instant') && !stage.classList.contains('is-canvas-pending')) return;
+        if (
+            !ready ||
+            (!stage.classList.contains('is-canvas-instant') && !stage.classList.contains('is-canvas-pending'))
+        )
+            return;
         if (playing && !stage.classList.contains('is-canvas-playing')) return;
         stage.classList.remove('is-canvas-pending');
         window.setTimeout(() => stage.classList.remove('is-canvas-instant'), 80);
@@ -3032,8 +3083,11 @@ export class NowPlayingPanel {
         const follow = shown && stageAllowed && !this.expandedLyrics && this.canvasBackgroundSource === 'canvas';
         // Back on the cover, the fluid background follows the cover instead of the frozen Canvas.
         const coverBackground =
-            !shown && this.canvasPauseBehavior === 'cover' && this.canvasBackgroundSource === 'canvas' &&
-            this.canvasStage?.classList.contains('is-canvas-ready') && !this.expandedLyrics;
+            !shown &&
+            this.canvasPauseBehavior === 'cover' &&
+            this.canvasBackgroundSource === 'canvas' &&
+            this.canvasStage?.classList.contains('is-canvas-ready') &&
+            !this.expandedLyrics;
         if (coverBackground !== Boolean(this.canvasCoverBackground) && this.model) {
             this.canvasCoverBackground = coverBackground;
             void this.background?.setSource(this.model.artwork.staticSrc, { deferToVideo: !coverBackground });
@@ -3048,7 +3102,9 @@ export class NowPlayingPanel {
             }
         }
         this.background?.followVideo?.(follow ? video : null);
-        this.background?.setKeepAnimating?.((follow && this.canvasPauseBehavior === 'play') || Boolean(this.canvasCoverSettling));
+        this.background?.setKeepAnimating?.(
+            (follow && this.canvasPauseBehavior === 'play') || Boolean(this.canvasCoverSettling)
+        );
     }
 
     shouldCanvasPlay() {
@@ -3095,14 +3151,21 @@ export class NowPlayingPanel {
         const showUnavailable = () => {
             card.dataset.lyricsUnavailable = '';
             card.hidden = !this.expandedLyrics;
-            host.innerHTML = '<div class="now-playing-panel-lyrics-empty" role="status"><strong>No lyrics available</strong><span>We couldn’t find lyrics for this track.</span></div>';
+            host.innerHTML =
+                '<div class="now-playing-panel-lyrics-empty" role="status"><strong>No lyrics available</strong><span>We couldn’t find lyrics for this track.</span></div>';
         };
         if (model.empty || this.currentTrack?.type === 'video') {
             showUnavailable();
             return;
         }
         card.hidden = false;
-        const element = await renderLyricsInContainer(this.currentTrack, () => this.player.activeElement, this.lyricsManager, host, { signal, skeleton: true });
+        const element = await renderLyricsInContainer(
+            this.currentTrack,
+            () => this.player.activeElement,
+            this.lyricsManager,
+            host,
+            { signal, skeleton: true }
+        );
         if (signal.aborted) return;
         if (!element) {
             showUnavailable();
@@ -3110,20 +3173,25 @@ export class NowPlayingPanel {
         }
         this.lyricsSyncElement = element;
         const sync = card.querySelector('.now-playing-panel-lyrics-sync');
-        element.addEventListener('lyrics-sync-change', (event) => {
-            const visible = !this.collapsedLyrics && event.detail.offSync;
-            sync.classList.toggle('Visible', visible);
-            sync.classList.toggle('Above', visible && event.detail.direction === 'Above');
-            sync.inert = !visible;
-            sync.setAttribute('aria-hidden', String(!visible));
-            if (visible) {
-                const label = event.detail.direction === 'Above'
-                    ? 'Scroll up to the current line'
-                    : 'Scroll down to the current line';
-                sync.setAttribute('aria-label', label);
-                sync.title = label;
-            }
-        }, { signal });
+        element.addEventListener(
+            'lyrics-sync-change',
+            (event) => {
+                const visible = !this.collapsedLyrics && event.detail.offSync;
+                sync.classList.toggle('Visible', visible);
+                sync.classList.toggle('Above', visible && event.detail.direction === 'Above');
+                sync.inert = !visible;
+                sync.setAttribute('aria-hidden', String(!visible));
+                if (visible) {
+                    const label =
+                        event.detail.direction === 'Above'
+                            ? 'Scroll up to the current line'
+                            : 'Scroll down to the current line';
+                    sync.setAttribute('aria-label', label);
+                    sync.title = label;
+                }
+            },
+            { signal }
+        );
     }
 
     syncLyricsButtonState() {
@@ -3192,7 +3260,10 @@ export class NowPlayingPanel {
         const left = Math.max(0, preview.left - panel.left);
         const radius = getComputedStyle(card).borderTopLeftRadius;
         const style = document.documentElement.style;
-        style.setProperty('--lyrics-preview-inset', `inset(0 ${right}px ${panel.height - height}px ${left}px round ${radius})`);
+        style.setProperty(
+            '--lyrics-preview-inset',
+            `inset(0 ${right}px ${panel.height - height}px ${left}px round ${radius})`
+        );
         style.setProperty('--lyrics-preview-offset', `${top}px`);
     }
 
@@ -3238,7 +3309,8 @@ export class NowPlayingPanel {
         root.dataset.lyricsMotion = expanded ? 'opening' : 'closing';
         if (expanded) this.setLyricsPreviewInset();
         const transition = document.startViewTransition(() => {
-            if (this.lyricsViewTransition?.transition !== transition || !this.isOpen || this.activeView === 'queue') return;
+            if (this.lyricsViewTransition?.transition !== transition || !this.isOpen || this.activeView === 'queue')
+                return;
             update();
             if (!expanded) this.setLyricsPreviewInset();
         });
@@ -3344,7 +3416,9 @@ export class NowPlayingPanel {
             return;
         }
         if (button.matches('.now-playing-panel-lyrics-popup')) {
-            void openSpicyLyricsPopup(this.player, this.lyricsManager).catch((error) => showNotification(error.message));
+            void openSpicyLyricsPopup(this.player, this.lyricsManager).catch((error) =>
+                showNotification(error.message)
+            );
             return;
         }
         if (button.matches('.now-playing-panel-lyrics-fullscreen')) {
@@ -3367,7 +3441,11 @@ export class NowPlayingPanel {
                 const card = this.root.querySelector('.now-playing-panel-lyrics');
                 const fromHeight = card?.getBoundingClientRect().height;
                 const collapseButton = card?.querySelector('.now-playing-panel-lyrics-collapse');
-                const buttons = [...(card?.querySelectorAll('.now-playing-panel-lyrics-actions :is(.now-playing-panel-lyrics-fullscreen, .now-playing-panel-lyrics-expand)') || [])];
+                const buttons = [
+                    ...(card?.querySelectorAll(
+                        '.now-playing-panel-lyrics-actions :is(.now-playing-panel-lyrics-fullscreen, .now-playing-panel-lyrics-expand)'
+                    ) || []),
+                ];
                 const closing = !this.collapsedLyrics;
                 const buttonRects = closing
                     ? new Map(buttons.map((item) => [item, item.getBoundingClientRect()]))
@@ -3417,10 +3495,13 @@ export class NowPlayingPanel {
                         buttonAnimations.push(animation);
                     }
                 }
-                window.setTimeout(() => {
-                    card?.classList.remove('lyrics-controls-transitioning');
-                    buttonAnimations.forEach((animation) => animation.cancel());
-                }, this.reducedMotionMedia?.matches ? 20 : 380);
+                window.setTimeout(
+                    () => {
+                        card?.classList.remove('lyrics-controls-transitioning');
+                        buttonAnimations.forEach((animation) => animation.cancel());
+                    },
+                    this.reducedMotionMedia?.matches ? 20 : 380
+                );
             }
             return;
         }

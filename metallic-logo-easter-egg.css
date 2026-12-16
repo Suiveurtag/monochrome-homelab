@@ -71,7 +71,17 @@
     position: absolute;
     inset: 0;
     color: transparent;
-    background: linear-gradient(110deg, #35343e 0%, #fff 16%, #777784 28%, #f7f5ff 42%, #25242c 54%, #fff 70%, #60606b 85%, #f7f5ff 100%);
+    background: linear-gradient(
+        110deg,
+        #35343e 0%,
+        #fff 16%,
+        #777784 28%,
+        #f7f5ff 42%,
+        #25242c 54%,
+        #fff 70%,
+        #60606b 85%,
+        #f7f5ff 100%
+    );
     background-size: 250% 100%;
     background-clip: text;
     clip-path: inset(0 100% 0 0);

@@ -76,7 +76,13 @@ export class Spring {
         }
     }
 
-    Step(dt) { return this.step(dt); }
-    CanSleep() { return this.canSleep(); }
-    SetGoal(goal, replacePosition = false) { this.setGoal(goal, replacePosition); }
+    Step(dt) {
+        return this.step(dt);
+    }
+    CanSleep() {
+        return this.canSleep();
+    }
+    SetGoal(goal, replacePosition = false) {
+        this.setGoal(goal, replacePosition);
+    }
 }

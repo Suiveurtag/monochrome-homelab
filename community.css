@@ -707,7 +707,11 @@
     z-index: -1;
     background:
         radial-gradient(120% 90% at 85% 100%, color-mix(in oklab, var(--background) 65%, transparent), transparent 70%),
-        linear-gradient(100deg, color-mix(in oklab, var(--background) 10%, transparent), color-mix(in oklab, var(--background) 45%, transparent));
+        linear-gradient(
+            100deg,
+            color-mix(in oklab, var(--background) 10%, transparent),
+            color-mix(in oklab, var(--background) 45%, transparent)
+        );
     pointer-events: none;
 }
 
@@ -802,7 +806,11 @@
     margin-left: 2px;
 }
 
-:is(.cm-stage-cover, .cm-room-cover, .cm-lastheard-cover, .cm-common-cover, .cm-chart-cover, .cm-profile-live-cover):is(:hover, :focus-visible) .cm-cover-play {
+:is(.cm-stage-cover, .cm-room-cover, .cm-lastheard-cover, .cm-common-cover, .cm-chart-cover, .cm-profile-live-cover):is(
+        :hover,
+        :focus-visible
+    )
+    .cm-cover-play {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
 }
@@ -3300,7 +3308,6 @@ html:not(.cm-on) [data-requires-social] {
     .cm-stage .cm-room-actions {
         margin-top: 0.9rem;
     }
-
 }
 
 @container cm (max-width: 700px) {

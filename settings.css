@@ -493,9 +493,7 @@
     flex-shrink: 0;
     border: 1px solid var(--st-line);
     border-radius: 15px;
-    background:
-        radial-gradient(120% 120% at 20% 0%, var(--st-fill-3), transparent 70%),
-        var(--st-fill);
+    background: radial-gradient(120% 120% at 20% 0%, var(--st-fill-3), transparent 70%), var(--st-fill);
     color: var(--foreground);
 }
 

@@ -104,7 +104,10 @@ export function segmented({ label, options, get, set }) {
         node,
         refresh() {
             const value = get();
-            picked = Math.max(0, options.findIndex(([v]) => v === value));
+            picked = Math.max(
+                0,
+                options.findIndex(([v]) => v === value)
+            );
             thumb.style.transform = `translateX(${picked * 100}%)`;
             buttons.forEach((button, i) => {
                 button.setAttribute('aria-checked', String(i === picked));
@@ -323,7 +326,10 @@ export function select({ label, options, get, set }) {
         hide,
         refresh() {
             const value = get();
-            selected = Math.max(0, options.findIndex(([v]) => v === value));
+            selected = Math.max(
+                0,
+                options.findIndex(([v]) => v === value)
+            );
             spans.forEach((span, i) => {
                 if (i === selected) {
                     span.setAttribute('data-current', '');
@@ -366,7 +372,11 @@ export function slider({ label, min, max, step = 1, defaultValue, unit, get, set
     let valueInput = null;
     if (editable) {
         valueNode = h('label', 'sl-sp-slider-value sl-sp-slider-value--editable');
-        valueInput = h('input', 'sl-sp-slider-value-input', { type: 'text', inputmode: 'numeric', 'aria-label': label });
+        valueInput = h('input', 'sl-sp-slider-value-input', {
+            type: 'text',
+            inputmode: 'numeric',
+            'aria-label': label,
+        });
         valueNode.append(valueInput);
         if (unit) valueNode.append(h('span', 'sl-sp-slider-value-unit', { text: unit }));
         let editing = false;

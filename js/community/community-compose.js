@@ -47,13 +47,19 @@ function musicSearch(container, onPick) {
                 const found = await MusicAPI.instance.search(query, { limit: 6 });
                 if (current !== generation) return;
                 results.length = 0;
-                for (const track of (found?.tracks?.items || []).slice(0, 5)) results.push(attachmentFrom('track', track));
-                for (const album of (found?.albums?.items || []).slice(0, 3)) results.push(attachmentFrom('album', album));
-                for (const artist of (found?.artists?.items || []).slice(0, 2)) results.push(attachmentFrom('artist', artist));
+                for (const track of (found?.tracks?.items || []).slice(0, 5))
+                    results.push(attachmentFrom('track', track));
+                for (const album of (found?.albums?.items || []).slice(0, 3))
+                    results.push(attachmentFrom('album', album));
+                for (const artist of (found?.artists?.items || []).slice(0, 2))
+                    results.push(attachmentFrom('artist', artist));
                 list.innerHTML = results.length
                     ? results
                           .map(
-                              (item, index) => `<li><button type="button" class="cm-search-item" data-index="${index}" role="option">
+                              (
+                                  item,
+                                  index
+                              ) => `<li><button type="button" class="cm-search-item" data-index="${index}" role="option">
                             ${item.cover ? `<img src="${esc(coverUrl(item.cover, '80'))}" alt="" class="${item.kind === 'artist' ? 'is-round' : ''}" loading="lazy">` : `<span class="cm-attach-icon">${I_MUSIC(14)}</span>`}
                             <span><strong>${esc(item.title)}</strong><small>${esc(item.kind === 'track' ? item.subtitle : `${item.kind[0].toUpperCase()}${item.kind.slice(1)} · ${item.subtitle}`)}</small></span>
                         </button></li>`
@@ -61,7 +67,8 @@ function musicSearch(container, onPick) {
                           .join('')
                     : '<li class="cm-search-empty">Nothing found.</li>';
             } catch {
-                if (current === generation) list.innerHTML = '<li class="cm-search-empty">Search is unavailable right now.</li>';
+                if (current === generation)
+                    list.innerHTML = '<li class="cm-search-empty">Search is unavailable right now.</li>';
             }
         }, 260);
     });
@@ -179,7 +186,11 @@ export function openNoteComposer({ attachment = null } = {}) {
         try {
             await api('/notes', {
                 method: 'POST',
-                body: { body: textarea.value, attachment: attached, audience: dialog.querySelector('input[name="audience"]:checked')?.value },
+                body: {
+                    body: textarea.value,
+                    attachment: attached,
+                    audience: dialog.querySelector('input[name="audience"]:checked')?.value,
+                },
             });
             dialog.close();
             scheduleRefresh(0);

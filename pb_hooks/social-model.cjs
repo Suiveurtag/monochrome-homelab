@@ -176,15 +176,29 @@ function compatibility(a, b) {
     const sharedTracks = [];
     for (const [id, entry] of a) {
         const other = b.get(id);
-        if (other) sharedTracks.push({ id, title: entry.title, artist: entry.artist, cover: entry.cover || other.cover, album: entry.album || other.album, weight: Math.min(entry.plays, other.plays) });
+        if (other)
+            sharedTracks.push({
+                id,
+                title: entry.title,
+                artist: entry.artist,
+                cover: entry.cover || other.cover,
+                album: entry.album || other.album,
+                weight: Math.min(entry.plays, other.plays),
+            });
     }
     const union = new Set([...a.keys(), ...b.keys()]).size;
     const jaccard = union ? sharedTracks.length / union : 0;
     const score = Math.round(100 * (0.7 * cosine + 0.3 * Math.sqrt(jaccard)));
     return {
         score: Math.max(0, Math.min(100, score)),
-        artists: shared.sort((x, y) => y.weight - x.weight).slice(0, 4).map((x) => x.name),
-        tracks: sharedTracks.sort((x, y) => y.weight - x.weight).slice(0, 3).map(({ weight: _w, ...track }) => track),
+        artists: shared
+            .sort((x, y) => y.weight - x.weight)
+            .slice(0, 4)
+            .map((x) => x.name),
+        tracks: sharedTracks
+            .sort((x, y) => y.weight - x.weight)
+            .slice(0, 3)
+            .map(({ weight: _w, ...track }) => track),
     };
 }
 
@@ -205,7 +219,13 @@ function communityChart(rows) {
         const name = primaryArtist(row.track);
         if (name) {
             const key = name.toLowerCase();
-            const a = artists.get(key) || { name, picture: row.track.artists?.[0]?.picture || '', cover: row.track.cover || row.track.album?.cover || '', plays: 0, listeners: new Set() };
+            const a = artists.get(key) || {
+                name,
+                picture: row.track.artists?.[0]?.picture || '',
+                cover: row.track.cover || row.track.album?.cover || '',
+                plays: 0,
+                listeners: new Set(),
+            };
             a.plays += row.plays;
             a.listeners.add(row.user);
             artists.set(key, a);

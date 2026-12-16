@@ -40,7 +40,14 @@ function otherMembers(conversation) {
 }
 
 function conversationTitle(conversation) {
-    if (conversation.type === 'group') return conversation.name || otherMembers(conversation).map((id) => firstName(profileOf(id))).join(', ') || 'Group';
+    if (conversation.type === 'group')
+        return (
+            conversation.name ||
+            otherMembers(conversation)
+                .map((id) => firstName(profileOf(id)))
+                .join(', ') ||
+            'Group'
+        );
     return profileOf(otherMembers(conversation)[0]).name;
 }
 
@@ -60,25 +67,45 @@ function announceUnread() {
 }
 
 async function loadProfiles() {
-    const list = await pb.collection('social_profiles').getFullList({ fields: 'user,username,display_name,avatar_url', requestKey: null });
-    for (const p of list) state.profiles.set(p.user, { id: p.user, username: p.username, name: p.display_name || p.username || 'Member', avatar: p.avatar_url });
+    const list = await pb
+        .collection('social_profiles')
+        .getFullList({ fields: 'user,username,display_name,avatar_url', requestKey: null });
+    for (const p of list)
+        state.profiles.set(p.user, {
+            id: p.user,
+            username: p.username,
+            name: p.display_name || p.username || 'Member',
+            avatar: p.avatar_url,
+        });
 }
 
 async function loadList() {
     const [conversations, recent, reads] = await Promise.all([
         pb.collection('social_conversations').getFullList({ sort: '-updated', requestKey: null }),
-        pb.collection('social_messages').getList(1, 300, { sort: '-created', fields: 'id,conversation,sender,kind,body,created,payload', requestKey: null }),
+        pb
+            .collection('social_messages')
+            .getList(1, 300, {
+                sort: '-created',
+                fields: 'id,conversation,sender,kind,body,created,payload',
+                requestKey: null,
+            }),
         pb.collection('social_reads').getFullList({ requestKey: null }),
     ]);
     state.conversations = conversations;
     state.last.clear();
-    for (const message of recent.items) if (message.conversation && !state.last.has(message.conversation)) state.last.set(message.conversation, message);
+    for (const message of recent.items)
+        if (message.conversation && !state.last.has(message.conversation))
+            state.last.set(message.conversation, message);
     state.reads.clear();
     for (const read of reads) {
         state.reads.set(read.conversation, Date.parse(read.last_read) || 0);
         state.readIds.set(read.conversation, read.id);
     }
-    state.conversations.sort((a, b) => Date.parse(state.last.get(b.id)?.created || b.updated) - Date.parse(state.last.get(a.id)?.created || a.updated));
+    state.conversations.sort(
+        (a, b) =>
+            Date.parse(state.last.get(b.id)?.created || b.updated) -
+            Date.parse(state.last.get(a.id)?.created || a.updated)
+    );
     announceUnread();
 }
 
@@ -90,7 +117,9 @@ async function markRead(conversationId) {
         const id = state.readIds.get(conversationId);
         if (id) await pb.collection('social_reads').update(id, { last_read: now }, { requestKey: null });
         else {
-            const record = await pb.collection('social_reads').create({ user: me(), conversation: conversationId, last_read: now }, { requestKey: null });
+            const record = await pb
+                .collection('social_reads')
+                .create({ user: me(), conversation: conversationId, last_read: now }, { requestKey: null });
             state.readIds.set(conversationId, record.id);
         }
     } catch {
@@ -104,7 +133,9 @@ async function onMessageEvent(event) {
     state.last.set(message.conversation, message);
     if (!state.conversations.some((c) => c.id === message.conversation)) {
         try {
-            state.conversations.unshift(await pb.collection('social_conversations').getOne(message.conversation, { requestKey: null }));
+            state.conversations.unshift(
+                await pb.collection('social_conversations').getOne(message.conversation, { requestKey: null })
+            );
         } catch {
             return;
         }
@@ -172,7 +203,10 @@ function messageBody(message) {
         }
     }
     if (payload?.id && (message.kind === 'share' || payload.kind)) parts.push(shareCard(payload));
-    if (message.image) parts.push(`<img class="cm-msg-image" src="${esc(pb.files.getURL(message, message.image, { thumb: '480x0' }))}" alt="Shared image" loading="lazy">`);
+    if (message.image)
+        parts.push(
+            `<img class="cm-msg-image" src="${esc(pb.files.getURL(message, message.image, { thumb: '480x0' }))}" alt="Shared image" loading="lazy">`
+        );
     if (message.body) parts.push(`<span class="cm-msg-text">${esc(message.body)}</span>`);
     return parts.join('');
 }
@@ -206,7 +240,10 @@ function renderList() {
         .join('');
     const starters = friends
         .filter((f) => !withDm.has(f.id))
-        .map((f) => `<li><button type="button" class="cm-convo" data-dm="${esc(f.id)}">${avatar(f, 44)}<span class="cm-convo-text"><strong>${esc(f.name)}</strong><small>Start a conversation</small></span></button></li>`)
+        .map(
+            (f) =>
+                `<li><button type="button" class="cm-convo" data-dm="${esc(f.id)}">${avatar(f, 44)}<span class="cm-convo-text"><strong>${esc(f.name)}</strong><small>Start a conversation</small></span></button></li>`
+        )
         .join('');
     body.innerHTML = `
         ${sharing ? `<div class="cm-drawer-share">${shareCard(sharing)}</div>` : ''}
@@ -221,7 +258,10 @@ function renderThread({ keepScroll = true } = {}) {
     if (!conversation) return renderList();
     const others = otherMembers(conversation);
     const head = drawer.querySelector('.cm-drawer-title');
-    head.innerHTML = conversation.type === 'dm' && profileHref(profileOf(others[0])) ? `<a href="${esc(profileHref(profileOf(others[0])))}" data-drawer-profile>${esc(conversationTitle(conversation))}</a>` : esc(conversationTitle(conversation));
+    head.innerHTML =
+        conversation.type === 'dm' && profileHref(profileOf(others[0]))
+            ? `<a href="${esc(profileHref(profileOf(others[0])))}" data-drawer-profile>${esc(conversationTitle(conversation))}</a>`
+            : esc(conversationTitle(conversation));
     drawer.querySelector('[data-drawer-back]').hidden = false;
     const body = drawer.querySelector('.cm-drawer-body');
     const scroller = body.querySelector('.cm-thread');
@@ -230,7 +270,10 @@ function renderThread({ keepScroll = true } = {}) {
     const items = state.messages
         .map((message) => {
             const own = message.sender === me();
-            const grouped = previous && previous.sender === message.sender && Date.parse(message.created) - Date.parse(previous.created) < 5 * 60000;
+            const grouped =
+                previous &&
+                previous.sender === message.sender &&
+                Date.parse(message.created) - Date.parse(previous.created) < 5 * 60000;
             previous = message;
             const who = profileOf(message.sender);
             return `<li class="cm-msg${own ? ' is-own' : ''}${grouped ? ' is-grouped' : ''}">
@@ -312,14 +355,17 @@ async function openConversation(id) {
     state.active = id;
     drawer.querySelector('.cm-drawer-body').innerHTML = '<p class="cm-drawer-empty">Loading…</p>';
     try {
-        const result = await pb.collection('social_messages').getList(1, 80, { filter: pb.filter('conversation = {:id}', { id }), sort: '-created', requestKey: null });
+        const result = await pb
+            .collection('social_messages')
+            .getList(1, 80, { filter: pb.filter('conversation = {:id}', { id }), sort: '-created', requestKey: null });
         if (state.active !== id) return;
         state.messages = result.items.reverse();
         drawer.querySelector('.cm-drawer-body').innerHTML = '';
         renderThread({ keepScroll: false });
         void markRead(id);
     } catch {
-        drawer.querySelector('.cm-drawer-body').innerHTML = '<p class="cm-drawer-empty">Could not load this conversation.</p>';
+        drawer.querySelector('.cm-drawer-body').innerHTML =
+            '<p class="cm-drawer-empty">Could not load this conversation.</p>';
     }
 }
 
@@ -327,7 +373,9 @@ async function openDmWith(userId) {
     try {
         const { conversation } = await api('/messages/dm', { method: 'POST', body: { user: userId } });
         if (!state.conversations.some((c) => c.id === conversation)) {
-            state.conversations.unshift(await pb.collection('social_conversations').getOne(conversation, { requestKey: null }));
+            state.conversations.unshift(
+                await pb.collection('social_conversations').getOne(conversation, { requestKey: null })
+            );
         }
         await openConversation(conversation);
     } catch (error) {
@@ -378,7 +426,9 @@ function ensureDrawer() {
             closeMessages();
         }
         if (event.key === 'Tab') {
-            const focusable = [...drawer.querySelectorAll('button:not([hidden]), a[href], textarea, input')].filter((el) => el.offsetParent);
+            const focusable = [...drawer.querySelectorAll('button:not([hidden]), a[href], textarea, input')].filter(
+                (el) => el.offsetParent
+            );
             if (!focusable.length) return;
             const first = focusable[0];
             const last = focusable[focusable.length - 1];

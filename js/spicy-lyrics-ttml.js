@@ -53,8 +53,12 @@ export function repairCachedSpicyTtml(ttml, rawResponse) {
         if (spans.length !== syllables.length) return null;
         for (let j = 1; j < spans.length; j++) {
             const previous = syllables[j - 1];
-            if (!previous.IsPartOfWord && !/\s$/u.test(previous.Text || '') && !/^\s/u.test(syllables[j].Text || '') &&
-                !/^\s/u.test(spans[j].previousSibling?.nodeType === 3 ? spans[j].previousSibling.textContent : '')) {
+            if (
+                !previous.IsPartOfWord &&
+                !/\s$/u.test(previous.Text || '') &&
+                !/^\s/u.test(syllables[j].Text || '') &&
+                !/^\s/u.test(spans[j].previousSibling?.nodeType === 3 ? spans[j].previousSibling.textContent : '')
+            ) {
                 spans[j].before(documentNode.createTextNode(' '));
             }
         }
@@ -118,7 +122,9 @@ function getTimedDescendantRange(element, timingParameters) {
         const start = parseTtmlTime(span.getAttribute('begin'), timingParameters);
         const end =
             parseTtmlTime(span.getAttribute('end'), timingParameters) ??
-            (start != null && span.hasAttribute('dur') ? start + (parseTtmlTime(span.getAttribute('dur'), timingParameters) ?? 0) : null);
+            (start != null && span.hasAttribute('dur')
+                ? start + (parseTtmlTime(span.getAttribute('dur'), timingParameters) ?? 0)
+                : null);
         if (start != null) starts.push(start);
         if (end != null) ends.push(end);
     });
@@ -155,7 +161,9 @@ function parseWordElements(parent, lineStart, lineEnd, background = false, timin
     const childSpans = Array.from(parent.childNodes).filter(
         (child) => child.nodeType === 1 && child.localName === 'span'
     );
-    const regularSpans = childSpans.filter((span) => !isSecondaryText(span) && (background || !isBackgroundElement(span)));
+    const regularSpans = childSpans.filter(
+        (span) => !isSecondaryText(span) && (background || !isBackgroundElement(span))
+    );
     const timedSpans = regularSpans.filter(
         (span) => span.hasAttribute('begin') || span.hasAttribute('end') || span.hasAttribute('dur')
     );
@@ -182,7 +190,9 @@ function parseWordElements(parent, lineStart, lineEnd, background = false, timin
 }
 
 function isSecondaryText(element) {
-    return /(?:^|\s)x-(?:romanization|transliteration|translation)(?:\s|$)/i.test(getAttributeByLocalName(element, 'role') || '');
+    return /(?:^|\s)x-(?:romanization|transliteration|translation)(?:\s|$)/i.test(
+        getAttributeByLocalName(element, 'role') || ''
+    );
 }
 
 function lyricText(element) {
@@ -215,11 +225,13 @@ export function parseSpicyTtml(ttml, { lineOnly = false } = {}) {
     const timingParameters = getTtmlTimingParameters(documentNode.documentElement);
     const timing = getAttributeByLocalName(documentNode.documentElement, 'timing')?.toLowerCase();
     const explicitlyLineTimed = lineOnly || timing === 'line';
-    const staticLyrics = timing === 'none' || !paragraphs.some((paragraph) =>
-        [paragraph, ...paragraph.getElementsByTagNameNS('*', 'span')].some((node) =>
-            node.hasAttribute('begin') || node.hasAttribute('end') || node.hasAttribute('dur')
-        )
-    );
+    const staticLyrics =
+        timing === 'none' ||
+        !paragraphs.some((paragraph) =>
+            [paragraph, ...paragraph.getElementsByTagNameNS('*', 'span')].some(
+                (node) => node.hasAttribute('begin') || node.hasAttribute('end') || node.hasAttribute('dur')
+            )
+        );
     const transliterations = getTransliterations(documentNode);
     const paragraphRanges = paragraphs.map((paragraph) => getTimedDescendantRange(paragraph, timingParameters));
     const parsed = paragraphs
@@ -247,14 +259,18 @@ export function parseSpicyTtml(ttml, { lineOnly = false } = {}) {
             } else {
                 words = parseWordElements(paragraph, timing.start, timing.end, background, timingParameters);
             }
-            const syncType = staticLyrics ? 'Static' : !explicitlyLineTimed &&
-                (words.length > 1 || timing.end > words[0]?.end || childRange.start != null) ? 'Syllable' : 'Line';
-            const romanizationEntry = transliterations.get(getAttributeByLocalName(paragraph, 'key')) ??
+            const syncType = staticLyrics
+                ? 'Static'
+                : !explicitlyLineTimed && (words.length > 1 || timing.end > words[0]?.end || childRange.start != null)
+                  ? 'Syllable'
+                  : 'Line';
+            const romanizationEntry =
+                transliterations.get(getAttributeByLocalName(paragraph, 'key')) ??
                 Array.from(paragraph.children).find((node) =>
                     /x-(?:romanization|transliteration)/i.test(getAttributeByLocalName(node, 'role') || '')
                 );
-            const romanizedSpans = Array.from(romanizationEntry?.children ?? []).filter((node) =>
-                node.localName === 'span' && !isBackgroundElement(node)
+            const romanizedSpans = Array.from(romanizationEntry?.children ?? []).filter(
+                (node) => node.localName === 'span' && !isBackgroundElement(node)
             );
 
             words.forEach((word, wordIndex) => {
@@ -264,8 +280,12 @@ export function parseSpicyTtml(ttml, { lineOnly = false } = {}) {
                     const span = romanizedSpans[wordIndex];
                     const next = romanizedSpans[wordIndex + 1];
                     word.romanized = span.textContent ?? '';
-                    word.romanizedPartOfWord = Boolean(next && !/\s$/.test(span.textContent) &&
-                        !/^\s/.test(next.textContent) && !hasWhitespaceBetween(span, next));
+                    word.romanizedPartOfWord = Boolean(
+                        next &&
+                        !/\s$/.test(span.textContent) &&
+                        !/^\s/.test(next.textContent) &&
+                        !hasWhitespaceBetween(span, next)
+                    );
                 }
             });
 

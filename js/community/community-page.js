@@ -20,7 +20,17 @@ import { MusicAPI } from '../music-api.js';
 import { playSharedItem } from '../share.js';
 import { showNotification } from '../downloads.js';
 import { getCachedAppConfig } from '../access-control.js';
-import { api, getState, load, connect, onChange, positionOf, pruneStale, scheduleRefresh, serverNow } from './community-store.js';
+import {
+    api,
+    getState,
+    load,
+    connect,
+    onChange,
+    positionOf,
+    pruneStale,
+    scheduleRefresh,
+    serverNow,
+} from './community-store.js';
 import {
     albumHref,
     artistHref,
@@ -43,7 +53,16 @@ import {
     trackHref,
 } from './community-format.js';
 import { bindReactions, reactionBar } from './community-reactions.js';
-import { ghostSummary, openSharing, setGhost, shouldAskConsent, syncGhostMark, toggleGhostMenu, visibilityIcon, visibilityLabel } from './community-privacy.js';
+import {
+    ghostSummary,
+    openSharing,
+    setGhost,
+    shouldAskConsent,
+    syncGhostMark,
+    toggleGhostMenu,
+    visibilityIcon,
+    visibilityLabel,
+} from './community-privacy.js';
 import { openNoteComposer, openPollComposer } from './community-compose.js';
 import { openMessages, shareWithFriend, startMessages, unreadCount } from './community-messages.js';
 
@@ -116,7 +135,10 @@ function renderHead() {
     const d = data();
     const others = d.live.filter((p) => p.user !== d.me.id).length;
     const members = d.members.length + 1;
-    const sub = [others ? `${others} listening now` : 'Nobody else is playing right now', plural(members, 'member')].join(' · ');
+    const sub = [
+        others ? `${others} listening now` : 'Nobody else is playing right now',
+        plural(members, 'member'),
+    ].join(' · ');
     const unread = unreadCount();
     const ghost = d.me.ghostUntil;
     return `<header class="cm-head">
@@ -213,25 +235,56 @@ function listenerLines(room) {
 
 function roomTitle(room) {
     const t = room.listeners[0].track;
-    if (room.kind === 'album') return { title: t.album?.title || 'An album', href: albumHref(t.album), meta: maybeLink(artistHref(t.artists?.[0]), artistNames(t)) };
-    if (room.kind === 'artist') return { title: t.artists?.[0]?.name || 'An artist', href: artistHref(t.artists?.[0]), meta: 'Different songs, same artist' };
+    if (room.kind === 'album')
+        return {
+            title: t.album?.title || 'An album',
+            href: albumHref(t.album),
+            meta: maybeLink(artistHref(t.artists?.[0]), artistNames(t)),
+        };
+    if (room.kind === 'artist')
+        return {
+            title: t.artists?.[0]?.name || 'An artist',
+            href: artistHref(t.artists?.[0]),
+            meta: 'Different songs, same artist',
+        };
     const album = t.album?.title ? ` · ${maybeLink(albumHref(t.album), t.album.title)}` : '';
-    return { title: t.title, href: trackHref(t), meta: `${maybeLink(artistHref(t.artists?.[0]), artistNames(t))}${album}` };
+    return {
+        title: t.title,
+        href: trackHref(t),
+        meta: `${maybeLink(artistHref(t.artists?.[0]), artistNames(t))}${album}`,
+    };
 }
 
 function whoLine(room) {
     const users = room.listeners.map((l) => userOf(l.user));
     const names = nameList(users, meId());
-    const verb = room.kind === 'album' ? 'are all in this album' : room.kind === 'artist' ? 'are all on this artist' : users.length > 1 ? 'are listening together' : users[0]?.id === meId() ? 'are listening' : 'is listening';
+    const verb =
+        room.kind === 'album'
+            ? 'are all in this album'
+            : room.kind === 'artist'
+              ? 'are all on this artist'
+              : users.length > 1
+                ? 'are listening together'
+                : users[0]?.id === meId()
+                  ? 'are listening'
+                  : 'is listening';
     const anyPlaying = room.listeners.some((l) => l.playing);
-    return `<p class="cm-room-who"><span class="cm-stack">${users.slice(0, 4).map((u) => avatar(u, 28)).join('')}</span><span>${esc(`${names} ${users.length === 1 && users[0].id === meId() ? 'are listening' : verb}`)}</span>${anyPlaying ? '<span class="cm-live-tag">Live</span>' : '<span class="cm-live-tag is-paused">Paused</span>'}</p>`;
+    return `<p class="cm-room-who"><span class="cm-stack">${users
+        .slice(0, 4)
+        .map((u) => avatar(u, 28))
+        .join(
+            ''
+        )}</span><span>${esc(`${names} ${users.length === 1 && users[0].id === meId() ? 'are listening' : verb}`)}</span>${anyPlaying ? '<span class="cm-live-tag">Live</span>' : '<span class="cm-live-tag is-paused">Paused</span>'}</p>`;
 }
 
 function roomActions(room, { lead }) {
     const t = room.listeners[0].track;
     const key = trackPayload(t);
     const playLabel = room.kind === 'album' ? 'Play album' : 'Play';
-    const play = room.kind === 'album' && t.album?.id ? `data-play-kind="album" data-play-id="${esc(t.album.id)}"` : `data-play-kind="track" data-play-id="${esc(t.id)}"`;
+    const play =
+        room.kind === 'album' && t.album?.id
+            ? `data-play-kind="album" data-play-id="${esc(t.album.id)}"`
+            : `data-play-kind="track" data-play-id="${esc(t.id)}"`;
     return `<div class="cm-room-actions">
         <button type="button" class="${lead ? 'cm-btn is-primary' : 'cm-icon-btn is-solid'}" ${play} aria-label="${esc(`${playLabel} ${t.title}`)}">${I_PLAY(lead ? 16 : 15)}${lead ? `<span>${playLabel}</span>` : ''}</button>
         <button type="button" class="cm-icon-btn" data-save-track="${esc(t.id)}" aria-pressed="false" aria-label="Save ${esc(t.title)} to your library" title="Save">${I_HEART(18)}</button>
@@ -274,7 +327,17 @@ function roomCard(room) {
                 ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" decoding="async">` : '<span class="cm-cover-blank"></span>'}
                 <span class="cm-cover-play" aria-hidden="true">${I_PLAY(20)}</span>
             </button>
-            <span class="cm-room-faces">${users.slice(0, 3).map((u) => `<a href="${esc(profileHref(u))}" aria-label="${esc(u.name)}">${personAvatar(u, room.listeners.find((l) => l.user === u.id), 30)}</a>`).join('')}</span>
+            <span class="cm-room-faces">${users
+                .slice(0, 3)
+                .map(
+                    (u) =>
+                        `<a href="${esc(profileHref(u))}" aria-label="${esc(u.name)}">${personAvatar(
+                            u,
+                            room.listeners.find((l) => l.user === u.id),
+                            30
+                        )}</a>`
+                )
+                .join('')}</span>
         </div>
         <p class="cm-room-who-small">${esc(nameList(users, meId()))}${room.listeners.every((l) => !l.playing) ? ' · paused' : ''}</p>
         <h3 class="cm-room-title">${maybeLink(head.href, head.title)}</h3>
@@ -288,7 +351,10 @@ function connections(rooms) {
     const shared = rooms.filter((r) => r.listeners.length > 1);
     if (!shared.length) return '';
     const room = shared[0];
-    const names = nameList(room.listeners.map((l) => userOf(l.user)), meId());
+    const names = nameList(
+        room.listeners.map((l) => userOf(l.user)),
+        meId()
+    );
     const what = room.kind === 'track' ? 'the same song' : room.kind === 'album' ? 'the same album' : 'the same artist';
     return `<p class="cm-live-hint">${esc(`${names} are on ${what} right now.`)}</p>`;
 }
@@ -369,20 +435,32 @@ function sessionItem(item) {
     const what = item.album
         ? `played ${maybeLink(albumHref(item.album), item.album.title, 'cm-em')}`
         : `listened to ${esc(plural(item.count, 'track'))}`;
-    const covers = item.album ? [item.album.cover || item.tracks[0]?.cover] : [...new Set(item.tracks.map((t) => t.cover || t.album?.cover).filter(Boolean))].slice(0, 4);
+    const covers = item.album
+        ? [item.album.cover || item.tracks[0]?.cover]
+        : [...new Set(item.tracks.map((t) => t.cover || t.album?.cover).filter(Boolean))].slice(0, 4);
     const art = covers.length
         ? `<div class="cm-session-art${covers.length > 1 ? ' is-mosaic' : ''}" data-count="${covers.length}">${covers.map((c) => `<img src="${esc(coverUrl(c, '320'))}" alt="" loading="lazy" decoding="async">`).join('')}</div>`
         : '';
-    const span = item.end - item.start > 20 * 60000 ? ` <span class="cm-dim">${esc(`${clockTime(item.start)}–${clockTime(item.end)}`)}</span>` : '';
+    const span =
+        item.end - item.start > 20 * 60000
+            ? ` <span class="cm-dim">${esc(`${clockTime(item.start)}–${clockTime(item.end)}`)}</span>`
+            : '';
     const tracks = item.tracks
         .slice(0, 5)
         .map(
-            (t) => `<li><button type="button" class="cm-tracklet" data-play-kind="track" data-play-id="${esc(t.id)}" aria-label="${esc(`Play ${t.title}`)}">${I_PLAY(12)}</button>
+            (
+                t
+            ) => `<li><button type="button" class="cm-tracklet" data-play-kind="track" data-play-id="${esc(t.id)}" aria-label="${esc(`Play ${t.title}`)}">${I_PLAY(12)}</button>
             <span class="cm-tracklet-text">${maybeLink(trackHref(t), t.title)}<small>${esc(artistNames(t))}</small></span>${t.plays > 1 ? `<span class="cm-dim">×${t.plays}</span>` : ''}</li>`
         )
         .join('');
-    const more = item.count > 5 ? `<p class="cm-dim cm-more-line">${esc(`and ${item.count - Math.min(5, item.tracks.length)} more`)}</p>` : '';
-    const play = item.album?.id ? `data-play-kind="album" data-play-id="${esc(item.album.id)}"` : `data-play-kind="track" data-play-id="${esc(item.tracks[0].id)}"`;
+    const more =
+        item.count > 5
+            ? `<p class="cm-dim cm-more-line">${esc(`and ${item.count - Math.min(5, item.tracks.length)} more`)}</p>`
+            : '';
+    const play = item.album?.id
+        ? `data-play-kind="album" data-play-id="${esc(item.album.id)}"`
+        : `data-play-kind="track" data-play-id="${esc(item.tracks[0].id)}"`;
     return `<li class="cm-item cm-item--session">
         ${itemHead(user, `${who(user)} ${what}${span}`, item.end)}
         <div class="cm-session">
@@ -406,7 +484,8 @@ function commonItem(item) {
         ${itemHead(user, `You and ${who(user)} both played ${item.tracks.length > 1 ? `${item.tracks.length} of the same songs` : 'the same song'} this week`, item.at)}
         <ul class="cm-common">${item.tracks
             .map(
-                (t) => `<li><button type="button" class="cm-common-cover" data-play-kind="track" data-play-id="${esc(t.id)}" aria-label="${esc(`Play ${t.title}`)}">${trackCover(t, '160') ? `<img src="${esc(trackCover(t, '160'))}" alt="" loading="lazy">` : '<span class="cm-cover-blank"></span>'}<span class="cm-cover-play" aria-hidden="true">${I_PLAY(14)}</span></button><span>${maybeLink(trackHref(t), t.title)}<small>${esc(artistNames(t))}</small></span></li>`
+                (t) =>
+                    `<li><button type="button" class="cm-common-cover" data-play-kind="track" data-play-id="${esc(t.id)}" aria-label="${esc(`Play ${t.title}`)}">${trackCover(t, '160') ? `<img src="${esc(trackCover(t, '160'))}" alt="" loading="lazy">` : '<span class="cm-cover-blank"></span>'}<span class="cm-cover-play" aria-hidden="true">${I_PLAY(14)}</span></button><span>${maybeLink(trackHref(t), t.title)}<small>${esc(artistNames(t))}</small></span></li>`
             )
             .join('')}</ul>
     </li>`;
@@ -415,7 +494,14 @@ function commonItem(item) {
 function followButton(user, { small = true, quiet = false } = {}) {
     const r = user.relation;
     if (r === 'self' || r === 'blocked') return '';
-    const label = r === 'friend' ? 'Friends' : r === 'requested' ? 'Requested' : r === 'follows-you' ? 'Follow back' : 'Add friend';
+    const label =
+        r === 'friend'
+            ? 'Friends'
+            : r === 'requested'
+              ? 'Requested'
+              : r === 'follows-you'
+                ? 'Follow back'
+                : 'Add friend';
     const icon = r === 'friend' ? I_USER_CHECK(15) : I_USER_PLUS(15);
     const kind = r === 'friend' || r === 'requested' || (quiet && r !== 'follows-you') ? 'is-soft' : 'is-primary';
     return `<button type="button" class="cm-btn ${kind}${small ? ' is-small' : ''}" data-follow="${esc(user.id)}" aria-pressed="${r === 'friend' || r === 'requested'}" aria-label="${esc(`${label}: ${user.name}`)}">${icon}<span>${label}</span></button>`;
@@ -447,7 +533,9 @@ function pollCard(poll) {
             const share = poll.reveal && total ? (option.votes || 0) / total : 0;
             const pct = poll.reveal ? `${Math.round(share * 100)}%` : '';
             const ref = option.ref;
-            const cover = ref?.cover ? `<img src="${esc(coverUrl(ref.cover, '80'))}" alt="" class="${ref.kind === 'artist' ? 'is-round' : ''}">` : '';
+            const cover = ref?.cover
+                ? `<img src="${esc(coverUrl(ref.cover, '80'))}" alt="" class="${ref.kind === 'artist' ? 'is-round' : ''}">`
+                : '';
             return `<li><button type="button" class="cm-poll-option${poll.reveal ? ' is-revealed' : ''}${(option.votes || 0) === max && poll.reveal && total ? ' is-top' : ''}" data-vote="${esc(option.id)}" data-poll="${esc(poll.id)}" aria-pressed="${poll.mine === option.id}" ${poll.closed ? 'disabled' : ''} style="--v:${share.toFixed(3)}">
                 <span class="cm-poll-bar" aria-hidden="true"></span>
                 ${cover}<span class="cm-poll-label">${esc(option.label)}</span>${pct ? `<span class="cm-poll-pct">${pct}</span>` : ''}
@@ -483,7 +571,10 @@ function chartBlock(chart, { inStream = false } = {}) {
                 <span class="cm-chart-rank">${index + 1}</span>
                 <button type="button" class="cm-chart-cover" data-play-kind="track" data-play-id="${esc(t.id)}" aria-label="${esc(`Play ${t.title}`)}">${trackCover(t, '160') ? `<img src="${esc(trackCover(t, '160'))}" alt="" loading="lazy">` : '<span class="cm-cover-blank"></span>'}<span class="cm-cover-play" aria-hidden="true">${I_PLAY(14)}</span></button>
                 <span class="cm-chart-text">${maybeLink(trackHref(t), t.title)}<small>${esc(artistNames(t))}</small></span>
-                <span class="cm-chart-people" title="${esc(`${nameList(people, meId())} · ${plural(entry.plays, 'play')}`)}">${people.slice(0, 3).map((u) => avatar(u, 20)).join('')}</span>
+                <span class="cm-chart-people" title="${esc(`${nameList(people, meId())} · ${plural(entry.plays, 'play')}`)}">${people
+                    .slice(0, 3)
+                    .map((u) => avatar(u, 20))
+                    .join('')}</span>
             </li>`;
         })
         .join('');
@@ -491,7 +582,14 @@ function chartBlock(chart, { inStream = false } = {}) {
         <h2 class="cm-card-title">Top this week</h2>
         <p class="cm-card-sub">${esc(`${plural(chart.contributors, 'member')} sharing with everyone · ${chart.hours} h played`)}</p>
         <ol class="cm-chart-list">${rows}</ol>
-        ${chart.artists.length ? `<p class="cm-chart-artists"><span class="cm-dim">Most played artists</span> ${chart.artists.map((a) => esc(a.name)).slice(0, 4).join(' · ')}</p>` : ''}
+        ${
+            chart.artists.length
+                ? `<p class="cm-chart-artists"><span class="cm-dim">Most played artists</span> ${chart.artists
+                      .map((a) => esc(a.name))
+                      .slice(0, 4)
+                      .join(' · ')}</p>`
+                : ''
+        }
         ${inStream ? '' : reactionBar([chart.key], { compact: true })}
     </section>`;
 }
@@ -502,7 +600,11 @@ function matchesBlock({ inStream = false } = {}) {
         .slice(0, 4)
         .map((m) => {
             const user = userOf(m.user);
-            const common = m.artists.length ? `You both play ${m.artists.slice(0, 2).join(' and ')}` : m.tracks.length ? `You share ${m.tracks[0].title}` : 'Similar listening';
+            const common = m.artists.length
+                ? `You both play ${m.artists.slice(0, 2).join(' and ')}`
+                : m.tracks.length
+                  ? `You share ${m.tracks[0].title}`
+                  : 'Similar listening';
             return `<li class="cm-match">
                 <a href="${esc(profileHref(user))}" class="cm-match-who">${avatar(user, 44)}<span><strong>${esc(user.name)}</strong><small>${esc(common)}</small></span></a>
                 <span class="cm-match-score" aria-label="${m.score}% taste match">${m.score}<small>%</small></span>
@@ -525,11 +627,20 @@ function peopleBlock() {
     const order = { friend: 0, 'follows-you': 1, requested: 2, none: 3 };
     const people = d.members
         .map((id) => userOf(id))
-        .sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)) || (order[a.relation] ?? 4) - (order[b.relation] ?? 4) || a.name.localeCompare(b.name));
+        .sort(
+            (a, b) =>
+                Number(live.has(b.id)) - Number(live.has(a.id)) ||
+                (order[a.relation] ?? 4) - (order[b.relation] ?? 4) ||
+                a.name.localeCompare(b.name)
+        );
     const rows = people
         .map(
             (user, index) => `<li class="cm-person${index >= 8 ? ' is-extra' : ''}">
-            <a href="${esc(profileHref(user))}" class="cm-person-who">${personAvatar(user, d.live.find((p) => p.user === user.id), 36)}<span><strong>${esc(user.name)}</strong><small>${esc(live.has(user.id) ? 'Listening now' : user.relation === 'friend' ? 'Friend' : user.relation === 'follows-you' ? 'Follows you' : `@${user.username || 'member'}`)}</small></span></a>
+            <a href="${esc(profileHref(user))}" class="cm-person-who">${personAvatar(
+                user,
+                d.live.find((p) => p.user === user.id),
+                36
+            )}<span><strong>${esc(user.name)}</strong><small>${esc(live.has(user.id) ? 'Listening now' : user.relation === 'friend' ? 'Friend' : user.relation === 'follows-you' ? 'Follows you' : `@${user.username || 'member'}`)}</small></span></a>
             ${followButton(user, { quiet: true })}
         </li>`
         )
@@ -560,7 +671,8 @@ function renderStream() {
         else if (item.kind === 'poll') parts.push(pollItem(item));
         count++;
         // On narrow screens, insights live inside the stream instead of a side rail.
-        if (count === 3 && d.chart) parts.push(`<li class="cm-insight">${chartBlock(d.chart, { inStream: true })}</li>`);
+        if (count === 3 && d.chart)
+            parts.push(`<li class="cm-insight">${chartBlock(d.chart, { inStream: true })}</li>`);
         if (count === 6) parts.push(`<li class="cm-insight">${matchesBlock({ inStream: true })}</li>`);
     }
     if (count < 3 && d.chart) parts.push(`<li class="cm-insight">${chartBlock(d.chart, { inStream: true })}</li>`);
@@ -633,11 +745,19 @@ function refreshReactions(keys) {
         const own = bar.dataset.reactKeys.split(' ');
         if (keys && !own.some((k) => changed.has(k))) return;
         const wrapper = document.createElement('div');
-        wrapper.innerHTML = reactionBar(own, { compact: bar.classList.contains('is-compact'), label: bar.querySelector('[data-react-open]')?.getAttribute('aria-label') || 'React' });
+        wrapper.innerHTML = reactionBar(own, {
+            compact: bar.classList.contains('is-compact'),
+            label: bar.querySelector('[data-react-open]')?.getAttribute('aria-label') || 'React',
+        });
         const next = wrapper.firstElementChild;
         next.querySelectorAll('.cm-react-chip').forEach((chip) => {
             const before = bar.querySelector(`.cm-react-chip[data-emoji="${CSS.escape(chip.dataset.emoji)}"]`);
-            if (!before || before.querySelector('.cm-react-count')?.textContent !== chip.querySelector('.cm-react-count')?.textContent) chip.classList.add('is-bump');
+            if (
+                !before ||
+                before.querySelector('.cm-react-count')?.textContent !==
+                    chip.querySelector('.cm-react-count')?.textContent
+            )
+                chip.classList.add('is-bump');
         });
         bar.replaceWith(next);
     });
@@ -697,7 +817,9 @@ async function toggleFollow(button) {
     button.disabled = true;
     try {
         if (user.relation === 'friend' || user.relation === 'requested') {
-            const existing = await pb.collection('social_follows').getFirstListItem(pb.filter('follower = {:me} && following = {:id}', { me, id }), { requestKey: null });
+            const existing = await pb
+                .collection('social_follows')
+                .getFirstListItem(pb.filter('follower = {:me} && following = {:id}', { me, id }), { requestKey: null });
             await pb.collection('social_follows').delete(existing.id, { requestKey: null });
             user.relation = user.relation === 'friend' ? 'follows-you' : 'none';
         } else {
@@ -834,12 +956,16 @@ function bind() {
         if (voteButton) return void vote(voteButton);
         const close = target.closest('[data-poll-close]');
         if (close) {
-            return void api(`/polls/${encodeURIComponent(close.dataset.pollClose)}/close`, { method: 'POST' }).then(() => scheduleRefresh(0));
+            return void api(`/polls/${encodeURIComponent(close.dataset.pollClose)}/close`, { method: 'POST' }).then(
+                () => scheduleRefresh(0)
+            );
         }
         const remove = target.closest('[data-poll-delete]');
         if (remove) {
             if (!window.confirm('Delete this poll and its votes?')) return;
-            return void api(`/polls/${encodeURIComponent(remove.dataset.pollDelete)}`, { method: 'DELETE' }).then(() => scheduleRefresh(0));
+            return void api(`/polls/${encodeURIComponent(remove.dataset.pollDelete)}`, { method: 'DELETE' }).then(() =>
+                scheduleRefresh(0)
+            );
         }
         const more = target.closest('[data-people-more]');
         if (more) {

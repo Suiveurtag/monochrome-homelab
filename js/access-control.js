@@ -394,14 +394,20 @@ export async function showLoginPage() {
                 submit.disabled = true;
                 setMessage(message, 'Checking your account...');
                 try {
-                    const user = await authManager.signInWithEmail(email.value.trim(), password.value, { silent: true });
+                    const user = await authManager.signInWithEmail(email.value.trim(), password.value, {
+                        silent: true,
+                    });
                     if (user.access_status !== 'active') throw new Error('Account not active');
                     await playAccessGrantedAnimation(card, message);
                     await playAccessGateExitAnimation(gate, card);
                     window.history.replaceState({}, '', '/');
                     window.dispatchEvent(new PopStateEvent('popstate'));
                 } catch {
-                    setMessage(message, 'Access refused. Your account may still be pending or may have been banned.', 'error');
+                    setMessage(
+                        message,
+                        'Access refused. Your account may still be pending or may have been banned.',
+                        'error'
+                    );
                 } finally {
                     submit.disabled = false;
                 }

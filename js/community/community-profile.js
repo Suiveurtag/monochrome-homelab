@@ -16,7 +16,9 @@ const $ = (id) => document.getElementById(id);
 
 async function profileUserId(username) {
     try {
-        const record = await pb.collection('social_profiles').getFirstListItem(pb.filter('username = {:username}', { username }), { requestKey: null, fields: 'user' });
+        const record = await pb
+            .collection('social_profiles')
+            .getFirstListItem(pb.filter('username = {:username}', { username }), { requestKey: null, fields: 'user' });
         return record.user;
     } catch {
         return null;
@@ -55,7 +57,9 @@ function statsLine(info) {
     const parts = [plural(info.friends, 'friend')];
     if (info.match) {
         const common = info.match.artists.slice(0, 3).join(', ');
-        parts.push(`<strong>${info.match.score}% taste match</strong>${common ? ` · you both play ${esc(common)}` : ''}`);
+        parts.push(
+            `<strong>${info.match.score}% taste match</strong>${common ? ` · you both play ${esc(common)}` : ''}`
+        );
     }
     return parts.join(' · ');
 }
@@ -84,7 +88,9 @@ export async function renderProfilePresence(username) {
     if (live && info.presence) {
         live.innerHTML = nowPlayingCard(info.presence);
         live.style.display = 'block';
-        live.querySelector('[data-play-id]')?.addEventListener('click', (event) => playSharedItem('track', event.currentTarget.dataset.playId));
+        live.querySelector('[data-play-id]')?.addEventListener('click', (event) =>
+            playSharedItem('track', event.currentTarget.dataset.playId)
+        );
         const update = () => {
             if (current !== username || !live.isConnected) return clearInterval(ticker);
             const p = info.presence;
@@ -116,13 +122,19 @@ export async function renderProfileSocial(username) {
     const id = await profileUserId(username);
     if (!me || !id || id === me || current !== username) return;
 
-    const blocks = await pb.collection('social_blocks').getFullList({ filter: pb.filter('blocker = {:me} && blocked = {:id}', { me, id }), requestKey: null }).catch(() => []);
+    const blocks = await pb
+        .collection('social_blocks')
+        .getFullList({ filter: pb.filter('blocker = {:me} && blocked = {:id}', { me, id }), requestKey: null })
+        .catch(() => []);
     if (blocks.length) {
         follow.style.display = 'none';
         block.style.display = 'inline-flex';
         block.textContent = 'Unblock';
         block.onclick = async () => {
-            await pb.collection('social_blocks').delete(blocks[0].id, { requestKey: null }).catch(() => null);
+            await pb
+                .collection('social_blocks')
+                .delete(blocks[0].id, { requestKey: null })
+                .catch(() => null);
             showNotification('Unblocked.');
             void renderProfileSocial(username);
             void renderProfilePresence(username);
@@ -154,7 +166,11 @@ export async function renderProfileSocial(username) {
         follow.disabled = true;
         try {
             if (relation === 'friend' || relation === 'requested') {
-                const existing = await pb.collection('social_follows').getFirstListItem(pb.filter('follower = {:me} && following = {:id}', { me, id }), { requestKey: null });
+                const existing = await pb
+                    .collection('social_follows')
+                    .getFirstListItem(pb.filter('follower = {:me} && following = {:id}', { me, id }), {
+                        requestKey: null,
+                    });
                 await pb.collection('social_follows').delete(existing.id, { requestKey: null });
                 relation = relation === 'friend' ? 'follows-you' : 'none';
             } else {
@@ -172,7 +188,12 @@ export async function renderProfileSocial(username) {
     block.style.display = 'inline-flex';
     block.textContent = 'Block';
     block.onclick = async () => {
-        if (!window.confirm(`Block ${info.user.name}? You'll stop seeing each other in Social and messages, and any follows between you are removed.`)) return;
+        if (
+            !window.confirm(
+                `Block ${info.user.name}? You'll stop seeing each other in Social and messages, and any follows between you are removed.`
+            )
+        )
+            return;
         try {
             await pb.collection('social_blocks').create({ blocker: me, blocked: id }, { requestKey: null });
             showNotification('Blocked.');

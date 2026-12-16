@@ -48,7 +48,12 @@ export function setupShuffleModePicker(player, trigger) {
     };
     const stopPanelAnimation = () => {
         const style = getComputedStyle(panel);
-        const frame = { opacity: Number(style.opacity), transform: style.transform, borderRadius: style.borderRadius, clipPath: style.clipPath };
+        const frame = {
+            opacity: Number(style.opacity),
+            transform: style.transform,
+            borderRadius: style.borderRadius,
+            clipPath: style.clipPath,
+        };
         panelAnimation?.cancel();
         return frame;
     };
@@ -71,12 +76,16 @@ export function setupShuffleModePicker(player, trigger) {
 
         const easing = getComputedStyle(panel).getPropertyValue('--ease-out').trim() || 'ease-out';
         const exit = panel.animate([current, { offset: 0.56, opacity: current.opacity * 0.8 }, docked], {
-            duration: 155, easing, fill: 'forwards',
+            duration: 155,
+            easing,
+            fill: 'forwards',
         });
         panelAnimation = exit;
-        exit.finished.then(() => {
-            if (panelAnimation === exit) hide();
-        }).catch(() => {});
+        exit.finished
+            .then(() => {
+                if (panelAnimation === exit) hide();
+            })
+            .catch(() => {});
     };
     const open = (withMotion = true) => {
         if (!panel.hidden && !panel.inert) return;
@@ -94,12 +103,20 @@ export function setupShuffleModePicker(player, trigger) {
         const above = rect.top - gap - panel.offsetHeight;
         const below = rect.bottom + gap;
         const opensBelow = above < inset && below + panel.offsetHeight <= window.innerHeight - inset;
-        const left = Math.max(inset, Math.min(anchor - panel.offsetWidth / 2, window.innerWidth - panel.offsetWidth - inset));
+        const left = Math.max(
+            inset,
+            Math.min(anchor - panel.offsetWidth / 2, window.innerWidth - panel.offsetWidth - inset)
+        );
         panel.style.left = `${left}px`;
         panel.style.top = `${opensBelow ? below : Math.max(inset, above)}px`;
         panel.style.transformOrigin = 'top left';
         const direction = opensBelow ? -1 : 1;
-        docked = { opacity: 0, borderRadius: '12px', clipPath: 'inset(0 round 12px)', transform: `translateY(${11 * direction}px) scale(0.94)` };
+        docked = {
+            opacity: 0,
+            borderRadius: '12px',
+            clipPath: 'inset(0 round 12px)',
+            transform: `translateY(${11 * direction}px) scale(0.94)`,
+        };
 
         if (withMotion && !reducedMotion.matches) {
             const { collapsed, expanded } = getPlayerPopoverFrames(panel.getBoundingClientRect(), rect, '12px');
@@ -111,10 +128,16 @@ export function setupShuffleModePicker(player, trigger) {
                     const delay = index === 0 ? 60 : 40;
                     return [
                         element.animate([{ opacity: 0 }, { opacity: 1 }], {
-                            duration: 180, delay, easing: 'ease', fill: 'backwards',
+                            duration: 180,
+                            delay,
+                            easing: 'ease',
+                            fill: 'backwards',
                         }),
                         element.animate([{ transform: 'translateY(6px)' }, { transform: 'translateY(0)' }], {
-                            duration: 260, delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards',
+                            duration: 260,
+                            delay,
+                            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                            fill: 'backwards',
                         }),
                     ];
                 });
@@ -143,7 +166,10 @@ export function setupShuffleModePicker(player, trigger) {
         if (previous !== getShuffleMode() && player.shuffleActive) {
             const split = Math.max(0, player.currentQueueIndex + 1);
             const played = player.shuffledQueue.slice(0, split);
-            player.shuffledQueue = [...played, ...shuffleTracks(player.shuffledQueue.slice(split), player.currentTrack)];
+            player.shuffledQueue = [
+                ...played,
+                ...shuffleTracks(player.shuffledQueue.slice(split), player.currentTrack),
+            ];
             player.preloadCache.clear();
             player.preloadNextTracks();
             await player.saveQueueState();

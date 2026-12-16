@@ -373,26 +373,28 @@ export class SocialManager {
 
     conversationEntries(query = '') {
         const normalized = query.trim().toLowerCase();
-        return [...this.conversations.values()]
-            .map((conversation) => {
-                const messages = this.messagesByConversation.get(conversation.id) || [];
-                const last = messages[messages.length - 1];
-                return { conversation, last, unread: this.unreadCount(conversation, messages) };
-            })
-            .filter((entry) =>
-                normalized
-                    ? conversationTitle(entry.conversation, this.profiles, this.userId)
-                          .toLowerCase()
-                          .includes(normalized)
-                    : true
-            )
-            // Threads with words in them first, newest first; empty ones wait at the end.
-            .sort(
-                (a, b) =>
-                    Number(Boolean(b.last)) - Number(Boolean(a.last)) ||
-                    (Date.parse(b.last?.created || b.conversation.updated) || 0) -
-                        (Date.parse(a.last?.created || a.conversation.updated) || 0)
-            );
+        return (
+            [...this.conversations.values()]
+                .map((conversation) => {
+                    const messages = this.messagesByConversation.get(conversation.id) || [];
+                    const last = messages[messages.length - 1];
+                    return { conversation, last, unread: this.unreadCount(conversation, messages) };
+                })
+                .filter((entry) =>
+                    normalized
+                        ? conversationTitle(entry.conversation, this.profiles, this.userId)
+                              .toLowerCase()
+                              .includes(normalized)
+                        : true
+                )
+                // Threads with words in them first, newest first; empty ones wait at the end.
+                .sort(
+                    (a, b) =>
+                        Number(Boolean(b.last)) - Number(Boolean(a.last)) ||
+                        (Date.parse(b.last?.created || b.conversation.updated) || 0) -
+                            (Date.parse(a.last?.created || a.conversation.updated) || 0)
+                )
+        );
     }
 
     renderRail(query = '') {
@@ -1344,7 +1346,9 @@ export class SocialManager {
         const tracks = this.sharedFromMessages(messages, 'track');
         const rows = tracks
             .map(
-                (entry) => `<li><button class="social-info-row is-shared-track" type="button" data-play-share="${escapeHtml(entry.payload.id)}" data-play-kind="track" aria-label="Play ${escapeHtml(entry.payload.title || 'track')}">
+                (
+                    entry
+                ) => `<li><button class="social-info-row is-shared-track" type="button" data-play-share="${escapeHtml(entry.payload.id)}" data-play-kind="track" aria-label="Play ${escapeHtml(entry.payload.title || 'track')}">
                 <span class="social-info-art">
                     ${entry.payload.image ? `<img src="${escapeHtml(entry.payload.image)}" alt="" loading="lazy" />` : `<span class="social-info-art-placeholder" aria-hidden="true">${icon.music(14)}</span>`}
                     <span class="social-info-art-play" aria-hidden="true">${icon.play(13)}</span>
@@ -1361,7 +1365,9 @@ export class SocialManager {
         const albums = this.sharedFromMessages(messages, 'album');
         const sleeves = albums
             .map(
-                (entry) => `<a class="social-info-sleeve" href="${escapeHtml(safeHref(entry.payload.href))}" title="${escapeHtml([entry.payload.title, entry.payload.subtitle].filter(Boolean).join(', '))}">
+                (
+                    entry
+                ) => `<a class="social-info-sleeve" href="${escapeHtml(safeHref(entry.payload.href))}" title="${escapeHtml([entry.payload.title, entry.payload.subtitle].filter(Boolean).join(', '))}">
                 <span class="social-info-sleeve-art">${entry.payload.image ? `<img src="${escapeHtml(entry.payload.image)}" alt="" loading="lazy" />` : icon.music(18)}</span>
                 <span class="social-info-sleeve-title">${escapeHtml(entry.payload.title || '')}</span>
             </a>`
@@ -1954,8 +1960,7 @@ export class SocialManager {
             else if (pendingIndex >= 0) {
                 this.keyAlias.set(record.id, record.client_nonce);
                 list.splice(pendingIndex, 1, record);
-            }
-            else list.push(record);
+            } else list.push(record);
             list.sort((a, b) => Date.parse(a.created) - Date.parse(b.created));
             if (conversationId === this.activeId) {
                 this.renderMessages();

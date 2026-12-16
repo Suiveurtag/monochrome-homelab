@@ -232,7 +232,7 @@ components:
 > are the `monochrome` default theme; the build expresses every neutral through theme tokens
 > (`--background`, `--foreground`, `--card`, `--muted-foreground`, `--font-family`,
 > `--font-family-key`) mixed into the `--lv-*` tokens on `#page-social, .social-group-modal,
-> .social-lightbox`, so all ten themes render. The light `white` and `latte` themes override paper
+.social-lightbox`, so all ten themes render. The light `white` and `latte` themes override paper
 > (card 38% / 14%), note ink (toward `#6b4a33`), shade, lift, and like-red (`#c8173c`, since
 > `#ff5470` reads at 2.8:1 on light paper). On `latte`, whose muted ink falls under 4.5:1 on tinted
 > paper, the page's inks step down one shade: `--lv-ink` is the foreground 72% toward black and
@@ -736,7 +736,6 @@ JavaScript scroll uses `auto` instead of `smooth` under the same preference.
 **The State-Change Motion Rule.** Motion may reveal overview readiness, inspector attachment, bulk
 selection, dirty policy state, or live health. It must never decorate idle ledger content, and every
 new Admin transition must be covered by the scoped reduced-motion rule.
-
 
 # Surface Addendum: Listening Stats
 

@@ -2,7 +2,10 @@
 migrate(
     (app) => {
         const config = app.findCollectionByNameOrId('app_config');
-        config.fields.add(new BoolField({ name: 'feature_recaps' }), new BoolField({ name: 'unlock_all_share_styles' }));
+        config.fields.add(
+            new BoolField({ name: 'feature_recaps' }),
+            new BoolField({ name: 'unlock_all_share_styles' })
+        );
         app.save(config);
         for (const record of app.findRecordsByFilter(config.id, 'id != ""', '', 100, 0)) {
             record.set('feature_recaps', true);

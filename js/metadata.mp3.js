@@ -160,9 +160,10 @@ export async function readMp3Metadata(file, metadata) {
     let buffer = await file.slice(0, 10).arrayBuffer();
     let view = new DataView(buffer);
     metadata.audioCodec = 'MP3';
-    const tagOffset = view.getUint8(0) === 0x49 && view.getUint8(1) === 0x44 && view.getUint8(2) === 0x33
-        ? readSynchsafeInteger32(view, 6) + 10
-        : 0;
+    const tagOffset =
+        view.getUint8(0) === 0x49 && view.getUint8(1) === 0x44 && view.getUint8(2) === 0x33
+            ? readSynchsafeInteger32(view, 6) + 10
+            : 0;
     const frameQuality = await readMp3FrameQuality(file, tagOffset);
     if (frameQuality) metadata.audioBitrate = frameQuality.bitrate;
 

@@ -18,7 +18,12 @@ function closedCollection(name, fields, indexes) {
     const collection = new Collection({ name, type: 'base' });
     collection.fields.add(...fields);
     collection.indexes = indexes;
-    collection.listRule = collection.viewRule = collection.createRule = collection.updateRule = collection.deleteRule = null;
+    collection.listRule =
+        collection.viewRule =
+        collection.createRule =
+        collection.updateRule =
+        collection.deleteRule =
+            null;
     return collection;
 }
 
@@ -48,7 +53,12 @@ migrate(
                     userRelation(users, 'author'),
                     new TextField({ name: 'body', max: 120 }),
                     new JSONField({ name: 'attachment', maxSize: 4000 }),
-                    new SelectField({ name: 'audience', required: true, maxSelect: 1, values: ['friends', 'instance'] }),
+                    new SelectField({
+                        name: 'audience',
+                        required: true,
+                        maxSelect: 1,
+                        values: ['friends', 'instance'],
+                    }),
                     new DateField({ name: 'expires_at', required: true }),
                     new AutodateField({ name: 'created', onCreate: true }),
                     new AutodateField({ name: 'updated', onCreate: true, onUpdate: true }),
@@ -147,7 +157,13 @@ migrate(
         app.save(conversations);
     },
     (app) => {
-        for (const name of ['social_poll_votes', 'social_polls', 'social_reactions', 'social_notes', 'social_settings']) {
+        for (const name of [
+            'social_poll_votes',
+            'social_polls',
+            'social_reactions',
+            'social_notes',
+            'social_settings',
+        ]) {
             try {
                 app.delete(app.findCollectionByNameOrId(name));
             } catch (_) {}
@@ -164,7 +180,9 @@ migrate(
         app.save(presence);
 
         const messages = app.findCollectionByNameOrId('social_messages');
-        messages.createRule = gated('@request.auth.id != "" && sender = @request.auth.id && recipient != @request.auth.id');
+        messages.createRule = gated(
+            '@request.auth.id != "" && sender = @request.auth.id && recipient != @request.auth.id'
+        );
         app.save(messages);
 
         const conversations = app.findCollectionByNameOrId('social_conversations');

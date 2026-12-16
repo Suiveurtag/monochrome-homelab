@@ -141,7 +141,9 @@ describe('track save button', () => {
             unlike();
             like();
             expect(
-                document.querySelector('.track-save-burst, .track-save-spectrum, .track-save-confetti-layer, .track-save-shockwave')
+                document.querySelector(
+                    '.track-save-burst, .track-save-spectrum, .track-save-confetti-layer, .track-save-shockwave'
+                )
             ).toBeNull();
         } finally {
             vi.useRealTimers();

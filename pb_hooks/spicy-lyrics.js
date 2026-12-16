@@ -31,28 +31,42 @@ function spicyHttp(url, key) {
 }
 
 function xml(value) {
-    return String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    return String(value || '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
 }
 
 function toTtml(data) {
     const rows = Array.isArray(data.Content) ? data.Content : [];
-    const lines = rows.map((row) => {
-        const syllables = row.Lead?.Syllables || [];
-        const spans = syllables.map((s, index) => {
-            const begin = Number(s.StartTime);
-            const end = Number(s.EndTime);
-            const previous = syllables[index - 1];
-            const separator = previous && !previous.IsPartOfWord && !/\s$/u.test(previous.Text || '') && !/^\s/u.test(s.Text || '') ? ' ' : '';
-            if (!Number.isFinite(begin) || !Number.isFinite(end) || end <= begin) return separator + xml(s.Text);
-            return `${separator}<span begin="${begin.toFixed(3)}s" end="${end.toFixed(3)}s">${xml(s.Text)}</span>`;
-        }).join('');
-        const begin = Number(row.Lead?.StartTime ?? row.StartTime);
-        const end = Number(row.Lead?.EndTime ?? row.EndTime);
-        return `<p${Number.isFinite(begin) ? ` begin="${begin.toFixed(3)}s"` : ''}${Number.isFinite(end) ? ` end="${end.toFixed(3)}s"` : ''}>${spans}</p>`;
-    }).join('');
+    const lines = rows
+        .map((row) => {
+            const syllables = row.Lead?.Syllables || [];
+            const spans = syllables
+                .map((s, index) => {
+                    const begin = Number(s.StartTime);
+                    const end = Number(s.EndTime);
+                    const previous = syllables[index - 1];
+                    const separator =
+                        previous &&
+                        !previous.IsPartOfWord &&
+                        !/\s$/u.test(previous.Text || '') &&
+                        !/^\s/u.test(s.Text || '')
+                            ? ' '
+                            : '';
+                    if (!Number.isFinite(begin) || !Number.isFinite(end) || end <= begin)
+                        return separator + xml(s.Text);
+                    return `${separator}<span begin="${begin.toFixed(3)}s" end="${end.toFixed(3)}s">${xml(s.Text)}</span>`;
+                })
+                .join('');
+            const begin = Number(row.Lead?.StartTime ?? row.StartTime);
+            const end = Number(row.Lead?.EndTime ?? row.EndTime);
+            return `<p${Number.isFinite(begin) ? ` begin="${begin.toFixed(3)}s"` : ''}${Number.isFinite(end) ? ` end="${end.toFixed(3)}s"` : ''}>${spans}</p>`;
+        })
+        .join('');
     if (!lines) return '';
     return `<?xml version="1.0" encoding="UTF-8"?><tt xmlns="http://www.w3.org/ns/ttml"><body><div>${lines}</div></body></tt>`;
 }
-
 
 module.exports = { spicyAdmin, spicyKey, spicyHttp, toTtml };

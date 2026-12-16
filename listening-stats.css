@@ -673,7 +673,8 @@
     stroke-dasharray: 0.02 0.98;
     stroke-dashoffset: -0.92px;
     opacity: 0;
-    filter: drop-shadow(0 0 6px white) drop-shadow(0 0 16px var(--stats-glow-1)) drop-shadow(0 0 30px var(--stats-glow-0));
+    filter: drop-shadow(0 0 6px white) drop-shadow(0 0 16px var(--stats-glow-1))
+        drop-shadow(0 0 30px var(--stats-glow-0));
 }
 
 .stats-cover-card {
@@ -889,7 +890,8 @@
 /* The tip takes over the bottom-left spot while a side cover is hovered. */
 @media (hover: hover) {
     .stats-showcase:has(.stats-cover-1:is(:hover, :focus-visible), .stats-cover-2:is(:hover, :focus-visible))
-        .stats-showcase-caption p {
+        .stats-showcase-caption
+        p {
         opacity: 0;
     }
 }

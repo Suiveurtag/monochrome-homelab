@@ -13,7 +13,7 @@
 const ZeroWidthRegex = /[\u200B\u200E\u200F\u2060\uFEFF]/g;
 
 export function StripZeroWidth(text: string): string {
-  return text.replace(ZeroWidthRegex, "");
+    return text.replace(ZeroWidthRegex, '');
 }
 
 export default StripZeroWidth;

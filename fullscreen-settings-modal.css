@@ -10,137 +10,130 @@
  */
 
 sl-generic-modal.SpicyLyricsModal {
-  /* ─── Color: text ─────────────────────────────────────────────────────── */
-  --color-text-primary: hsla(0, 0%, 100%, 0.92);
-  --color-text-secondary: hsla(0, 0%, 100%, 0.6);
-  --color-text-tertiary: hsla(0, 0%, 100%, 0.35);
-  --color-text-quaternary: hsla(0, 0%, 100%, 0.18);
-  --color-text-on-fill: #000;
+    /* ─── Color: text ─────────────────────────────────────────────────────── */
+    --color-text-primary: hsl(0deg, 0%, 100%, 0.92);
+    --color-text-secondary: hsl(0deg, 0%, 100%, 0.6);
+    --color-text-tertiary: hsl(0deg, 0%, 100%, 0.35);
+    --color-text-quaternary: hsl(0deg, 0%, 100%, 0.18);
+    --color-text-on-fill: #000;
 
-  /* ─── Color: surfaces ─────────────────────────────────────────────────── */
-  --color-bg-elevated: rgba(28, 28, 32, 0.88);
-  --color-bg-overlay: rgba(0, 0, 0, 0.35);
+    /* ─── Color: surfaces ─────────────────────────────────────────────────── */
+    --color-bg-elevated: rgb(28, 28, 32, 0.88);
+    --color-bg-overlay: rgb(0, 0, 0, 0.35);
 
-  /* ─── Color: status (muted; only tints icons / single text affordances) */
-  --color-status-danger: rgba(255, 110, 110, 0.78);
-  --color-status-info: rgba(120, 180, 255, 0.78);
-  --color-status-success: rgba(140, 220, 170, 0.78);
-  --color-status-warning: rgba(255, 195, 120, 0.82);
+    /* ─── Color: status (muted; only tints icons / single text affordances) */
+    --color-status-danger: rgb(255, 110, 110, 0.78);
+    --color-status-info: rgb(120, 180, 255, 0.78);
+    --color-status-success: rgb(140, 220, 170, 0.78);
+    --color-status-warning: rgb(255, 195, 120, 0.82);
 
-  /* ─── Materials (Liquid Glass — translucent, lightly frosted) ─────────── */
-  --material-ultraThin-bg: rgba(0, 0, 0, 0.06);
-  --material-ultraThin-blur: blur(8px) saturate(1.5) brightness(1.04);
+    /* ─── Materials (Liquid Glass — translucent, lightly frosted) ─────────── */
+    --material-ultraThin-bg: rgb(0, 0, 0, 0.06);
+    --material-ultraThin-blur: blur(8px) saturate(1.5) brightness(1.04);
+    --material-regular-bg: rgb(0, 0, 0, 0.1);
+    --material-regular-blur: blur(12px) saturate(1.6) brightness(1.05);
+    --material-thick-bg: rgb(0, 0, 0, 0.12);
+    --material-thick-blur: blur(16px) saturate(1.7) brightness(1.06);
 
-  --material-regular-bg: rgba(0, 0, 0, 0.1);
-  --material-regular-blur: blur(12px) saturate(1.6) brightness(1.05);
+    /* ─── Liquid edges (gloss outline — bright top AND bottom) ────────────── */
 
-  --material-thick-bg: rgba(0, 0, 0, 0.12);
-  --material-thick-blur: blur(16px) saturate(1.7) brightness(1.06);
-
-  /* ─── Liquid edges (gloss outline — bright top AND bottom) ────────────── */
-  /* Both edges catch light — top is direct specular, bottom is refracted
+    /* Both edges catch light — top is direct specular, bottom is refracted
      bounce from the curved underside of a glass cylinder. The bevel runs
      all the way around. No dark insets — that reads as a shadow stuck
      inside the element, which kills the "glass" cue. */
-  --liquid-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
-  --liquid-edge-strong:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+    --liquid-edge:
+        inset 0 1px 0 rgb(255, 255, 255, 0.38), inset 0 0 0 1px rgb(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgb(255, 255, 255, 0.2);
+    --liquid-edge-strong:
+        inset 0 1px 0 rgb(255, 255, 255, 0.55), inset 0 0 0 1px rgb(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgb(255, 255, 255, 0.3);
 
-  /* Ambient cast: tinted near-black so dark backgrounds don't get a black
+    /* Ambient cast: tinted near-black so dark backgrounds don't get a black
      halo. The tinted hue is the trick that makes shadows feel "from the
      surface" rather than "stamped on the page". */
-  --liquid-cast: 0 16px 40px -8px rgba(8, 10, 18, 0.55),
-    0 4px 12px -2px rgba(8, 10, 18, 0.35);
-  --liquid-cast-soft: 0 10px 24px -6px rgba(8, 10, 18, 0.42),
-    0 2px 6px -1px rgba(8, 10, 18, 0.28);
+    --liquid-cast: 0 16px 40px -8px rgb(8, 10, 18, 0.55), 0 4px 12px -2px rgb(8, 10, 18, 0.35);
+    --liquid-cast-soft: 0 10px 24px -6px rgb(8, 10, 18, 0.42), 0 2px 6px -1px rgb(8, 10, 18, 0.28);
 
-  /* On-material tokens — text/icons land on a translucent surface over a
+    /* On-material tokens — text/icons land on a translucent surface over a
      dark page, so the legible color is still WHITE. Kept as aliases so
      downstream rules that already reference them keep working. */
-  --on-material-text-primary: hsla(0, 0%, 100%, 0.92);
-  --on-material-text-secondary: hsla(0, 0%, 100%, 0.65);
-  --on-material-text-tertiary: hsla(0, 0%, 100%, 0.42);
-  --on-material-text-quaternary: hsla(0, 0%, 100%, 0.22);
-  --on-material-hairline: rgba(255, 255, 255, 0.12);
-  --on-material-hairline-strong: rgba(255, 255, 255, 0.2);
-  --on-material-tint-bg: rgba(255, 255, 255, 0.06);
-  --on-material-tint-bg-hover: rgba(255, 255, 255, 0.1);
+    --on-material-text-primary: hsl(0deg, 0%, 100%, 0.92);
+    --on-material-text-secondary: hsl(0deg, 0%, 100%, 0.65);
+    --on-material-text-tertiary: hsl(0deg, 0%, 100%, 0.42);
+    --on-material-text-quaternary: hsl(0deg, 0%, 100%, 0.22);
+    --on-material-hairline: rgb(255, 255, 255, 0.12);
+    --on-material-hairline-strong: rgb(255, 255, 255, 0.2);
+    --on-material-tint-bg: rgb(255, 255, 255, 0.06);
+    --on-material-tint-bg-hover: rgb(255, 255, 255, 0.1);
 
-  /* ─── Typography ramp (SF Pro / system, sized in rem) ─────────────────── */
-  --text-title-size: 1.1rem;
-  --text-title-line: 1.25;
-  --text-headline-size: 0.9575rem;
-  --text-headline-line: 1.3;
-  --text-body-size: 0.875rem;
-  --text-body-line: 1.4;
-  --text-caption-size: 0.82rem;
-  --text-caption-line: 1.35;
-  --text-footnote-size: 0.76rem;
-  --text-footnote-line: 1.3;
+    /* ─── Typography ramp (SF Pro / system, sized in rem) ─────────────────── */
+    --text-title-size: 1.1rem;
+    --text-title-line: 1.25;
+    --text-headline-size: 0.9575rem;
+    --text-headline-line: 1.3;
+    --text-body-size: 0.875rem;
+    --text-body-line: 1.4;
+    --text-caption-size: 0.82rem;
+    --text-caption-line: 1.35;
+    --text-footnote-size: 0.76rem;
+    --text-footnote-line: 1.3;
+    --w-bold: 700;
+    --w-semibold: 600;
+    --w-medium: 500;
+    --w-regular: 400;
 
-  --w-bold: 700;
-  --w-semibold: 600;
-  --w-medium: 500;
-  --w-regular: 400;
+    /* ─── Radii ───────────────────────────────────────────────────────────── */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
 
-  /* ─── Radii ───────────────────────────────────────────────────────────── */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+    /* ─── Spacing — 4px grid ──────────────────────────────────────────────── */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
 
-  /* ─── Spacing — 4px grid ──────────────────────────────────────────────── */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
+    /* ─── Borders / hairlines ─────────────────────────────────────────────── */
+    --hairline: rgb(255, 255, 255, 0.08);
+    --hairline-strong: rgb(255, 255, 255, 0.14);
 
-  /* ─── Borders / hairlines ─────────────────────────────────────────────── */
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.14);
+    /* ─── Shadows (tinted toward the page hue so they don't read pure black) */
+    --shadow-overlay: 0 14px 36px -6px rgb(8, 10, 18, 0.55), 0 0 0 1px var(--hairline);
+    --shadow-modal:
+        0 40px 88px -10px rgb(8, 10, 18, 0.7), 0 12px 24px -4px rgb(8, 10, 18, 0.4), 0 0 0 1px var(--hairline);
 
-  /* ─── Shadows (tinted toward the page hue so they don't read pure black) */
-  --shadow-overlay:
-    0 14px 36px -6px rgba(8, 10, 18, 0.55),
-    0 0 0 1px var(--hairline);
-  --shadow-modal:
-    0 40px 88px -10px rgba(8, 10, 18, 0.7),
-    0 12px 24px -4px rgba(8, 10, 18, 0.4),
-    0 0 0 1px var(--hairline);
+    /* ─── Accent (neutral / iOS-mono — restraint over color) ──────────────── */
+    --accent: rgb(255, 255, 255, 0.95);
+    --accent-hover: #fff;
+    --accent-on-fill: #000;
 
-  /* ─── Accent (neutral / iOS-mono — restraint over color) ──────────────── */
-  --accent: rgba(255, 255, 255, 0.95);
-  --accent-hover: #ffffff;
-  --accent-on-fill: #000;
-  /* "tint" is the soft active highlight (used for selected rows, badges) */
-  --accent-tint-bg: rgba(255, 255, 255, 0.06);
-  --accent-tint-bg-hover: rgba(255, 255, 255, 0.14);
+    /* "tint" is the soft active highlight (used for selected rows, badges) */
+    --accent-tint-bg: rgb(255, 255, 255, 0.06);
+    --accent-tint-bg-hover: rgb(255, 255, 255, 0.14);
 
-  /* ─── Tap targets ─────────────────────────────────────────────────────── */
-  --tap-min: 36px;
-  --tap-min-primary: 44px;
+    /* ─── Tap targets ─────────────────────────────────────────────────────── */
+    --tap-min: 36px;
+    --tap-min-primary: 44px;
 
-  /* ─── Motion (for new usage; existing tuned curves preserved verbatim) ── */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Entrances and state swaps: moves at once, settles long. */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  /* Something already on screen moving from one place to another. */
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --dur-fast: 0.15s;
-  --dur-base: 0.25s;
-  --dur-slow: 0.4s;
+    /* ─── Motion (for new usage; existing tuned curves preserved verbatim) ── */
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Entrances and state swaps: moves at once, settles long. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    /* Something already on screen moving from one place to another. */
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --dur-fast: 0.15s;
+    --dur-base: 0.25s;
+    --dur-slow: 0.4s;
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
     z-index: 999;
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: rgb(0, 0, 0, 0.45);
     bottom: 0;
     display: flex;
     left: 0;
@@ -174,18 +167,18 @@ sl-generic-modal.SpicyLyricsModal .sl-modal {
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     border-radius: var(--radius-lg);
-    background-color: rgba(22, 22, 22, 0.55);
-    -webkit-backdrop-filter: blur(40px) saturate(1.5);
+    background-color: rgb(22, 22, 22, 0.55);
+    backdrop-filter: blur(40px) saturate(1.5);
     backdrop-filter: blur(40px) saturate(1.5);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 1px 0 rgb(255, 255, 255, 0.08),
         inset 0 0 0 1px var(--hairline-strong),
-        0 24px 64px -12px rgba(0, 0, 0, 0.45),
-        0 8px 16px -4px rgba(0, 0, 0, 0.28);
+        0 24px 64px -12px rgb(0, 0, 0, 0.45),
+        0 8px 16px -4px rgb(0, 0, 0, 0.28);
     pointer-events: none;
     z-index: 0;
 }
@@ -233,7 +226,7 @@ sl-generic-modal.SpicyLyricsModal .sl-modal-main-section {
     overflow-y: auto;
     overflow-x: hidden;
     padding: 20px 24px 24px;
-    transform: translate3d(0px, 0px, 0px);
+    transform: translate3d(0, 0, 0);
     will-change: transform;
 }
 
@@ -254,10 +247,10 @@ sl-generic-modal.SpicyLyricsModal .sl-modal-close-btn {
     align-items: center;
     justify-content: center;
     transition:
-      background-color var(--dur-fast) var(--ease-standard),
-      box-shadow var(--dur-fast) var(--ease-standard),
-      color var(--dur-fast) var(--ease-standard),
-      transform 0.12s ease;
+        background-color var(--dur-fast) var(--ease-standard),
+        box-shadow var(--dur-fast) var(--ease-standard),
+        color var(--dur-fast) var(--ease-standard),
+        transform 0.12s ease;
     flex-shrink: 0;
 }
 
@@ -272,12 +265,12 @@ sl-generic-modal.SpicyLyricsModal .sl-modal-close-btn:active {
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
-  z-index: 999;
+    z-index: 999;
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal,
 sl-generic-modal.SpicyLyricsModal .sl-modal .sl-modal-container {
-  border-radius: var(--radius-lg);
+    border-radius: var(--radius-lg);
 }
 
 /* Modal enter/exit animation.
@@ -306,42 +299,42 @@ sl-generic-modal.SpicyLyricsModal .sl-modal .sl-modal-container {
    polyfill rule on `.sl-modal-overlay` (loaded later, sets bg to the active
    tint). Both selectors match the same element. */
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay.sl-modal-overlay-animated {
-  background-color: rgba(0, 0, 0, 0);
-  transition: background-color 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    background-color: rgb(0, 0, 0, 0);
+    transition: background-color 0.22s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay.sl-modal-overlay-animated.Active {
-  background-color: rgba(0, 0, 0, 0.45);
+    background-color: rgb(0, 0, 0, 0.45);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated .sl-modal::before {
-  transition:
-    background-color 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-    box-shadow 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-    -webkit-backdrop-filter 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-    backdrop-filter 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    transition:
+        background-color 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+        box-shadow 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+        -webkit-backdrop-filter 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+        backdrop-filter 0.22s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated:not(.Active) .sl-modal::before {
-  background-color: rgba(22, 22, 22, 0);
-  -webkit-backdrop-filter: blur(0px) saturate(1);
-  backdrop-filter: blur(0px) saturate(1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0),
-    inset 0 0 0 1px rgba(255, 255, 255, 0),
-    0 0 0 0 rgba(0, 0, 0, 0),
-    0 0 0 0 rgba(0, 0, 0, 0);
-  transform: scale(0.96);
+    background-color: rgb(22, 22, 22, 0);
+    backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+    box-shadow:
+        inset 0 1px 0 rgb(255, 255, 255, 0),
+        inset 0 0 0 1px rgb(255, 255, 255, 0),
+        0 0 0 0 rgb(0, 0, 0, 0),
+        0 0 0 0 rgb(0, 0, 0, 0);
+    transform: scale(0.96);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated .sl-modal-container > *,
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated .sl-modal-container-large > * {
-  transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated:not(.Active) .sl-modal-container > *,
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated:not(.Active) .sl-modal-container-large > * {
-  opacity: 0;
+    opacity: 0;
 }
 
 /* Modal scale: 0.96 → 1 on enter (never from scale(0) — looks like it
@@ -358,1620 +351,1626 @@ sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated:not(.Active) .sl-mo
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated .sl-modal::before,
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated .sl-modal-container,
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated .sl-modal-container-large {
-  transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
-  will-change: transform;
-  transform: scale(0.96);
+    transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: transform;
+    transform: scale(0.96);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated.Active .sl-modal::before,
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated.Active .sl-modal-container,
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated.Active .sl-modal-container-large {
-  transform: scale(1);
+    transform: scale(1);
 }
 
 /* ── Settings Panel — reads chrome tokens from the modal scope ────── */
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
-  /* Search field. Shared with the Lyrics Manager's search bar, so anything
+    /* Search field. Shared with the Lyrics Manager's search bar, so anything
      specific to the settings sidebar lives under .sl-sp-sidebar below. */
-  .sl-sp-search-wrap {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    border-radius: var(--radius-sm);
-    padding: 0 10px;
-    height: var(--tap-min);
-    transition:
-      box-shadow var(--dur-fast) var(--ease-standard),
-      background var(--dur-fast) var(--ease-standard);
+    .sl-sp-search-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        border-radius: var(--radius-sm);
+        padding: 0 10px;
+        height: var(--tap-min);
+        transition:
+            box-shadow var(--dur-fast) var(--ease-standard),
+            background var(--dur-fast) var(--ease-standard);
 
-    &:hover {
-      background: var(--accent-tint-bg-hover);
+        &:hover {
+            background: var(--accent-tint-bg-hover);
+        }
+
+        &:focus-within {
+            background: var(--accent-tint-bg-hover);
+            box-shadow: inset 0 0 0 1px var(--hairline-strong);
+        }
+
+        .sl-sp-search-icon {
+            color: var(--color-text-tertiary);
+            flex-shrink: 0;
+        }
+
+        .sl-sp-search {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            appearance: none;
+            appearance: none;
+            color: var(--color-text-primary);
+            font-size: var(--text-body-size) !important;
+            font-weight: var(--w-regular);
+            min-width: 0;
+
+            &::placeholder {
+                color: var(--color-text-secondary);
+            }
+
+            /* The clear button below replaces the native one. */
+            &::-webkit-search-cancel-button {
+                appearance: none;
+                display: none;
+            }
+        }
+
+        .sl-sp-search-clear {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            color: var(--color-text-tertiary);
+            flex-shrink: 0;
+            transition: color var(--dur-fast) var(--ease-standard);
+
+            &:hover {
+                color: var(--color-text-secondary);
+            }
+        }
     }
 
-    &:focus-within {
-      background: var(--accent-tint-bg-hover);
-      box-shadow: inset 0 0 0 1px var(--hairline-strong);
-    }
-
-    .sl-sp-search-icon {
-      color: var(--color-text-tertiary);
-      flex-shrink: 0;
-    }
-
-    .sl-sp-search {
-      flex: 1;
-      background: none;
-      border: none;
-      outline: none;
-      -webkit-appearance: none;
-      appearance: none;
-      color: var(--color-text-primary);
-      font-size: var(--text-body-size) !important;
-      font-weight: var(--w-regular);
-      min-width: 0;
-
-      &::placeholder {
-        color: var(--color-text-secondary);
-      }
-
-      /* The clear button below replaces the native one. */
-      &::-webkit-search-cancel-button {
-        -webkit-appearance: none;
-        display: none;
-      }
-    }
-
-    .sl-sp-search-clear {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      color: var(--color-text-tertiary);
-      flex-shrink: 0;
-      transition: color var(--dur-fast) var(--ease-standard);
-
-      &:hover {
-        color: var(--color-text-secondary);
-      }
-    }
-  }
-
-  /* ── Frame ──────────────────────────────────────────────────────────────
+    /* ── Frame ──────────────────────────────────────────────────────────────
      A fixed-size window, so switching tabs never resizes it. The panel draws
      its own header, so the modal's is hidden and its main section hands the
      full height to the panel; only the right-hand pane scrolls. */
-  .slmodal-settingsPanel > div {
-    width: min(940px, 94vw);
-    height: min(700px, 88vh);
-  }
+    .slmodal-settingsPanel > div {
+        width: min(940px, 94vw);
+        height: min(700px, 88vh);
+    }
 
-  .slmodal-settingsPanel .sl-modal-header {
-    display: none;
-  }
+    .slmodal-settingsPanel .sl-modal-header {
+        display: none;
+    }
 
-  .slmodal-settingsPanel .sl-modal-main-section {
-    flex: 1;
-    min-height: 0;
-    padding: 0;
-    overflow: hidden;
-  }
+    .slmodal-settingsPanel .sl-modal-main-section {
+        flex: 1;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
 
-  .slmodal-settingsPanel .sl-modal-content,
-  .slmodal-settingsPanel .sl-sp-page {
-    height: 100%;
-  }
+    .slmodal-settingsPanel .sl-modal-content,
+    .slmodal-settingsPanel .sl-sp-page {
+        height: 100%;
+    }
 
-  .sl-sp {
-    display: grid;
-    grid-template-columns: 216px minmax(0, 1fr);
-    height: 100%;
-  }
+    .sl-sp {
+        display: grid;
+        grid-template-columns: 216px minmax(0, 1fr);
+        height: 100%;
+    }
 
-  /* ── Sidebar ────────────────────────────────────────────────────────────
+    /* ── Sidebar ────────────────────────────────────────────────────────────
      A heavier, flat tint than the pane: structure, not a surface to read.
      No backdrop-filter — the main section is transformed, so a blur in here
      would have nothing to sample. Only the corners it shares with the modal
      are rounded. */
-  .sl-sp-sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-height: 0;
-    padding: 22px 12px var(--space-4);
-    overflow-y: auto;
-    background: color-mix(in oklab, var(--sl-sp-field-deep, #000) 42%, transparent);
-    box-shadow: inset -1px 0 0 var(--hairline);
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    .sl-sp-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-height: 0;
+        padding: 22px 12px var(--space-4);
+        overflow-y: auto;
+        background: color-mix(in oklab, var(--sl-sp-field-deep, #000) 42%, transparent);
+        box-shadow: inset -1px 0 0 var(--hairline);
+        border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 
-    .sl-sp-search-wrap {
-      flex: none;
-      height: 34px;
+        .sl-sp-search-wrap {
+            flex: none;
+            height: 34px;
+        }
     }
-  }
 
-  .sl-sp-brand {
-    padding: 0 10px;
-  }
+    .sl-sp-brand {
+        padding: 0 10px;
+    }
 
-  .sl-sp-title {
-    margin: 0;
-    font-size: 1.5rem !important;
-    font-weight: var(--w-bold);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: var(--color-text-primary);
-  }
-
-  .sl-sp-tabs {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .sl-sp-tabs-divider {
-    height: 1px;
-    margin: var(--space-2) 10px;
-    background: var(--hairline);
-  }
-
-  /* Selection swaps instantly — tabs are pressed too often for the
-     highlight to travel. The press itself still answers at once. */
-  .sl-sp-tab {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    height: 34px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--color-text-secondary);
-    font-size: var(--text-body-size) !important;
-    font-weight: var(--w-medium);
-    text-align: left;
-    cursor: pointer;
-    outline: none;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      opacity var(--dur-fast) ease,
-      transform 0.12s var(--ease-out);
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        background: var(--accent-tint-bg);
+    .sl-sp-title {
+        margin: 0;
+        font-size: 1.5rem !important;
+        font-weight: var(--w-bold);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
         color: var(--color-text-primary);
-      }
     }
 
-    &:active {
-      transform: scale(0.98);
+    .sl-sp-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
     }
 
-    &:focus-visible {
-      box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+    .sl-sp-tabs-divider {
+        height: 1px;
+        margin: var(--space-2) 10px;
+        background: var(--hairline);
     }
 
-    &[data-active] {
-      background: var(--accent-tint-bg-hover);
-      color: var(--color-text-primary);
+    /* Selection swaps instantly — tabs are pressed too often for the
+     highlight to travel. The press itself still answers at once. */
+    .sl-sp-tab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 34px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: none;
+        color: var(--color-text-secondary);
+        font-size: var(--text-body-size) !important;
+        font-weight: var(--w-medium);
+        text-align: left;
+        cursor: pointer;
+        outline: none;
+        transition:
+            background-color var(--dur-fast) ease,
+            color var(--dur-fast) ease,
+            opacity var(--dur-fast) ease,
+            transform 0.12s var(--ease-out);
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                background: var(--accent-tint-bg);
+                color: var(--color-text-primary);
+            }
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+
+        &:focus-visible {
+            box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+        }
+
+        &[data-active] {
+            background: var(--accent-tint-bg-hover);
+            color: var(--color-text-primary);
+        }
+
+        /* While searching: a section with no hits steps back, but stays clickable. */
+        &[data-empty] {
+            opacity: 0.45;
+        }
     }
 
-    /* While searching: a section with no hits steps back, but stays clickable. */
-    &[data-empty] {
-      opacity: 0.45;
-    }
-  }
-
-  /* Winter: frost creeping in from the left edge, in the same ice tones as the
+    /* Winter: frost creeping in from the left edge, in the same ice tones as the
      frosted lyrics, with wind blowing off it: gust streaks behind, faster blown
      snow in front. */
-  #sl-sp-tab-winter {
-    /* A transparent shadow, not none: none would void the focus ring's shadow list. */
-    --frost-edge: 0 0 #0000;
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
+    #sl-sp-tab-winter {
+        /* A transparent shadow, not none: none would void the focus ring's shadow list. */
+        --frost-edge: 0 0 #0000;
 
-    /* The wind's still frame. At rest the tab has no visible right edge, so the wind
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+
+        /* The wind's still frame. At rest the tab has no visible right edge, so the wind
        fades out with the frost instead of stopping at it. The fade lives here rather
        than on the moving layers, so it stays put while they slide. */
-    .sl-sp-tab-wind {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-      mask-image: linear-gradient(to right, #000 35%, transparent 85%);
-    }
+        .sl-sp-tab-wind {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            mask-image: linear-gradient(to right, #000 35%, transparent 85%);
+        }
 
-    &:is(:hover, [data-active]) .sl-sp-tab-wind {
-      mask-image: none;
-    }
+        &:is(:hover, [data-active]) .sl-sp-tab-wind {
+            mask-image: none;
+        }
 
-    /* Each layer is one 120px tile wider than the tab and slides one tile by transform,
+        /* Each layer is one 120px tile wider than the tab and slides one tile by transform,
        so the loop is seamless at any sidebar width. Streaks keep to the bands above and
        below the label. */
-    .sl-sp-tab-wind::before,
-    .sl-sp-tab-wind::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: calc(100% + 120px);
-      background-repeat: repeat-x;
-      background-position: 0 50%;
-      background-size: 120px 34px;
-    }
+        .sl-sp-tab-wind::before,
+        .sl-sp-tab-wind::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: calc(100% + 120px);
+            background-repeat: repeat-x;
+            background-position: 0 50%;
+            background-size: 120px 34px;
+        }
 
-    .sl-sp-tab-wind::before {
-      /* Soft gusts of air: long, thin, feathered wisps, each kept inside its tile. */
-      background-image:
-        radial-gradient(ellipse 32px 3px at 36px 8px, rgba(240, 247, 255, 0.2), transparent),
-        radial-gradient(ellipse 38px 3.5px at 78px 26px, rgba(240, 247, 255, 0.17), transparent),
-        radial-gradient(ellipse 16px 2px at 100px 5px, rgba(240, 247, 255, 0.13), transparent),
-        radial-gradient(ellipse 22px 2px at 30px 28.5px, rgba(240, 247, 255, 0.11), transparent);
-      animation:
-        sl-sp-wind-drift 6s linear infinite,
-        sl-sp-wind-gust 7s ease-in-out infinite;
-    }
+        .sl-sp-tab-wind::before {
+            /* Soft gusts of air: long, thin, feathered wisps, each kept inside its tile. */
+            background-image:
+                radial-gradient(ellipse 32px 3px at 36px 8px, rgb(240, 247, 255, 0.2), transparent),
+                radial-gradient(ellipse 38px 3.5px at 78px 26px, rgb(240, 247, 255, 0.17), transparent),
+                radial-gradient(ellipse 16px 2px at 100px 5px, rgb(240, 247, 255, 0.13), transparent),
+                radial-gradient(ellipse 22px 2px at 30px 28.5px, rgb(240, 247, 255, 0.11), transparent);
+            animation:
+                sl-sp-wind-drift 6s linear infinite,
+                sl-sp-wind-gust 7s ease-in-out infinite;
+        }
 
-    .sl-sp-tab-wind::after {
-      /* Blown snow, stretched a little along the wind. */
-      background-image:
-        radial-gradient(ellipse 2.6px 1px at 14px 15px, rgba(240, 247, 255, 0.6), transparent),
-        radial-gradient(ellipse 2.2px 0.9px at 46px 6px, rgba(240, 247, 255, 0.5), transparent),
-        radial-gradient(ellipse 2.8px 1.1px at 63px 20px, rgba(240, 247, 255, 0.55), transparent),
-        radial-gradient(ellipse 2.2px 0.9px at 92px 29px, rgba(240, 247, 255, 0.45), transparent),
-        radial-gradient(ellipse 2.2px 0.9px at 108px 12px, rgba(240, 247, 255, 0.5), transparent);
-      animation:
-        sl-sp-wind-drift 3.75s linear infinite,
-        sl-sp-wind-gust 5.3s ease-in-out -2s infinite;
+        .sl-sp-tab-wind::after {
+            /* Blown snow, stretched a little along the wind. */
+            background-image:
+                radial-gradient(ellipse 2.6px 1px at 14px 15px, rgb(240, 247, 255, 0.6), transparent),
+                radial-gradient(ellipse 2.2px 0.9px at 46px 6px, rgb(240, 247, 255, 0.5), transparent),
+                radial-gradient(ellipse 2.8px 1.1px at 63px 20px, rgb(240, 247, 255, 0.55), transparent),
+                radial-gradient(ellipse 2.2px 0.9px at 92px 29px, rgb(240, 247, 255, 0.45), transparent),
+                radial-gradient(ellipse 2.2px 0.9px at 108px 12px, rgb(240, 247, 255, 0.5), transparent);
+            animation:
+                sl-sp-wind-drift 3.75s linear infinite,
+                sl-sp-wind-gust 5.3s ease-in-out -2s infinite;
+        }
+
+        background: radial-gradient(110% 160% at 0% 50%, rgb(110, 175, 255, 0.14), transparent 65%);
+        box-shadow: var(--frost-edge);
+        color: rgb(205, 225, 250);
+
+        .sl-sp-tab-icon {
+            color: rgb(190, 222, 255);
+            filter: drop-shadow(0 0 2px rgb(110, 175, 255, 0.45));
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                background:
+                    radial-gradient(130% 160% at 0% 50%, rgb(110, 175, 255, 0.24), transparent 75%),
+                    var(--accent-tint-bg);
+                color: rgb(240, 247, 255);
+            }
+        }
+
+        &[data-active] {
+            --frost-edge: inset 0 0 0 1px rgb(170, 210, 255, 0.24), inset 0 1px 0 rgb(240, 247, 255, 0.18);
+
+            background:
+                radial-gradient(130% 160% at 0% 50%, rgb(110, 175, 255, 0.32), transparent 80%),
+                var(--accent-tint-bg-hover);
+            color: rgb(240, 247, 255);
+        }
+
+        &:focus-visible {
+            box-shadow:
+                inset 0 0 0 1.5px var(--hairline-strong),
+                var(--frost-edge);
+        }
     }
-    background: radial-gradient(110% 160% at 0% 50%, rgba(110, 175, 255, 0.14), transparent 65%);
-    box-shadow: var(--frost-edge);
-    color: rgb(205, 225, 250);
 
     .sl-sp-tab-icon {
-      color: rgb(190, 222, 255);
-      filter: drop-shadow(0 0 2px rgba(110, 175, 255, 0.45));
+        display: flex;
+        flex-shrink: 0;
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        background:
-          radial-gradient(130% 160% at 0% 50%, rgba(110, 175, 255, 0.24), transparent 75%),
-          var(--accent-tint-bg);
-        color: rgb(240, 247, 255);
-      }
+    .sl-sp-tab-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    &[data-active] {
-      --frost-edge: inset 0 0 0 1px rgba(170, 210, 255, 0.24), inset 0 1px 0 rgba(240, 247, 255, 0.18);
-      background:
-        radial-gradient(130% 160% at 0% 50%, rgba(110, 175, 255, 0.32), transparent 80%),
-        var(--accent-tint-bg-hover);
-      color: rgb(240, 247, 255);
+    .sl-sp-tab-count {
+        flex-shrink: 0;
+        min-width: 20px;
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        background: var(--accent-tint-bg-hover);
+        color: var(--color-text-primary);
+        font-size: var(--text-footnote-size) !important;
+        font-weight: var(--w-semibold);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
     }
 
-    &:focus-visible {
-      box-shadow:
-        inset 0 0 0 1.5px var(--hairline-strong),
-        var(--frost-edge);
-    }
-  }
-
-  .sl-sp-tab-icon {
-    display: flex;
-    flex-shrink: 0;
-  }
-
-  .sl-sp-tab-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sl-sp-tab-count {
-    flex-shrink: 0;
-    min-width: 20px;
-    padding: 1px 6px;
-    border-radius: var(--radius-pill);
-    background: var(--accent-tint-bg-hover);
-    color: var(--color-text-primary);
-    font-size: var(--text-footnote-size) !important;
-    font-weight: var(--w-semibold);
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-  }
-
-  .sl-sp-tab-dot {
-    flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-status-warning);
-  }
-
-  /* ── Pane ─────────────────────────────────────────────────────────────── */
-  .sl-sp-pane {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-  }
-
-  /* No divider at rest; a hairline appears once content scrolls beneath. */
-  .sl-sp-pane-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 34px;
-    padding: 22px 18px 14px 32px;
-    box-shadow: inset 0 -1px 0 transparent;
-    transition: box-shadow var(--dur-fast) ease;
-
-    &[data-scrolled] {
-      box-shadow: inset 0 -1px 0 var(--hairline);
-    }
-  }
-
-  .sl-sp-pane-title {
-    margin: 0;
-    font-size: 1.5rem !important;
-    font-weight: var(--w-bold);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: var(--color-text-primary);
-  }
-
-  .sl-sp-pane-count {
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sl-sp-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    margin-left: auto;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--accent-tint-bg);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      transform 0.12s var(--ease-out),
-      opacity 0.18s var(--ease-out);
-
-    &:hover {
-      background: var(--accent-tint-bg-hover);
-      color: var(--color-text-primary);
+    .sl-sp-tab-dot {
+        flex-shrink: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-status-warning);
     }
 
-    &:active {
-      transform: scale(0.94);
+    /* ── Pane ─────────────────────────────────────────────────────────────── */
+    .sl-sp-pane {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
     }
-  }
 
-  .sl-sp-pane-scroll {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--space-2) 32px 32px;
-  }
+    /* No divider at rest; a hairline appears once content scrolls beneath. */
+    .sl-sp-pane-header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-height: 34px;
+        padding: 22px 18px 14px 32px;
+        box-shadow: inset 0 -1px 0 transparent;
+        transition: box-shadow var(--dur-fast) ease;
 
-  /* Only a pointer-driven tab change fades; see `instant` in index.tsx. */
-  .sl-sp-pane-body:not([data-instant]) {
-    animation: sl-sp-pane-in 0.14s var(--ease-out) both;
-  }
+        &[data-scrolled] {
+            box-shadow: inset 0 -1px 0 var(--hairline);
+        }
+    }
 
-  .sl-sp-intro {
-    max-width: 62ch;
-    margin: 0 0 var(--space-5);
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-    line-height: 1.45;
-  }
+    .sl-sp-pane-title {
+        margin: 0;
+        font-size: 1.5rem !important;
+        font-weight: var(--w-bold);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--color-text-primary);
+    }
 
-  /* ── Groups ───────────────────────────────────────────────────────────
+    .sl-sp-pane-count {
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sl-sp-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        margin-left: auto;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--accent-tint-bg);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition:
+            background-color var(--dur-fast) ease,
+            color var(--dur-fast) ease,
+            transform 0.12s var(--ease-out),
+            opacity 0.18s var(--ease-out);
+
+        &:hover {
+            background: var(--accent-tint-bg-hover);
+            color: var(--color-text-primary);
+        }
+
+        &:active {
+            transform: scale(0.94);
+        }
+    }
+
+    .sl-sp-pane-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--space-2) 32px 32px;
+    }
+
+    /* Only a pointer-driven tab change fades; see `instant` in index.tsx. */
+    .sl-sp-pane-body:not([data-instant]) {
+        animation: sl-sp-pane-in 0.14s var(--ease-out) both;
+    }
+
+    .sl-sp-intro {
+        max-width: 62ch;
+        margin: 0 0 var(--space-5);
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+        line-height: 1.45;
+    }
+
+    /* ── Groups ───────────────────────────────────────────────────────────
      Inset grouped list: a quiet caption, then one card whose rows are split
      by hairlines that start at the text, not the card's edge. */
-  .sl-sp-group + .sl-sp-group {
-    margin-top: var(--space-6);
-  }
-
-  .sl-sp-group-title {
-    margin: 0 0 var(--space-2) 4px;
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-semibold);
-    letter-spacing: 0.01em;
-  }
-
-  .sl-sp-group-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    transition: color var(--dur-fast) ease;
-
-    svg {
-      transition: transform 0.18s var(--ease-out);
+    .sl-sp-group + .sl-sp-group {
+        margin-top: var(--space-6);
     }
 
-    &:hover {
-      color: var(--color-text-primary);
-
-      svg {
-        transform: translateX(2px);
-      }
-    }
-  }
-
-  .sl-sp-card {
-    border-radius: var(--radius-md);
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-  }
-
-  .sl-sp-row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: 13px var(--space-4);
-
-    & + .sl-sp-row::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: var(--space-4);
-      right: 0;
-      height: 1px;
-      background: var(--hairline);
+    .sl-sp-group-title {
+        margin: 0 0 var(--space-2) 4px;
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-semibold);
+        letter-spacing: 0.01em;
     }
 
-    .sl-sp-label-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex: 1;
-      min-width: 0;
+    .sl-sp-group-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        transition: color var(--dur-fast) ease;
+
+        svg {
+            transition: transform 0.18s var(--ease-out);
+        }
+
+        &:hover {
+            color: var(--color-text-primary);
+
+            svg {
+                transform: translateX(2px);
+            }
+        }
     }
 
-    .sl-sp-label {
-      color: var(--color-text-primary);
-      font-size: var(--text-body-size) !important;
-      font-weight: var(--w-medium);
-      line-height: 1.3;
+    .sl-sp-card {
+        border-radius: var(--radius-md);
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
     }
 
-    .sl-sp-description {
-      max-width: 62ch;
-      color: var(--color-text-secondary);
-      font-size: var(--text-caption-size) !important;
-      font-weight: var(--w-regular);
-      line-height: 1.4;
-    }
+    .sl-sp-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: 13px var(--space-4);
 
-    /* Why a row is off, and what turns it on. Stays at full strength while the
+        & + .sl-sp-row::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: var(--space-4);
+            right: 0;
+            height: 1px;
+            background: var(--hairline);
+        }
+
+        .sl-sp-label-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sl-sp-label {
+            color: var(--color-text-primary);
+            font-size: var(--text-body-size) !important;
+            font-weight: var(--w-medium);
+            line-height: 1.3;
+        }
+
+        .sl-sp-description {
+            max-width: 62ch;
+            color: var(--color-text-secondary);
+            font-size: var(--text-caption-size) !important;
+            font-weight: var(--w-regular);
+            line-height: 1.4;
+        }
+
+        /* Why a row is off, and what turns it on. Stays at full strength while the
        rest of the row recedes. */
-    .sl-sp-reason {
-      color: var(--color-text-primary);
-      font-size: var(--text-footnote-size) !important;
-      font-weight: var(--w-medium);
-      line-height: 1.35;
-      opacity: 0.8;
+        .sl-sp-reason {
+            color: var(--color-text-primary);
+            font-size: var(--text-footnote-size) !important;
+            font-weight: var(--w-medium);
+            line-height: 1.35;
+            opacity: 0.8;
+        }
+
+        .sl-sp-control {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        &.sl-sp-row--disabled {
+            .sl-sp-label,
+            .sl-sp-description,
+            .sl-sp-control {
+                opacity: 0.45;
+            }
+
+            .sl-sp-control {
+                pointer-events: none;
+            }
+        }
     }
 
-    .sl-sp-control {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    &.sl-sp-row--disabled {
-      .sl-sp-label,
-      .sl-sp-description,
-      .sl-sp-control {
-        opacity: 0.45;
-      }
-
-      .sl-sp-control {
-        pointer-events: none;
-      }
-    }
-  }
-
-  /* Stacked row — the control drops onto its own full-width line beneath the
+    /* Stacked row — the control drops onto its own full-width line beneath the
      label, for wide controls (sliders) that need the room. */
-  .sl-sp-row--stacked {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-3);
+    .sl-sp-row--stacked {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3);
 
-    .sl-sp-control {
-      width: 100%;
-      flex-shrink: 1;
+        .sl-sp-control {
+            width: 100%;
+            flex-shrink: 1;
+        }
     }
-  }
 
-  .sl-sp-mark {
-    padding: 0 1px;
-    border-radius: 3px;
-    background: color-mix(in oklab, var(--color-text-primary) 26%, transparent);
-    color: inherit;
-  }
+    .sl-sp-mark {
+        padding: 0 1px;
+        border-radius: 3px;
+        background: color-mix(in oklab, var(--color-text-primary) 26%, transparent);
+        color: inherit;
+    }
 
-  .sl-sp-empty {
-    padding: 56px var(--space-4);
-    text-align: center;
-  }
+    .sl-sp-empty {
+        padding: 56px var(--space-4);
+        text-align: center;
+    }
 
-  .sl-sp-empty-title {
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: var(--text-body-size) !important;
-    font-weight: var(--w-semibold);
-  }
+    .sl-sp-empty-title {
+        margin: 0;
+        color: var(--color-text-primary);
+        font-size: var(--text-body-size) !important;
+        font-weight: var(--w-semibold);
+    }
 
-  .sl-sp-empty-hint {
-    margin: var(--space-1) 0 0;
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-  }
+    .sl-sp-empty-hint {
+        margin: var(--space-1) 0 0;
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+    }
 
-  /* Toggle — iOS-style state contrast through *luminance opposition*: the
+    /* Toggle — iOS-style state contrast through *luminance opposition*: the
      track and knob always sit on opposite ends of the brightness scale, so
      they can never read as the same color. OFF is a dark recessed groove
      with a bright cream knob; ON is a bright track with a pure-white knob
      ringed by a dark hairline so it still pops against the bright track.
      The shift in BOTH track and knob brightness is what signals state in
      a monochrome system. */
-  .sl-sp-toggle {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    width: 42px;
-    height: 24px;
+    .sl-sp-toggle {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        width: 42px;
+        height: 24px;
 
-    input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-      position: absolute;
-    }
+        input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
 
-    .sl-sp-toggle-track {
-      width: 42px;
-      height: 24px;
-      /* OFF: dark recessed groove. Reads as a slot cut into the modal,
+        .sl-sp-toggle-track {
+            width: 42px;
+            height: 24px;
+
+            /* OFF: dark recessed groove. Reads as a slot cut into the modal,
          not as another light surface fighting with the knob. */
-      background: rgba(0, 0, 0, 0.42);
-      box-shadow:
-        inset 0 1px 2px rgba(0, 0, 0, 0.45),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      transition:
-        background 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-        box-shadow 0.22s cubic-bezier(0.23, 1, 0.32, 1);
-      position: relative;
+            background: rgb(0, 0, 0, 0.42);
+            box-shadow:
+                inset 0 1px 2px rgb(0, 0, 0, 0.45),
+                inset 0 0 0 1px rgb(255, 255, 255, 0.06);
+            border-radius: 12px;
+            transition:
+                background 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+                box-shadow 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
 
-      &::after {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        /* OFF knob: clearly brighter than the dark groove. */
-        background: rgba(245, 245, 245, 0.78);
-        box-shadow:
-          0 2px 5px rgba(0, 0, 0, 0.5),
-          0 0 0 0.5px rgba(0, 0, 0, 0.28);
-        transition:
-          transform 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-          background 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-          box-shadow 0.22s cubic-bezier(0.23, 1, 0.32, 1);
-      }
-    }
+            &::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
 
-    &:hover .sl-sp-toggle-track {
-      background: rgba(0, 0, 0, 0.5);
+                /* OFF knob: clearly brighter than the dark groove. */
+                background: rgb(245, 245, 245, 0.78);
+                box-shadow:
+                    0 2px 5px rgb(0, 0, 0, 0.5),
+                    0 0 0 0.5px rgb(0, 0, 0, 0.28);
+                transition:
+                    transform 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+                    background 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+                    box-shadow 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+            }
+        }
 
-      &::after {
-        background: rgba(255, 255, 255, 0.9);
-      }
-    }
+        &:hover .sl-sp-toggle-track {
+            background: rgb(0, 0, 0, 0.5);
 
-    input:checked + .sl-sp-toggle-track {
-      /* ON: lit track. Brighter than the off groove but deliberately not
+            &::after {
+                background: rgb(255, 255, 255, 0.9);
+            }
+        }
+
+        input:checked + .sl-sp-toggle-track {
+            /* ON: lit track. Brighter than the off groove but deliberately not
          pure white — that's reserved for the knob. */
-      background: rgba(255, 255, 255, 0.42);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.3),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+            background: rgb(255, 255, 255, 0.42);
+            box-shadow:
+                inset 0 1px 0 rgb(255, 255, 255, 0.3),
+                inset 0 0 0 1px rgb(255, 255, 255, 0.24);
 
-      &::after {
-        transform: translateX(18px);
-        /* ON knob: pure white, ringed by a 1px dark hairline so it
+            &::after {
+                transform: translateX(18px);
+
+                /* ON knob: pure white, ringed by a 1px dark hairline so it
            remains visibly separate from the bright track. The hairline
            is what guarantees the knob is never lost on white. */
-        background: #ffffff;
-        box-shadow:
-          0 2px 6px rgba(0, 0, 0, 0.5),
-          0 0 0 1px rgba(0, 0, 0, 0.18);
-      }
-    }
+                background: #fff;
+                box-shadow:
+                    0 2px 6px rgb(0, 0, 0, 0.5),
+                    0 0 0 1px rgb(0, 0, 0, 0.18);
+            }
+        }
 
-    &:hover input:checked + .sl-sp-toggle-track {
-      background: rgba(255, 255, 255, 0.52);
-    }
+        &:hover input:checked + .sl-sp-toggle-track {
+            background: rgb(255, 255, 255, 0.52);
+        }
 
-    /* Locked (a forced experiment): the state stays fully legible — only the
+        /* Locked (a forced experiment): the state stays fully legible — only the
        control recedes, never the label — and hover no longer promises a
        change it can't make. The Forced on/off badge carries the why. */
-    &.sl-sp-toggle--locked {
-      cursor: not-allowed;
-      opacity: 0.55;
+        &.sl-sp-toggle--locked {
+            cursor: not-allowed;
+            opacity: 0.55;
 
-      &:hover .sl-sp-toggle-track {
-        background: rgba(0, 0, 0, 0.42);
+            &:hover .sl-sp-toggle-track {
+                background: rgb(0, 0, 0, 0.42);
 
-        &::after {
-          background: rgba(245, 245, 245, 0.78);
+                &::after {
+                    background: rgb(245, 245, 245, 0.78);
+                }
+            }
+
+            &:hover input:checked + .sl-sp-toggle-track {
+                background: rgb(255, 255, 255, 0.42);
+
+                &::after {
+                    background: #fff;
+                }
+            }
         }
-      }
-
-      &:hover input:checked + .sl-sp-toggle-track {
-        background: rgba(255, 255, 255, 0.42);
-
-        &::after {
-          background: #ffffff;
-        }
-      }
     }
-  }
 
-  /* "Forced on/off" tag beside an experiment's label. A quiet chip, not an
+    /* "Forced on/off" tag beside an experiment's label. A quiet chip, not an
      alert: the row is informational, nothing is wrong. */
-  .sl-sp-forced-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: var(--space-2);
-    padding: 2px 7px 2px 6px;
-    border-radius: 999px;
-    vertical-align: 1px;
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.3;
-    white-space: nowrap;
-    cursor: default;
+    .sl-sp-forced-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: var(--space-2);
+        padding: 2px 7px 2px 6px;
+        border-radius: 999px;
+        vertical-align: 1px;
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-semibold);
+        letter-spacing: 0.01em;
+        line-height: 1.3;
+        white-space: nowrap;
+        cursor: default;
 
-    svg {
-      flex-shrink: 0;
+        svg {
+            flex-shrink: 0;
+        }
     }
-  }
 
-  /* Experiments panel, while an experimentsState fetch is in flight
+    /* Experiments panel, while an experimentsState fetch is in flight
      (data-syncing). Same treatment as a forced toggle: the control recedes,
      the label stays. */
-  .sl-sp-sync-gate {
-    display: inline-flex;
+    .sl-sp-sync-gate {
+        display: inline-flex;
 
-    .sl-sp-toggle {
-      transition: opacity var(--dur-fast) var(--ease-out);
-    }
-
-    &[data-syncing] .sl-sp-toggle--busy {
-      cursor: progress;
-      opacity: 0.55;
-      transition-duration: 0.2s;
-
-      &:hover .sl-sp-toggle-track {
-        background: rgba(0, 0, 0, 0.42);
-
-        &::after {
-          background: rgba(245, 245, 245, 0.78);
+        .sl-sp-toggle {
+            transition: opacity var(--dur-fast) var(--ease-out);
         }
-      }
 
-      &:hover input:checked + .sl-sp-toggle-track {
-        background: rgba(255, 255, 255, 0.42);
+        &[data-syncing] .sl-sp-toggle--busy {
+            cursor: progress;
+            opacity: 0.55;
+            transition-duration: 0.2s;
 
-        &::after {
-          background: #ffffff;
+            &:hover .sl-sp-toggle-track {
+                background: rgb(0, 0, 0, 0.42);
+
+                &::after {
+                    background: rgb(245, 245, 245, 0.78);
+                }
+            }
+
+            &:hover input:checked + .sl-sp-toggle-track {
+                background: rgb(255, 255, 255, 0.42);
+
+                &::after {
+                    background: #fff;
+                }
+            }
         }
-      }
+
+        /* Already receded on its own; don't stack a second dim on top. */
+        &[data-syncing] .sl-sp-toggle--locked {
+            opacity: 0.55;
+        }
     }
 
-    /* Already receded on its own; don't stack a second dim on top. */
-    &[data-syncing] .sl-sp-toggle--locked {
-      opacity: 0.55;
-    }
-  }
-
-  /* "Checking for changes" — beside the Experiments title, the same quiet chip
+    /* "Checking for changes" — beside the Experiments title, the same quiet chip
      as the Forced badge. Grows out of its left edge, from the title it
      annotates. */
-  .sl-sp-sync-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px 3px 8px;
-    border-radius: 999px;
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-semibold);
-    letter-spacing: 0.01em;
-    line-height: 1.3;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.96);
-    transform-origin: left center;
-    transition:
-      opacity var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-
-    &[data-visible] {
-      opacity: 1;
-      transform: none;
-      transition-duration: 0.2s;
-    }
-  }
-
-  .sl-sp-sync-spinner {
-    flex-shrink: 0;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    border: 1.5px solid currentColor;
-    border-top-color: transparent;
-    animation: sl-sp-sync-spin 0.7s linear infinite;
-    /* Paused while the pill is hidden (ExperimentsPanel.tsx sets data-spinning). */
-    animation-play-state: paused;
-  }
-
-  .sl-sp-sync-status[data-spinning] .sl-sp-sync-spinner {
-    animation-play-state: running;
-  }
-
-
-  /* Select: the flat tinted button every control here uses, 30px like the segmented choice. Its
-     list is a solid top-layer sheet with one shadow, since it floats over the rows. */
-  .sl-sp-select {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    height: 30px;
-    padding: 0 10px 0 12px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--color-text-primary);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-medium);
-    text-align: left;
-    cursor: pointer;
-    outline: none;
-    transition:
-      background-color var(--dur-fast) ease,
-      box-shadow var(--dur-fast) ease,
-      transform 0.12s var(--ease-out);
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        background: var(--accent-tint-bg-hover);
-        box-shadow: inset 0 0 0 1px var(--hairline-strong);
-      }
-    }
-
-    &:active {
-      transform: scale(0.97);
-    }
-
-    &[aria-expanded="true"] {
-      background: var(--accent-tint-bg-hover);
-      box-shadow: inset 0 0 0 1px var(--hairline-strong);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-text-primary);
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      cursor: default;
-    }
-  }
-
-  .sl-sp-select-value {
-    display: grid;
-
-    > span {
-      grid-area: 1 / 1;
-      white-space: nowrap;
-    }
-
-    > span:not([data-current]) {
-      visibility: hidden;
-    }
-  }
-
-  .sl-sp-select-chevron {
-    flex-shrink: 0;
-    color: var(--color-text-secondary);
-  }
-
-  .sl-sp-listbox {
-    /* Undo the popover defaults; components.tsx places it beside the button. */
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    padding: 4px;
-    border: 0;
-    border-radius: var(--radius-md);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    list-style: none;
-    background: var(--sl-sp-field-deep, #1d1830);
-    box-shadow:
-      inset 0 0 0 1px var(--hairline-strong),
-      0 14px 36px rgba(0, 0, 0, 0.5);
-    color: var(--color-text-secondary);
-    transform-origin: top right;
-    /* Scales out of the button's edge. Closing is quicker than opening. */
-    opacity: 0;
-    transform: scale(0.96);
-    transition:
-      opacity 0.1s var(--ease-out),
-      transform 0.1s var(--ease-out),
-      overlay 0.1s allow-discrete,
-      display 0.1s allow-discrete;
-
-    &[data-placement="above"] {
-      transform-origin: bottom right;
-    }
-
-    &:popover-open {
-      opacity: 1;
-      transform: none;
-      transition-duration: 0.16s;
-
-      @starting-style {
+    .sl-sp-sync-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px 3px 8px;
+        border-radius: 999px;
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-semibold);
+        letter-spacing: 0.01em;
+        line-height: 1.3;
+        white-space: nowrap;
+        pointer-events: none;
         opacity: 0;
         transform: scale(0.96);
-      }
+        transform-origin: left center;
+        transition:
+            opacity var(--dur-fast) var(--ease-out),
+            transform var(--dur-fast) var(--ease-out);
+
+        &[data-visible] {
+            opacity: 1;
+            transform: none;
+            transition-duration: 0.2s;
+        }
     }
 
-    &[data-instant] {
-      transition: none;
-    }
-  }
+    .sl-sp-sync-spinner {
+        flex-shrink: 0;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1.5px solid currentcolor;
+        border-top-color: transparent;
+        animation: sl-sp-sync-spin 0.7s linear infinite;
 
-  /* Text starts where the button's does and the check sits under its chevron, so the list is
+        /* Paused while the pill is hidden (ExperimentsPanel.tsx sets data-spinning). */
+        animation-play-state: paused;
+    }
+
+    .sl-sp-sync-status[data-spinning] .sl-sp-sync-spinner {
+        animation-play-state: running;
+    }
+
+    /* Select: the flat tinted button every control here uses, 30px like the segmented choice. Its
+     list is a solid top-layer sheet with one shadow, since it floats over the rows. */
+    .sl-sp-select {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        height: 30px;
+        padding: 0 10px 0 12px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--color-text-primary);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-medium);
+        text-align: left;
+        cursor: pointer;
+        outline: none;
+        transition:
+            background-color var(--dur-fast) ease,
+            box-shadow var(--dur-fast) ease,
+            transform 0.12s var(--ease-out);
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                background: var(--accent-tint-bg-hover);
+                box-shadow: inset 0 0 0 1px var(--hairline-strong);
+            }
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+
+        &[aria-expanded='true'] {
+            background: var(--accent-tint-bg-hover);
+            box-shadow: inset 0 0 0 1px var(--hairline-strong);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-text-primary);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+    }
+
+    .sl-sp-select-value {
+        display: grid;
+
+        > span {
+            grid-area: 1 / 1;
+            white-space: nowrap;
+        }
+
+        > span:not([data-current]) {
+            visibility: hidden;
+        }
+    }
+
+    .sl-sp-select-chevron {
+        flex-shrink: 0;
+        color: var(--color-text-secondary);
+    }
+
+    .sl-sp-listbox {
+        /* Undo the popover defaults; components.tsx places it beside the button. */
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        padding: 4px;
+        border: 0;
+        border-radius: var(--radius-md);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        list-style: none;
+        background: var(--sl-sp-field-deep, #1d1830);
+        box-shadow:
+            inset 0 0 0 1px var(--hairline-strong),
+            0 14px 36px rgb(0, 0, 0, 0.5);
+        color: var(--color-text-secondary);
+        transform-origin: top right;
+
+        /* Scales out of the button's edge. Closing is quicker than opening. */
+        opacity: 0;
+        transform: scale(0.96);
+        transition:
+            opacity 0.1s var(--ease-out),
+            transform 0.1s var(--ease-out),
+            overlay 0.1s allow-discrete,
+            display 0.1s allow-discrete;
+
+        &[data-placement='above'] {
+            transform-origin: bottom right;
+        }
+
+        &:popover-open {
+            opacity: 1;
+            transform: none;
+            transition-duration: 0.16s;
+
+            @starting-style {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+        }
+
+        &[data-instant] {
+            transition: none;
+        }
+    }
+
+    /* Text starts where the button's does and the check sits under its chevron, so the list is
      exactly as wide as the button: 4px sheet inset + 8px = the button's 12px. */
-  .sl-sp-option {
-    display: grid;
-    grid-template-columns: 1fr 12px;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 30px;
-    padding: 0 4px 0 8px;
-    border-radius: calc(var(--radius-md) - 4px);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-medium);
-    white-space: nowrap;
-    cursor: pointer;
+    .sl-sp-option {
+        display: grid;
+        grid-template-columns: 1fr 12px;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 30px;
+        padding: 0 4px 0 8px;
+        border-radius: calc(var(--radius-md) - 4px);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-medium);
+        white-space: nowrap;
+        cursor: pointer;
 
-    &[aria-selected="true"] {
-      color: var(--color-text-primary);
+        &[aria-selected='true'] {
+            color: var(--color-text-primary);
+        }
+
+        &[data-active] {
+            background: var(--accent-tint-bg-hover);
+            color: var(--color-text-primary);
+        }
     }
 
-    &[data-active] {
-      background: var(--accent-tint-bg-hover);
-      color: var(--color-text-primary);
+    .sl-sp-option-check {
+        visibility: hidden;
     }
-  }
 
-  .sl-sp-option-check {
-    visibility: hidden;
-  }
+    .sl-sp-option[aria-selected='true'] .sl-sp-option-check {
+        visibility: visible;
+    }
 
-  .sl-sp-option[aria-selected="true"] .sl-sp-option-check {
-    visibility: visible;
-  }
-
-  /* Bipolar position slider — a recessed groove (matching the toggle's dark
+    /* Bipolar position slider — a recessed groove (matching the toggle's dark
      slot) with a fill that grows out from the centre tick toward the thumb,
      plus a value readout and an inline Reset. */
-  .sl-sp-slider {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    width: 100%;
-  }
+    .sl-sp-slider {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        width: 100%;
+    }
 
-  .sl-sp-slider-track-wrap {
-    position: relative;
-    height: 20px;
-    display: flex;
-    align-items: center;
-  }
+    .sl-sp-slider-track-wrap {
+        position: relative;
+        height: 20px;
+        display: flex;
+        align-items: center;
+    }
 
-  .sl-sp-slider-track,
-  .sl-sp-slider-fill {
-    position: absolute;
-    top: 50%;
-    height: 4px;
-    transform: translateY(-50%);
-    border-radius: var(--radius-pill);
-    pointer-events: none;
-  }
+    .sl-sp-slider-track,
+    .sl-sp-slider-fill {
+        position: absolute;
+        top: 50%;
+        height: 4px;
+        transform: translateY(-50%);
+        border-radius: var(--radius-pill);
+        pointer-events: none;
+    }
 
-  .sl-sp-slider-track {
-    left: 0;
-    right: 0;
-    /* Light groove so the unfilled track reads against the dark modal
+    .sl-sp-slider-track {
+        left: 0;
+        right: 0;
+
+        /* Light groove so the unfilled track reads against the dark modal
        material instead of sinking into it. */
-    background: rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  }
-
-  .sl-sp-slider-fill {
-    background: var(--accent);
-  }
-
-  .sl-sp-slider-center {
-    position: absolute;
-    top: 50%;
-    width: 2px;
-    height: 12px;
-    transform: translate(-50%, -50%);
-    border-radius: 1px;
-    background: var(--hairline-strong);
-    pointer-events: none;
-  }
-
-  .sl-sp-slider-input {
-    position: relative;
-    width: 100%;
-    height: 20px;
-    margin: 0;
-    background: transparent;
-    -webkit-appearance: none;
-    appearance: none;
-    outline: none;
-    cursor: pointer;
-    z-index: 1;
-
-    &::-webkit-slider-runnable-track {
-      height: 4px;
-      background: transparent;
+        background: rgb(255, 255, 255, 0.18);
+        box-shadow: inset 0 0 0 1px rgb(255, 255, 255, 0.08);
     }
 
-    &::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      margin-top: -6px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(0, 0, 0, 0.18);
-      cursor: grab;
-      transition: transform 0.12s ease;
+    .sl-sp-slider-fill {
+        background: var(--accent);
     }
 
-    &:hover::-webkit-slider-thumb {
-      transform: scale(1.1);
+    .sl-sp-slider-center {
+        position: absolute;
+        top: 50%;
+        width: 2px;
+        height: 12px;
+        transform: translate(-50%, -50%);
+        border-radius: 1px;
+        background: var(--hairline-strong);
+        pointer-events: none;
     }
 
-    &:active::-webkit-slider-thumb {
-      transform: scale(0.92);
-      cursor: grabbing;
+    .sl-sp-slider-input {
+        position: relative;
+        width: 100%;
+        height: 20px;
+        margin: 0;
+        background: transparent;
+        appearance: none;
+        appearance: none;
+        outline: none;
+        cursor: pointer;
+        z-index: 1;
+
+        &::-webkit-slider-runnable-track {
+            height: 4px;
+            background: transparent;
+        }
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            margin-top: -6px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow:
+                0 2px 6px rgb(0, 0, 0, 0.5),
+                0 0 0 1px rgb(0, 0, 0, 0.18);
+            cursor: grab;
+            transition: transform 0.12s ease;
+        }
+
+        &:hover::-webkit-slider-thumb {
+            transform: scale(1.1);
+        }
+
+        &:active::-webkit-slider-thumb {
+            transform: scale(0.92);
+            cursor: grabbing;
+        }
+
+        &:focus-visible::-webkit-slider-thumb {
+            box-shadow:
+                0 2px 6px rgb(0, 0, 0, 0.5),
+                0 0 0 1px rgb(0, 0, 0, 0.18),
+                0 0 0 4px var(--accent-tint-bg-hover);
+        }
     }
 
-    &:focus-visible::-webkit-slider-thumb {
-      box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(0, 0, 0, 0.18),
-        0 0 0 4px var(--accent-tint-bg-hover);
-    }
-  }
-
-  .sl-sp-slider-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    min-height: 18px;
-  }
-
-  .sl-sp-slider-value {
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-semibold);
-    color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sl-sp-slider-reset {
-    border: none;
-    background: none;
-    padding: 0;
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-medium);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: color var(--dur-fast) var(--ease-standard);
-
-    &:hover {
-      color: var(--color-text-primary);
-    }
-  }
-
-  .sl-sp-slider--disabled {
-    opacity: 0.45;
-    pointer-events: none;
-  }
-
-  /* -/+ steps either side of the value, centred under the track */
-  .sl-sp-slider-nudges {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-  }
-
-  .sl-sp-slider-nudge {
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 4px 8px;
-    min-width: 40px;
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-medium);
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    background: var(--accent-tint-bg);
-    color: var(--color-text-secondary);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    transition:
-      background var(--dur-fast) var(--ease-standard),
-      color var(--dur-fast) var(--ease-standard),
-      transform 0.12s ease;
-
-    &:hover {
-      background: var(--accent-tint-bg-hover);
-      color: var(--color-text-primary);
+    .sl-sp-slider-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        min-height: 18px;
     }
 
-    &:active {
-      transform: scale(0.95);
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
-    }
-  }
-
-  .sl-sp-slider-value--editable {
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: center;
-    min-width: 9ch;
-    gap: 3px;
-    padding: 0 var(--space-2);
-    cursor: text;
-  }
-
-  .sl-sp-slider-value-input {
-    border: none;
-    background: none;
-    padding: 0 0 1px;
-    color: inherit;
-    font: inherit;
-    font-size: var(--text-caption-size) !important;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-    outline: none;
-    box-shadow: inset 0 -1px 0 transparent;
-    transition: box-shadow var(--dur-fast) var(--ease-standard);
-
-    &:hover {
-      box-shadow: inset 0 -1px 0 var(--hairline-strong);
-    }
-
-    &:focus-visible,
-    &:focus {
-      box-shadow: inset 0 -1px 0 var(--color-text-primary);
-    }
-  }
-
-  .sl-sp-slider-value-unit {
-    color: var(--color-text-secondary);
-  }
-
-  /* A stacked row's label with a small control beside it */
-  .sl-sp-row-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .sl-sp-row-aside {
-    flex-shrink: 0;
-  }
-
-  /* -/+ steps centred under the track, Reset kept at the right */
-  .sl-sp-slider-meta--nudges {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-
-    .sl-sp-slider-nudges {
-      grid-column: 2;
+    .sl-sp-slider-value {
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-semibold);
+        color: var(--color-text-primary);
+        font-variant-numeric: tabular-nums;
     }
 
     .sl-sp-slider-reset {
-      grid-column: 3;
-      justify-self: end;
-    }
-  }
+        border: none;
+        background: none;
+        padding: 0;
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-medium);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: color var(--dur-fast) var(--ease-standard);
 
-  /* Segmented choice: the toggle's recessed groove with one lifted thumb, the only mark of the
+        &:hover {
+            color: var(--color-text-primary);
+        }
+    }
+
+    .sl-sp-slider--disabled {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    /* -/+ steps either side of the value, centred under the track */
+    .sl-sp-slider-nudges {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+    }
+
+    .sl-sp-slider-nudge {
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 4px 8px;
+        min-width: 40px;
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-medium);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        background: var(--accent-tint-bg);
+        color: var(--color-text-secondary);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        transition:
+            background var(--dur-fast) var(--ease-standard),
+            color var(--dur-fast) var(--ease-standard),
+            transform 0.12s ease;
+
+        &:hover {
+            background: var(--accent-tint-bg-hover);
+            color: var(--color-text-primary);
+        }
+
+        &:active {
+            transform: scale(0.95);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+        }
+    }
+
+    .sl-sp-slider-value--editable {
+        display: inline-flex;
+        align-items: baseline;
+        justify-content: center;
+        min-width: 9ch;
+        gap: 3px;
+        padding: 0 var(--space-2);
+        cursor: text;
+    }
+
+    .sl-sp-slider-value-input {
+        border: none;
+        background: none;
+        padding: 0 0 1px;
+        color: inherit;
+        font: inherit;
+        font-size: var(--text-caption-size) !important;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        outline: none;
+        box-shadow: inset 0 -1px 0 transparent;
+        transition: box-shadow var(--dur-fast) var(--ease-standard);
+
+        &:hover {
+            box-shadow: inset 0 -1px 0 var(--hairline-strong);
+        }
+
+        &:focus-visible,
+        &:focus {
+            box-shadow: inset 0 -1px 0 var(--color-text-primary);
+        }
+    }
+
+    .sl-sp-slider-value-unit {
+        color: var(--color-text-secondary);
+    }
+
+    /* A stacked row's label with a small control beside it */
+    .sl-sp-row-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-4);
+    }
+
+    .sl-sp-row-aside {
+        flex-shrink: 0;
+    }
+
+    /* -/+ steps centred under the track, Reset kept at the right */
+    .sl-sp-slider-meta--nudges {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+
+        .sl-sp-slider-nudges {
+            grid-column: 2;
+        }
+
+        .sl-sp-slider-reset {
+            grid-column: 3;
+            justify-self: end;
+        }
+    }
+
+    /* Segmented choice: the toggle's recessed groove with one lifted thumb, the only mark of the
      pick. Concentric: thumb radius = groove radius minus the 2px inset. */
-  .sl-sp-segmented {
-    position: relative;
-    display: inline-grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    height: 30px;
-    padding: 2px;
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.24);
-    box-shadow:
-      inset 0 1px 2px rgba(0, 0, 0, 0.3),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-    isolation: isolate;
-  }
+    .sl-sp-segmented {
+        position: relative;
+        display: inline-grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        height: 30px;
+        padding: 2px;
+        border-radius: var(--radius-sm);
+        background: rgb(0, 0, 0, 0.24);
+        box-shadow:
+            inset 0 1px 2px rgb(0, 0, 0, 0.3),
+            inset 0 0 0 1px rgb(255, 255, 255, 0.05);
+        isolation: isolate;
+    }
 
-  .sl-sp-segmented-thumb {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    left: 2px;
-    z-index: -1;
-    border-radius: calc(var(--radius-sm) - 2px);
-    background: color-mix(in oklab, var(--sl-sp-ink, #fff) 24%, transparent);
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
-  }
+    .sl-sp-segmented-thumb {
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        left: 2px;
+        z-index: -1;
+        border-radius: calc(var(--radius-sm) - 2px);
+        background: color-mix(in oklab, var(--sl-sp-ink, #fff) 24%, transparent);
+        box-shadow:
+            0 1px 3px rgb(0, 0, 0, 0.35),
+            inset 0 1px 0 rgb(255, 255, 255, 0.12);
+        transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    }
 
-  /* Arrow keys move the choice instantly; only a press glides. */
-  .sl-sp-segmented[data-instant] .sl-sp-segmented-thumb {
-    transition: none;
-  }
+    /* Arrow keys move the choice instantly; only a press glides. */
+    .sl-sp-segmented[data-instant] .sl-sp-segmented-thumb {
+        transition: none;
+    }
 
-  .sl-sp-segmented-option {
-    padding: 0 14px;
-    border: none;
-    border-radius: calc(var(--radius-sm) - 2px);
-    background: none;
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-medium);
-    white-space: nowrap;
-    cursor: pointer;
-    outline: none;
-    transition: color var(--dur-fast) ease;
+    .sl-sp-segmented-option {
+        padding: 0 14px;
+        border: none;
+        border-radius: calc(var(--radius-sm) - 2px);
+        background: none;
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-medium);
+        white-space: nowrap;
+        cursor: pointer;
+        outline: none;
+        transition: color var(--dur-fast) ease;
 
-    @media (hover: hover) and (pointer: fine) {
-      &:hover:not(:disabled) {
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled) {
+                color: var(--color-text-primary);
+            }
+        }
+
+        &[aria-checked='true'] {
+            color: var(--color-text-primary);
+            cursor: default;
+        }
+
+        /* A ring around the cell, outside the thumb, so focus never reads as a second pick. */
+        &:focus-visible {
+            outline: 2px solid var(--color-text-primary);
+            outline-offset: 1px;
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+    }
+
+    /* The row already dims a disabled group; a second dim would fade it past its neighbours. */
+    .sl-sp-segmented[aria-disabled] .sl-sp-segmented-option:disabled {
+        opacity: 1;
+    }
+
+    /* Inline action button (Reset, Clear, etc.) — flat tinted surface */
+    .sl-sp-btn {
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 7px 14px;
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-semibold);
+        cursor: pointer;
+        letter-spacing: 0.01em;
+        background: var(--accent-tint-bg);
         color: var(--color-text-primary);
-      }
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        transition:
+            background var(--dur-fast) var(--ease-standard),
+            box-shadow var(--dur-fast) var(--ease-standard),
+            transform 0.12s ease;
+
+        &:hover {
+            background: var(--accent-tint-bg-hover);
+            box-shadow: inset 0 0 0 1px var(--hairline-strong);
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
     }
 
-    &[aria-checked="true"] {
-      color: var(--color-text-primary);
-      cursor: default;
-    }
-
-    /* A ring around the cell, outside the thumb, so focus never reads as a second pick. */
-    &:focus-visible {
-      outline: 2px solid var(--color-text-primary);
-      outline-offset: 1px;
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
-  }
-
-  /* The row already dims a disabled group; a second dim would fade it past its neighbours. */
-  .sl-sp-segmented[aria-disabled] .sl-sp-segmented-option:disabled {
-    opacity: 1;
-  }
-
-
-  /* Inline action button (Reset, Clear, etc.) — flat tinted surface */
-  .sl-sp-btn {
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 7px 14px;
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-semibold);
-    cursor: pointer;
-    letter-spacing: 0.01em;
-    background: var(--accent-tint-bg);
-    color: var(--color-text-primary);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    transition:
-      background var(--dur-fast) var(--ease-standard),
-      box-shadow var(--dur-fast) var(--ease-standard),
-      transform 0.12s ease;
-
-    &:hover {
-      background: var(--accent-tint-bg-hover);
-      box-shadow: inset 0 0 0 1px var(--hairline-strong);
-    }
-
-    &:active {
-      transform: scale(0.97);
-    }
-  }
-
-
-  /* ── About ────────────────────────────────────────────────────────────
+    /* ── About ────────────────────────────────────────────────────────────
      The build's identity first, then the ways out. */
-  .sl-sp-about {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .sl-sp-about-hero {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-6);
-    border-radius: var(--radius-md);
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-  }
-
-  .sl-sp-about-wordmark {
-    color: var(--color-text-primary);
-    font-size: 2.25rem !important;
-    font-weight: var(--w-bold);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  .sl-sp-about-status-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 24px;
-    font-size: var(--text-body-size) !important;
-  }
-
-  .sl-sp-about-version {
-    color: var(--color-text-primary);
-    font-weight: var(--w-medium);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sl-sp-about-sep {
-    color: var(--color-text-quaternary);
-  }
-
-  .sl-sp-about-status {
-    font-weight: var(--w-semibold);
-  }
-
-  .sl-sp-about-status--latest {
-    color: var(--color-status-success);
-  }
-
-  .sl-sp-about-status--outdated {
-    color: var(--color-status-warning);
-  }
-
-  .sl-sp-about-update {
-    border: none;
-    border-radius: var(--radius-pill);
-    padding: 3px 12px;
-    cursor: pointer;
-    background: rgba(255, 195, 120, 0.16);
-    color: var(--color-status-warning);
-    box-shadow: inset 0 0 0 1px rgba(255, 195, 120, 0.35);
-    font-size: var(--text-caption-size) !important;
-    font-weight: var(--w-semibold);
-    transition:
-      background var(--dur-fast) var(--ease-standard),
-      box-shadow var(--dur-fast) var(--ease-standard),
-      transform 0.12s var(--ease-out);
-
-    &:hover {
-      background: rgba(255, 195, 120, 0.26);
-      box-shadow: inset 0 0 0 1px rgba(255, 195, 120, 0.55);
+    .sl-sp-about {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
     }
 
-    &:active {
-      transform: scale(0.96);
-    }
-  }
-
-  .sl-sp-about-build {
-    color: var(--color-text-tertiary);
-    font-size: var(--text-caption-size) !important;
-  }
-
-  .sl-sp-about-build-value {
-    color: var(--color-text-secondary);
-    font-weight: var(--w-medium);
-  }
-
-  .sl-sp-about-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  /* Neutral by default; a platform sets --brand and takes over the tint,
-     the hairline and the label colour. */
-  .sl-sp-about-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: var(--tap-min);
-    padding: 0 var(--space-4);
-    border: none;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    background: var(--accent-tint-bg);
-    color: var(--color-text-primary);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    font-size: var(--text-body-size) !important;
-    font-weight: var(--w-semibold);
-    transition:
-      background var(--dur-fast) var(--ease-standard),
-      box-shadow var(--dur-fast) var(--ease-standard),
-      transform 0.12s var(--ease-out);
-
-    &:hover {
-      background: var(--accent-tint-bg-hover);
-      box-shadow: inset 0 0 0 1px var(--hairline-strong);
+    .sl-sp-about-hero {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-6);
+        border-radius: var(--radius-md);
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
     }
 
-    &:active {
-      transform: scale(0.97);
+    .sl-sp-about-wordmark {
+        color: var(--color-text-primary);
+        font-size: 2.25rem !important;
+        font-weight: var(--w-bold);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
     }
 
-    &.sl-sp-about-link--brand {
-      background: rgba(var(--brand), 0.14);
-      box-shadow: inset 0 0 0 1px rgba(var(--brand), 0.35);
-      color: rgb(var(--brand));
-
-      &:hover {
-        background: rgba(var(--brand), 0.24);
-        box-shadow: inset 0 0 0 1px rgba(var(--brand), 0.55);
-      }
+    .sl-sp-about-status-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 24px;
+        font-size: var(--text-body-size) !important;
     }
-  }
 
-  .sl-sp-about-arrow {
-    flex-shrink: 0;
-    opacity: 0.7;
-  }
-
-  /* Holds a row's control still without taking any room in its layout. */
-  .sl-sp-control-lock {
-    display: contents;
-  }
-
-  /* ── TTML Reviewer ────────────────────────────────────────────────────
-     The switch, then a plain read-out of what it sets. */
-  .sl-sp-reviewer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-
-    .sl-sp-intro {
-      margin-bottom: 0;
+    .sl-sp-about-version {
+        color: var(--color-text-primary);
+        font-weight: var(--w-medium);
+        font-variant-numeric: tabular-nums;
     }
-  }
 
-  .sl-sp-reviewer-list {
-    padding: 6px var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--color-text-secondary);
-    font-size: var(--text-caption-size) !important;
-  }
-
-  .sl-sp-reviewer-item {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: 5px 0;
-  }
-
-  .sl-sp-reviewer-value {
-    flex-shrink: 0;
-    color: var(--color-text-primary);
-    font-weight: var(--w-medium);
-  }
-
-  /* ── Got a Bug? ───────────────────────────────────────────────────────
-     The report as it will be pasted, then the way to Discord. */
-  .sl-sp-bug {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-
-    .sl-sp-intro {
-      margin-bottom: 0;
+    .sl-sp-about-sep {
+        color: var(--color-text-quaternary);
     }
-  }
 
-  .sl-sp-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: 12px var(--space-4);
-    border-radius: var(--radius-md);
-    background: rgba(255, 195, 120, 0.1);
-    box-shadow: inset 0 0 0 1px rgba(255, 195, 120, 0.3);
-    color: var(--color-text-primary);
-    font-size: var(--text-caption-size) !important;
-    line-height: 1.45;
+    .sl-sp-about-status {
+        font-weight: var(--w-semibold);
+    }
+
+    .sl-sp-about-status--latest {
+        color: var(--color-status-success);
+    }
+
+    .sl-sp-about-status--outdated {
+        color: var(--color-status-warning);
+    }
 
     .sl-sp-about-update {
-      flex-shrink: 0;
-    }
-  }
+        border: none;
+        border-radius: var(--radius-pill);
+        padding: 3px 12px;
+        cursor: pointer;
+        background: rgb(255, 195, 120, 0.16);
+        color: var(--color-status-warning);
+        box-shadow: inset 0 0 0 1px rgb(255, 195, 120, 0.35);
+        font-size: var(--text-caption-size) !important;
+        font-weight: var(--w-semibold);
+        transition:
+            background var(--dur-fast) var(--ease-standard),
+            box-shadow var(--dur-fast) var(--ease-standard),
+            transform 0.12s var(--ease-out);
 
-  .sl-sp-bug-preview {
-    margin: 0;
-    padding: 14px var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--accent-tint-bg);
-    box-shadow: inset 0 0 0 1px var(--hairline);
-    color: var(--color-text-secondary);
-    font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace !important;
-    font-size: 12px !important;
-    line-height: 1.6;
-    user-select: text;
-  }
+        &:hover {
+            background: rgb(255, 195, 120, 0.26);
+            box-shadow: inset 0 0 0 1px rgb(255, 195, 120, 0.55);
+        }
 
-  /* A long value wraps under itself, not under its label (labels are 15 characters). */
-  .sl-sp-bug-line {
-    padding-left: 15ch;
-    text-indent: -15ch;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  /* The privacy promise and the invite, right under the buttons where the choice is made. */
-  .sl-sp-bug-fineprint {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: calc(var(--space-2) * -1) 0 0 4px;
-    color: var(--color-text-tertiary);
-    font-size: var(--text-caption-size) !important;
-
-    p {
-      margin: 0;
-    }
-  }
-
-  .sl-sp-bug-faces {
-    display: inline-grid;
-  }
-
-  .sl-sp-bug-face {
-    grid-area: 1 / 1;
-    text-align: center;
-
-    &[data-shown="false"] {
-      visibility: hidden;
-    }
-  }
-
-  .sl-sp-bug-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  /* The way forward, in the panel's own primary colours. */
-  .sl-sp-about-link.sl-sp-bug-primary {
-    background: var(--sl-sp-cta, var(--color-text-primary));
-    color: var(--sl-sp-cta-ink, #1a1a1a);
-    box-shadow: none;
-
-    &:hover {
-      background: var(--sl-sp-cta, var(--color-text-primary));
-      box-shadow: none;
-      filter: brightness(1.06);
-    }
-  }
-
-  .sl-sp-bug-join-link {
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-weight: var(--w-semibold);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color var(--dur-fast) ease;
-
-    &:hover {
-      color: var(--color-text-primary);
-    }
-  }
-
-  /* Smaller windows: a narrower sidebar and pane gutters, same structure. */
-  @media (max-width: 900px) {
-    .sl-sp {
-      grid-template-columns: 184px minmax(0, 1fr);
+        &:active {
+            transform: scale(0.96);
+        }
     }
 
-    .sl-sp-pane-header {
-      padding-left: 22px;
+    .sl-sp-about-build {
+        color: var(--color-text-tertiary);
+        font-size: var(--text-caption-size) !important;
     }
 
-    .sl-sp-pane-scroll {
-      padding-left: 22px;
-      padding-right: 22px;
+    .sl-sp-about-build-value {
+        color: var(--color-text-secondary);
+        font-weight: var(--w-medium);
     }
-  }
+
+    .sl-sp-about-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    /* Neutral by default; a platform sets --brand and takes over the tint,
+     the hairline and the label colour. */
+    .sl-sp-about-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: var(--tap-min);
+        padding: 0 var(--space-4);
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        background: var(--accent-tint-bg);
+        color: var(--color-text-primary);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        font-size: var(--text-body-size) !important;
+        font-weight: var(--w-semibold);
+        transition:
+            background var(--dur-fast) var(--ease-standard),
+            box-shadow var(--dur-fast) var(--ease-standard),
+            transform 0.12s var(--ease-out);
+
+        &:hover {
+            background: var(--accent-tint-bg-hover);
+            box-shadow: inset 0 0 0 1px var(--hairline-strong);
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+
+        &.sl-sp-about-link--brand {
+            background: rgb(var(--brand), 0.14);
+            box-shadow: inset 0 0 0 1px rgb(var(--brand), 0.35);
+            color: rgb(var(--brand));
+
+            &:hover {
+                background: rgb(var(--brand), 0.24);
+                box-shadow: inset 0 0 0 1px rgb(var(--brand), 0.55);
+            }
+        }
+    }
+
+    .sl-sp-about-arrow {
+        flex-shrink: 0;
+        opacity: 0.7;
+    }
+
+    /* Holds a row's control still without taking any room in its layout. */
+    .sl-sp-control-lock {
+        display: contents;
+    }
+
+    /* ── TTML Reviewer ────────────────────────────────────────────────────
+     The switch, then a plain read-out of what it sets. */
+    .sl-sp-reviewer {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+
+        .sl-sp-intro {
+            margin-bottom: 0;
+        }
+    }
+
+    .sl-sp-reviewer-list {
+        padding: 6px var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption-size) !important;
+    }
+
+    .sl-sp-reviewer-item {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: 5px 0;
+    }
+
+    .sl-sp-reviewer-value {
+        flex-shrink: 0;
+        color: var(--color-text-primary);
+        font-weight: var(--w-medium);
+    }
+
+    /* ── Got a Bug? ───────────────────────────────────────────────────────
+     The report as it will be pasted, then the way to Discord. */
+    .sl-sp-bug {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+
+        .sl-sp-intro {
+            margin-bottom: 0;
+        }
+    }
+
+    .sl-sp-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: 12px var(--space-4);
+        border-radius: var(--radius-md);
+        background: rgb(255, 195, 120, 0.1);
+        box-shadow: inset 0 0 0 1px rgb(255, 195, 120, 0.3);
+        color: var(--color-text-primary);
+        font-size: var(--text-caption-size) !important;
+        line-height: 1.45;
+
+        .sl-sp-about-update {
+            flex-shrink: 0;
+        }
+    }
+
+    .sl-sp-bug-preview {
+        margin: 0;
+        padding: 14px var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--accent-tint-bg);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+        color: var(--color-text-secondary);
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace !important;
+        font-size: 12px !important;
+        line-height: 1.6;
+        user-select: text;
+    }
+
+    /* A long value wraps under itself, not under its label (labels are 15 characters). */
+    .sl-sp-bug-line {
+        padding-left: 15ch;
+        text-indent: -15ch;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* The privacy promise and the invite, right under the buttons where the choice is made. */
+    .sl-sp-bug-fineprint {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: calc(var(--space-2) * -1) 0 0 4px;
+        color: var(--color-text-tertiary);
+        font-size: var(--text-caption-size) !important;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .sl-sp-bug-faces {
+        display: inline-grid;
+    }
+
+    .sl-sp-bug-face {
+        grid-area: 1 / 1;
+        text-align: center;
+
+        &[data-shown='false'] {
+            visibility: hidden;
+        }
+    }
+
+    .sl-sp-bug-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    /* The way forward, in the panel's own primary colours. */
+    .sl-sp-about-link.sl-sp-bug-primary {
+        background: var(--sl-sp-cta, var(--color-text-primary));
+        color: var(--sl-sp-cta-ink, #1a1a1a);
+        box-shadow: none;
+
+        &:hover {
+            background: var(--sl-sp-cta, var(--color-text-primary));
+            box-shadow: none;
+            filter: brightness(1.06);
+        }
+    }
+
+    .sl-sp-bug-join-link {
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+        color: var(--color-text-secondary);
+        font: inherit;
+        font-weight: var(--w-semibold);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        transition: color var(--dur-fast) ease;
+
+        &:hover {
+            color: var(--color-text-primary);
+        }
+    }
+
+    /* Smaller windows: a narrower sidebar and pane gutters, same structure. */
+    @media (max-width: 900px) {
+        .sl-sp {
+            grid-template-columns: 184px minmax(0, 1fr);
+        }
+
+        .sl-sp-pane-header {
+            padding-left: 22px;
+        }
+
+        .sl-sp-pane-scroll {
+            padding-left: 22px;
+            padding-right: 22px;
+        }
+    }
 }
 
 /* ── Settings modal skin ─────────────────────────────────────────────────
@@ -1986,91 +1985,96 @@ sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
      - ::after carries the ramp and the mark. Gradients and images can't
        transition, but ::after has no backdrop-filter, so it can simply fade. */
 sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel {
-  --sl-sp-field: oklch(0.3 0.095 297);
-  --sl-sp-field-deep: oklch(0.235 0.08 297);
-  --sl-sp-ink: oklch(0.87 0.08 297);
-  --sl-sp-ink-muted: oklch(0.775 0.058 297);
-  --sl-sp-cta: oklch(0.955 0.022 297);
-  --sl-sp-cta-ink: oklch(0.25 0.09 297);
+    --sl-sp-field: oklch(30% 0.095 297deg);
+    --sl-sp-field-deep: oklch(23.5% 0.08 297deg);
+    --sl-sp-ink: oklch(87% 0.08 297deg);
+    --sl-sp-ink-muted: oklch(77.5% 0.058 297deg);
+    --sl-sp-cta: oklch(95.5% 0.022 297deg);
+    --sl-sp-cta-ink: oklch(25% 0.09 297deg);
 
-  /* Re-pointing the shared tokens tints every row, control and the footer. */
-  --color-text-primary: var(--sl-sp-ink);
-  --color-text-secondary: var(--sl-sp-ink-muted);
-  --color-text-tertiary: color-mix(in oklab, var(--sl-sp-ink) 50%, transparent);
-  --color-text-quaternary: color-mix(in oklab, var(--sl-sp-ink) 26%, transparent);
-  --hairline: color-mix(in oklab, var(--sl-sp-ink) 12%, transparent);
-  --hairline-strong: color-mix(in oklab, var(--sl-sp-ink) 20%, transparent);
-  --accent-tint-bg: color-mix(in oklab, var(--sl-sp-ink) 8%, transparent);
-  --accent-tint-bg-hover: color-mix(in oklab, var(--sl-sp-ink) 14%, transparent);
-  --accent: var(--sl-sp-cta);
-  --accent-hover: #fff;
-  --accent-on-fill: var(--sl-sp-cta-ink);
+    /* Re-pointing the shared tokens tints every row, control and the footer. */
+    --color-text-primary: var(--sl-sp-ink);
+    --color-text-secondary: var(--sl-sp-ink-muted);
+    --color-text-tertiary: color-mix(in oklab, var(--sl-sp-ink) 50%, transparent);
+    --color-text-quaternary: color-mix(in oklab, var(--sl-sp-ink) 26%, transparent);
+    --hairline: color-mix(in oklab, var(--sl-sp-ink) 12%, transparent);
+    --hairline-strong: color-mix(in oklab, var(--sl-sp-ink) 20%, transparent);
+    --accent-tint-bg: color-mix(in oklab, var(--sl-sp-ink) 8%, transparent);
+    --accent-tint-bg-hover: color-mix(in oklab, var(--sl-sp-ink) 14%, transparent);
+    --accent: var(--sl-sp-cta);
+    --accent-hover: #fff;
+    --accent-on-fill: var(--sl-sp-cta-ink);
 }
 
 /* Same four shadows, in the same inset/outset order, as the closed state in
    default.css, so opening and closing interpolate instead of snapping. */
 sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel::before {
-  background-color: color-mix(in oklab, var(--sl-sp-field-deep) 14%, transparent);
-  -webkit-backdrop-filter: blur(40px) saturate(1.6);
-  backdrop-filter: blur(40px) saturate(1.6);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--sl-sp-ink) 24%, transparent),
-    inset 0 0 0 1px color-mix(in oklab, var(--sl-sp-ink) 16%, transparent),
-    0 24px 64px -12px rgba(0, 0, 0, 0.45),
-    0 8px 16px -4px rgba(0, 0, 0, 0.28);
+    background-color: color-mix(in oklab, var(--sl-sp-field-deep) 14%, transparent);
+    backdrop-filter: blur(40px) saturate(1.6);
+    backdrop-filter: blur(40px) saturate(1.6);
+    box-shadow:
+        inset 0 1px 0 color-mix(in oklab, var(--sl-sp-ink) 24%, transparent),
+        inset 0 0 0 1px color-mix(in oklab, var(--sl-sp-ink) 16%, transparent),
+        0 24px 64px -12px rgb(0, 0, 0, 0.45),
+        0 8px 16px -4px rgb(0, 0, 0, 0.28);
 }
 
 /* The mark's colour is --sl-sp-field's tint (oklch 0.435 0.105 297) in sRGB;
    a data URI can't read custom properties. */
 sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: var(--radius-lg);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='rgb(88,67,131)' fill-opacity='0.4' transform='rotate(-14 12 12)'%3E%3Cpath d='M18.9962 5.00357C18.5208 4.52802 17.9233 4.19298 17.2696 4.03541C16.6159 3.87784 15.9313 3.90387 15.2915 4.11061C14.6516 4.31735 14.0813 4.69678 13.6433 5.20705C13.2054 5.71733 12.9169 6.33862 12.8097 7.00242L16.9973 11.1897C17.6611 11.0825 18.2824 10.794 18.7927 10.3561C19.303 9.91824 19.6825 9.34793 19.8893 8.7081C20.096 8.06827 20.122 7.38377 19.9645 6.73009C19.8069 6.07641 19.4718 5.47894 18.9962 5.00357ZM15.2227 12.153L11.845 8.77431C10.4947 10.3119 9.14443 11.8495 7.79421 13.3871L4.34436 17.3139C4.06732 17.6308 3.92106 18.0412 3.93518 18.4618C3.94929 18.8825 4.12273 19.2821 4.42039 19.5798C4.71804 19.8774 5.11767 20.0508 5.53838 20.0649C5.9591 20.0791 6.36945 19.9328 6.68639 19.6558L10.6328 16.1894L15.224 12.1543L15.2227 12.153ZM10.8636 6.96374C10.9806 5.9186 11.3904 4.92775 12.0457 4.10518C12.701 3.28261 13.5752 2.66176 14.5678 2.31407C15.5604 1.96638 16.631 1.90598 17.6564 2.13981C18.6818 2.37365 19.6203 2.89222 20.364 3.63586C21.1077 4.3795 21.6263 5.31798 21.8602 6.34331C22.094 7.36865 22.0336 8.43917 21.6859 9.43169C21.3382 10.4242 20.7173 11.2984 19.8947 11.9537C19.0721 12.6089 18.0811 13.0187 17.0359 13.1357L11.9108 17.6402L7.96445 21.1079C7.27835 21.7096 6.38902 22.0279 5.47687 21.9981C4.56473 21.9683 3.69808 21.5926 3.05275 20.9473C2.40742 20.302 2.03174 19.4354 2.00192 18.5234C1.97211 17.6113 2.29039 16.722 2.8922 16.0359L6.34334 12.1092L10.8636 6.96374Z'/%3E%3Cpath d='M8.35932 0.380176C8.40765 0.249583 8.59235 0.249583 8.64068 0.380176L9.15129 1.76009C9.16648 1.80114 9.19886 1.83352 9.23991 1.84871L10.6198 2.35932C10.7504 2.40765 10.7504 2.59235 10.6198 2.64068L9.23991 3.15129C9.19886 3.16648 9.16648 3.19886 9.15129 3.23991L8.64068 4.61982C8.59235 4.75042 8.40765 4.75042 8.35932 4.61982L7.84871 3.23991C7.83352 3.19886 7.80114 3.16648 7.76009 3.15129L6.38018 2.64068C6.24958 2.59235 6.24958 2.40765 6.38018 2.35932L7.76009 1.84871C7.80114 1.83352 7.83352 1.80114 7.84871 1.76009L8.35932 0.380176Z'/%3E%3Cpath d='M19.8593 14.3802C19.9076 14.2496 20.0924 14.2496 20.1407 14.3802L21.0564 16.855C21.0716 16.896 21.104 16.9284 21.145 16.9436L23.6198 17.8593C23.7504 17.9076 23.7504 18.0924 23.6198 18.1407L21.145 19.0564C21.104 19.0716 21.0716 19.104 21.0564 19.145L20.1407 21.6198C20.0924 21.7504 19.9076 21.7504 19.8593 21.6198L18.9436 19.145C18.9284 19.104 18.896 19.0716 18.855 19.0564L16.3802 18.1407C16.2496 18.0924 16.2496 17.9076 16.3802 17.8593L18.855 16.9436C18.896 16.9284 18.9284 16.896 18.9436 16.855L19.8593 14.3802Z'/%3E%3Cpath d='M13.3593 18.3802C13.4076 18.2496 13.5924 18.2496 13.6407 18.3802L14.1513 19.7601C14.1665 19.8011 14.1989 19.8335 14.2399 19.8487L15.6198 20.3593C15.7504 20.4076 15.7504 20.5924 15.6198 20.6407L14.2399 21.1513C14.1989 21.1665 14.1665 21.1989 14.1513 21.2399L13.6407 22.6198C13.5924 22.7504 13.4076 22.7504 13.3593 22.6198L12.8487 21.2399C12.8335 21.1989 12.8011 21.1665 12.7601 21.1513L11.3802 20.6407C11.2496 20.5924 11.2496 20.4076 11.3802 20.3593L12.7601 19.8487C12.8011 19.8335 12.8335 19.8011 12.8487 19.7601L13.3593 18.3802Z'/%3E%3Cpath d='M3.85932 3.38018C3.90765 3.24958 4.09235 3.24958 4.14068 3.38018L5.05643 5.85495C5.07162 5.89601 5.10399 5.92838 5.14505 5.94357L7.61982 6.85932C7.75042 6.90765 7.75042 7.09235 7.61982 7.14068L5.14505 8.05643C5.10399 8.07162 5.07162 8.10399 5.05643 8.14505L4.14068 10.6198C4.09235 10.7504 3.90765 10.7504 3.85932 10.6198L2.94357 8.14505C2.92838 8.10399 2.89601 8.07162 2.85495 8.05643L0.380176 7.14068C0.249583 7.09235 0.249583 6.90765 0.380176 6.85932L2.85495 5.94357C2.89601 5.92838 2.92838 5.89601 2.94357 5.85495L3.85932 3.38018Z'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(
-      165deg,
-      color-mix(in oklab, var(--sl-sp-field) 26%, transparent) 0%,
-      color-mix(in oklab, var(--sl-sp-field-deep) 40%, transparent) 100%
-    );
-  background-repeat: no-repeat;
-  background-size: 420px auto, 100% 100%;
-  background-position: right -190px top -205px, 0 0;
-  pointer-events: none;
-  transition:
-    opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1),
-    transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: var(--radius-lg);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='rgb(88,67,131)' fill-opacity='0.4' transform='rotate(-14 12 12)'%3E%3Cpath d='M18.9962 5.00357C18.5208 4.52802 17.9233 4.19298 17.2696 4.03541C16.6159 3.87784 15.9313 3.90387 15.2915 4.11061C14.6516 4.31735 14.0813 4.69678 13.6433 5.20705C13.2054 5.71733 12.9169 6.33862 12.8097 7.00242L16.9973 11.1897C17.6611 11.0825 18.2824 10.794 18.7927 10.3561C19.303 9.91824 19.6825 9.34793 19.8893 8.7081C20.096 8.06827 20.122 7.38377 19.9645 6.73009C19.8069 6.07641 19.4718 5.47894 18.9962 5.00357ZM15.2227 12.153L11.845 8.77431C10.4947 10.3119 9.14443 11.8495 7.79421 13.3871L4.34436 17.3139C4.06732 17.6308 3.92106 18.0412 3.93518 18.4618C3.94929 18.8825 4.12273 19.2821 4.42039 19.5798C4.71804 19.8774 5.11767 20.0508 5.53838 20.0649C5.9591 20.0791 6.36945 19.9328 6.68639 19.6558L10.6328 16.1894L15.224 12.1543L15.2227 12.153ZM10.8636 6.96374C10.9806 5.9186 11.3904 4.92775 12.0457 4.10518C12.701 3.28261 13.5752 2.66176 14.5678 2.31407C15.5604 1.96638 16.631 1.90598 17.6564 2.13981C18.6818 2.37365 19.6203 2.89222 20.364 3.63586C21.1077 4.3795 21.6263 5.31798 21.8602 6.34331C22.094 7.36865 22.0336 8.43917 21.6859 9.43169C21.3382 10.4242 20.7173 11.2984 19.8947 11.9537C19.0721 12.6089 18.0811 13.0187 17.0359 13.1357L11.9108 17.6402L7.96445 21.1079C7.27835 21.7096 6.38902 22.0279 5.47687 21.9981C4.56473 21.9683 3.69808 21.5926 3.05275 20.9473C2.40742 20.302 2.03174 19.4354 2.00192 18.5234C1.97211 17.6113 2.29039 16.722 2.8922 16.0359L6.34334 12.1092L10.8636 6.96374Z'/%3E%3Cpath d='M8.35932 0.380176C8.40765 0.249583 8.59235 0.249583 8.64068 0.380176L9.15129 1.76009C9.16648 1.80114 9.19886 1.83352 9.23991 1.84871L10.6198 2.35932C10.7504 2.40765 10.7504 2.59235 10.6198 2.64068L9.23991 3.15129C9.19886 3.16648 9.16648 3.19886 9.15129 3.23991L8.64068 4.61982C8.59235 4.75042 8.40765 4.75042 8.35932 4.61982L7.84871 3.23991C7.83352 3.19886 7.80114 3.16648 7.76009 3.15129L6.38018 2.64068C6.24958 2.59235 6.24958 2.40765 6.38018 2.35932L7.76009 1.84871C7.80114 1.83352 7.83352 1.80114 7.84871 1.76009L8.35932 0.380176Z'/%3E%3Cpath d='M19.8593 14.3802C19.9076 14.2496 20.0924 14.2496 20.1407 14.3802L21.0564 16.855C21.0716 16.896 21.104 16.9284 21.145 16.9436L23.6198 17.8593C23.7504 17.9076 23.7504 18.0924 23.6198 18.1407L21.145 19.0564C21.104 19.0716 21.0716 19.104 21.0564 19.145L20.1407 21.6198C20.0924 21.7504 19.9076 21.7504 19.8593 21.6198L18.9436 19.145C18.9284 19.104 18.896 19.0716 18.855 19.0564L16.3802 18.1407C16.2496 18.0924 16.2496 17.9076 16.3802 17.8593L18.855 16.9436C18.896 16.9284 18.9284 16.896 18.9436 16.855L19.8593 14.3802Z'/%3E%3Cpath d='M13.3593 18.3802C13.4076 18.2496 13.5924 18.2496 13.6407 18.3802L14.1513 19.7601C14.1665 19.8011 14.1989 19.8335 14.2399 19.8487L15.6198 20.3593C15.7504 20.4076 15.7504 20.5924 15.6198 20.6407L14.2399 21.1513C14.1989 21.1665 14.1665 21.1989 14.1513 21.2399L13.6407 22.6198C13.5924 22.7504 13.4076 22.7504 13.3593 22.6198L12.8487 21.2399C12.8335 21.1989 12.8011 21.1665 12.7601 21.1513L11.3802 20.6407C11.2496 20.5924 11.2496 20.4076 11.3802 20.3593L12.7601 19.8487C12.8011 19.8335 12.8335 19.8011 12.8487 19.7601L13.3593 18.3802Z'/%3E%3Cpath d='M3.85932 3.38018C3.90765 3.24958 4.09235 3.24958 4.14068 3.38018L5.05643 5.85495C5.07162 5.89601 5.10399 5.92838 5.14505 5.94357L7.61982 6.85932C7.75042 6.90765 7.75042 7.09235 7.61982 7.14068L5.14505 8.05643C5.10399 8.07162 5.07162 8.10399 5.05643 8.14505L4.14068 10.6198C4.09235 10.7504 3.90765 10.7504 3.85932 10.6198L2.94357 8.14505C2.92838 8.10399 2.89601 8.07162 2.85495 8.05643L0.380176 7.14068C0.249583 7.09235 0.249583 6.90765 0.380176 6.85932L2.85495 5.94357C2.89601 5.92838 2.92838 5.89601 2.94357 5.85495L3.85932 3.38018Z'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(
+            165deg,
+            color-mix(in oklab, var(--sl-sp-field) 26%, transparent) 0%,
+            color-mix(in oklab, var(--sl-sp-field-deep) 40%, transparent) 100%
+        );
+    background-repeat: no-repeat;
+    background-size:
+        420px auto,
+        100% 100%;
+    background-position:
+        right -190px top -205px,
+        0 0;
+    pointer-events: none;
+    transition:
+        opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1),
+        transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated:not(.Active) .sl-modal.slmodal-settingsPanel::after {
-  opacity: 0;
-  transform: scale(0.96);
+    opacity: 0;
+    transform: scale(0.96);
 }
 
 /* The popups' brand line, over the sidebar's title. */
 sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel .sl-sp-brand {
-  /* Icon colour is --sl-sp-ink-muted in sRGB. */
-  .sl-sp-brand-line {
-    display: block;
-    margin-bottom: 10px;
-    padding-left: 24px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='rgb(185,175,215)'%3E%3Cpath d='M18.9962 5.00357C18.5208 4.52802 17.9233 4.19298 17.2696 4.03541C16.6159 3.87784 15.9313 3.90387 15.2915 4.11061C14.6516 4.31735 14.0813 4.69678 13.6433 5.20705C13.2054 5.71733 12.9169 6.33862 12.8097 7.00242L16.9973 11.1897C17.6611 11.0825 18.2824 10.794 18.7927 10.3561C19.303 9.91824 19.6825 9.34793 19.8893 8.7081C20.096 8.06827 20.122 7.38377 19.9645 6.73009C19.8069 6.07641 19.4718 5.47894 18.9962 5.00357ZM15.2227 12.153L11.845 8.77431C10.4947 10.3119 9.14443 11.8495 7.79421 13.3871L4.34436 17.3139C4.06732 17.6308 3.92106 18.0412 3.93518 18.4618C3.94929 18.8825 4.12273 19.2821 4.42039 19.5798C4.71804 19.8774 5.11767 20.0508 5.53838 20.0649C5.9591 20.0791 6.36945 19.9328 6.68639 19.6558L10.6328 16.1894L15.224 12.1543L15.2227 12.153ZM10.8636 6.96374C10.9806 5.9186 11.3904 4.92775 12.0457 4.10518C12.701 3.28261 13.5752 2.66176 14.5678 2.31407C15.5604 1.96638 16.631 1.90598 17.6564 2.13981C18.6818 2.37365 19.6203 2.89222 20.364 3.63586C21.1077 4.3795 21.6263 5.31798 21.8602 6.34331C22.094 7.36865 22.0336 8.43917 21.6859 9.43169C21.3382 10.4242 20.7173 11.2984 19.8947 11.9537C19.0721 12.6089 18.0811 13.0187 17.0359 13.1357L11.9108 17.6402L7.96445 21.1079C7.27835 21.7096 6.38902 22.0279 5.47687 21.9981C4.56473 21.9683 3.69808 21.5926 3.05275 20.9473C2.40742 20.302 2.03174 19.4354 2.00192 18.5234C1.97211 17.6113 2.29039 16.722 2.8922 16.0359L6.34334 12.1092L10.8636 6.96374Z'/%3E%3Cpath d='M8.35932 0.380176C8.40765 0.249583 8.59235 0.249583 8.64068 0.380176L9.15129 1.76009C9.16648 1.80114 9.19886 1.83352 9.23991 1.84871L10.6198 2.35932C10.7504 2.40765 10.7504 2.59235 10.6198 2.64068L9.23991 3.15129C9.19886 3.16648 9.16648 3.19886 9.15129 3.23991L8.64068 4.61982C8.59235 4.75042 8.40765 4.75042 8.35932 4.61982L7.84871 3.23991C7.83352 3.19886 7.80114 3.16648 7.76009 3.15129L6.38018 2.64068C6.24958 2.59235 6.24958 2.40765 6.38018 2.35932L7.76009 1.84871C7.80114 1.83352 7.83352 1.80114 7.84871 1.76009L8.35932 0.380176Z'/%3E%3Cpath d='M19.8593 14.3802C19.9076 14.2496 20.0924 14.2496 20.1407 14.3802L21.0564 16.855C21.0716 16.896 21.104 16.9284 21.145 16.9436L23.6198 17.8593C23.7504 17.9076 23.7504 18.0924 23.6198 18.1407L21.145 19.0564C21.104 19.0716 21.0716 19.104 21.0564 19.145L20.1407 21.6198C20.0924 21.7504 19.9076 21.7504 19.8593 21.6198L18.9436 19.145C18.9284 19.104 18.896 19.0716 18.855 19.0564L16.3802 18.1407C16.2496 18.0924 16.2496 17.9076 16.3802 17.8593L18.855 16.9436C18.896 16.9284 18.9284 16.896 18.9436 16.855L19.8593 14.3802Z'/%3E%3Cpath d='M13.3593 18.3802C13.4076 18.2496 13.5924 18.2496 13.6407 18.3802L14.1513 19.7601C14.1665 19.8011 14.1989 19.8335 14.2399 19.8487L15.6198 20.3593C15.7504 20.4076 15.7504 20.5924 15.6198 20.6407L14.2399 21.1513C14.1989 21.1665 14.1665 21.1989 14.1513 21.2399L13.6407 22.6198C13.5924 22.7504 13.4076 22.7504 13.3593 22.6198L12.8487 21.2399C12.8335 21.1989 12.8011 21.1665 12.7601 21.1513L11.3802 20.6407C11.2496 20.5924 11.2496 20.4076 11.3802 20.3593L12.7601 19.8487C12.8011 19.8335 12.8335 19.8011 12.8487 19.7601L13.3593 18.3802Z'/%3E%3Cpath d='M3.85932 3.38018C3.90765 3.24958 4.09235 3.24958 4.14068 3.38018L5.05643 5.85495C5.07162 5.89601 5.10399 5.92838 5.14505 5.94357L7.61982 6.85932C7.75042 6.90765 7.75042 7.09235 7.61982 7.14068L5.14505 8.05643C5.10399 8.07162 5.07162 8.10399 5.05643 8.14505L4.14068 10.6198C4.09235 10.7504 3.90765 10.7504 3.85932 10.6198L2.94357 8.14505C2.92838 8.10399 2.89601 8.07162 2.85495 8.05643L0.380176 7.14068C0.249583 7.09235 0.249583 6.90765 0.380176 6.85932L2.85495 5.94357C2.89601 5.92838 2.92838 5.89601 2.94357 5.85495L3.85932 3.38018Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat left center / 16px 16px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 16px;
-    letter-spacing: normal;
-    color: var(--sl-sp-ink-muted);
-  }
+    /* Icon colour is --sl-sp-ink-muted in sRGB. */
+    .sl-sp-brand-line {
+        display: block;
+        margin-bottom: 10px;
+        padding-left: 24px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='rgb(185,175,215)'%3E%3Cpath d='M18.9962 5.00357C18.5208 4.52802 17.9233 4.19298 17.2696 4.03541C16.6159 3.87784 15.9313 3.90387 15.2915 4.11061C14.6516 4.31735 14.0813 4.69678 13.6433 5.20705C13.2054 5.71733 12.9169 6.33862 12.8097 7.00242L16.9973 11.1897C17.6611 11.0825 18.2824 10.794 18.7927 10.3561C19.303 9.91824 19.6825 9.34793 19.8893 8.7081C20.096 8.06827 20.122 7.38377 19.9645 6.73009C19.8069 6.07641 19.4718 5.47894 18.9962 5.00357ZM15.2227 12.153L11.845 8.77431C10.4947 10.3119 9.14443 11.8495 7.79421 13.3871L4.34436 17.3139C4.06732 17.6308 3.92106 18.0412 3.93518 18.4618C3.94929 18.8825 4.12273 19.2821 4.42039 19.5798C4.71804 19.8774 5.11767 20.0508 5.53838 20.0649C5.9591 20.0791 6.36945 19.9328 6.68639 19.6558L10.6328 16.1894L15.224 12.1543L15.2227 12.153ZM10.8636 6.96374C10.9806 5.9186 11.3904 4.92775 12.0457 4.10518C12.701 3.28261 13.5752 2.66176 14.5678 2.31407C15.5604 1.96638 16.631 1.90598 17.6564 2.13981C18.6818 2.37365 19.6203 2.89222 20.364 3.63586C21.1077 4.3795 21.6263 5.31798 21.8602 6.34331C22.094 7.36865 22.0336 8.43917 21.6859 9.43169C21.3382 10.4242 20.7173 11.2984 19.8947 11.9537C19.0721 12.6089 18.0811 13.0187 17.0359 13.1357L11.9108 17.6402L7.96445 21.1079C7.27835 21.7096 6.38902 22.0279 5.47687 21.9981C4.56473 21.9683 3.69808 21.5926 3.05275 20.9473C2.40742 20.302 2.03174 19.4354 2.00192 18.5234C1.97211 17.6113 2.29039 16.722 2.8922 16.0359L6.34334 12.1092L10.8636 6.96374Z'/%3E%3Cpath d='M8.35932 0.380176C8.40765 0.249583 8.59235 0.249583 8.64068 0.380176L9.15129 1.76009C9.16648 1.80114 9.19886 1.83352 9.23991 1.84871L10.6198 2.35932C10.7504 2.40765 10.7504 2.59235 10.6198 2.64068L9.23991 3.15129C9.19886 3.16648 9.16648 3.19886 9.15129 3.23991L8.64068 4.61982C8.59235 4.75042 8.40765 4.75042 8.35932 4.61982L7.84871 3.23991C7.83352 3.19886 7.80114 3.16648 7.76009 3.15129L6.38018 2.64068C6.24958 2.59235 6.24958 2.40765 6.38018 2.35932L7.76009 1.84871C7.80114 1.83352 7.83352 1.80114 7.84871 1.76009L8.35932 0.380176Z'/%3E%3Cpath d='M19.8593 14.3802C19.9076 14.2496 20.0924 14.2496 20.1407 14.3802L21.0564 16.855C21.0716 16.896 21.104 16.9284 21.145 16.9436L23.6198 17.8593C23.7504 17.9076 23.7504 18.0924 23.6198 18.1407L21.145 19.0564C21.104 19.0716 21.0716 19.104 21.0564 19.145L20.1407 21.6198C20.0924 21.7504 19.9076 21.7504 19.8593 21.6198L18.9436 19.145C18.9284 19.104 18.896 19.0716 18.855 19.0564L16.3802 18.1407C16.2496 18.0924 16.2496 17.9076 16.3802 17.8593L18.855 16.9436C18.896 16.9284 18.9284 16.896 18.9436 16.855L19.8593 14.3802Z'/%3E%3Cpath d='M13.3593 18.3802C13.4076 18.2496 13.5924 18.2496 13.6407 18.3802L14.1513 19.7601C14.1665 19.8011 14.1989 19.8335 14.2399 19.8487L15.6198 20.3593C15.7504 20.4076 15.7504 20.5924 15.6198 20.6407L14.2399 21.1513C14.1989 21.1665 14.1665 21.1989 14.1513 21.2399L13.6407 22.6198C13.5924 22.7504 13.4076 22.7504 13.3593 22.6198L12.8487 21.2399C12.8335 21.1989 12.8011 21.1665 12.7601 21.1513L11.3802 20.6407C11.2496 20.5924 11.2496 20.4076 11.3802 20.3593L12.7601 19.8487C12.8011 19.8335 12.8335 19.8011 12.8487 19.7601L13.3593 18.3802Z'/%3E%3Cpath d='M3.85932 3.38018C3.90765 3.24958 4.09235 3.24958 4.14068 3.38018L5.05643 5.85495C5.07162 5.89601 5.10399 5.92838 5.14505 5.94357L7.61982 6.85932C7.75042 6.90765 7.75042 7.09235 7.61982 7.14068L5.14505 8.05643C5.10399 8.07162 5.07162 8.10399 5.05643 8.14505L4.14068 10.6198C4.09235 10.7504 3.90765 10.7504 3.85932 10.6198L2.94357 8.14505C2.92838 8.10399 2.89601 8.07162 2.85495 8.05643L0.380176 7.14068C0.249583 7.09235 0.249583 6.90765 0.380176 6.85932L2.85495 5.94357C2.89601 5.92838 2.92838 5.89601 2.94357 5.85495L3.85932 3.38018Z'/%3E%3C/g%3E%3C/svg%3E")
+            no-repeat left center / 16px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 16px;
+        letter-spacing: normal;
+        color: var(--sl-sp-ink-muted);
+    }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel::after {
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='rgb(88,67,131)' fill-opacity='0.55' transform='rotate(-14 12 12)'%3E%3Cpath d='M18.9962 5.00357C18.5208 4.52802 17.9233 4.19298 17.2696 4.03541C16.6159 3.87784 15.9313 3.90387 15.2915 4.11061C14.6516 4.31735 14.0813 4.69678 13.6433 5.20705C13.2054 5.71733 12.9169 6.33862 12.8097 7.00242L16.9973 11.1897C17.6611 11.0825 18.2824 10.794 18.7927 10.3561C19.303 9.91824 19.6825 9.34793 19.8893 8.7081C20.096 8.06827 20.122 7.38377 19.9645 6.73009C19.8069 6.07641 19.4718 5.47894 18.9962 5.00357ZM15.2227 12.153L11.845 8.77431C10.4947 10.3119 9.14443 11.8495 7.79421 13.3871L4.34436 17.3139C4.06732 17.6308 3.92106 18.0412 3.93518 18.4618C3.94929 18.8825 4.12273 19.2821 4.42039 19.5798C4.71804 19.8774 5.11767 20.0508 5.53838 20.0649C5.9591 20.0791 6.36945 19.9328 6.68639 19.6558L10.6328 16.1894L15.224 12.1543L15.2227 12.153ZM10.8636 6.96374C10.9806 5.9186 11.3904 4.92775 12.0457 4.10518C12.701 3.28261 13.5752 2.66176 14.5678 2.31407C15.5604 1.96638 16.631 1.90598 17.6564 2.13981C18.6818 2.37365 19.6203 2.89222 20.364 3.63586C21.1077 4.3795 21.6263 5.31798 21.8602 6.34331C22.094 7.36865 22.0336 8.43917 21.6859 9.43169C21.3382 10.4242 20.7173 11.2984 19.8947 11.9537C19.0721 12.6089 18.0811 13.0187 17.0359 13.1357L11.9108 17.6402L7.96445 21.1079C7.27835 21.7096 6.38902 22.0279 5.47687 21.9981C4.56473 21.9683 3.69808 21.5926 3.05275 20.9473C2.40742 20.302 2.03174 19.4354 2.00192 18.5234C1.97211 17.6113 2.29039 16.722 2.8922 16.0359L6.34334 12.1092L10.8636 6.96374Z'/%3E%3Cpath d='M8.35932 0.380176C8.40765 0.249583 8.59235 0.249583 8.64068 0.380176L9.15129 1.76009C9.16648 1.80114 9.19886 1.83352 9.23991 1.84871L10.6198 2.35932C10.7504 2.40765 10.7504 2.59235 10.6198 2.64068L9.23991 3.15129C9.19886 3.16648 9.16648 3.19886 9.15129 3.23991L8.64068 4.61982C8.59235 4.75042 8.40765 4.75042 8.35932 4.61982L7.84871 3.23991C7.83352 3.19886 7.80114 3.16648 7.76009 3.15129L6.38018 2.64068C6.24958 2.59235 6.24958 2.40765 6.38018 2.35932L7.76009 1.84871C7.80114 1.83352 7.83352 1.80114 7.84871 1.76009L8.35932 0.380176Z'/%3E%3Cpath d='M19.8593 14.3802C19.9076 14.2496 20.0924 14.2496 20.1407 14.3802L21.0564 16.855C21.0716 16.896 21.104 16.9284 21.145 16.9436L23.6198 17.8593C23.7504 17.9076 23.7504 18.0924 23.6198 18.1407L21.145 19.0564C21.104 19.0716 21.0716 19.104 21.0564 19.145L20.1407 21.6198C20.0924 21.7504 19.9076 21.7504 19.8593 21.6198L18.9436 19.145C18.9284 19.104 18.896 19.0716 18.855 19.0564L16.3802 18.1407C16.2496 18.0924 16.2496 17.9076 16.3802 17.8593L18.855 16.9436C18.896 16.9284 18.9284 16.896 18.9436 16.855L19.8593 14.3802Z'/%3E%3Cpath d='M13.3593 18.3802C13.4076 18.2496 13.5924 18.2496 13.6407 18.3802L14.1513 19.7601C14.1665 19.8011 14.1989 19.8335 14.2399 19.8487L15.6198 20.3593C15.7504 20.4076 15.7504 20.5924 15.6198 20.6407L14.2399 21.1513C14.1989 21.1665 14.1665 21.1989 14.1513 21.2399L13.6407 22.6198C13.5924 22.7504 13.4076 22.7504 13.3593 22.6198L12.8487 21.2399C12.8335 21.1989 12.8011 21.1665 12.7601 21.1513L11.3802 20.6407C11.2496 20.5924 11.2496 20.4076 11.3802 20.3593L12.7601 19.8487C12.8011 19.8335 12.8335 19.8011 12.8487 19.7601L13.3593 18.3802Z'/%3E%3Cpath d='M3.85932 3.38018C3.90765 3.24958 4.09235 3.24958 4.14068 3.38018L5.05643 5.85495C5.07162 5.89601 5.10399 5.92838 5.14505 5.94357L7.61982 6.85932C7.75042 6.90765 7.75042 7.09235 7.61982 7.14068L5.14505 8.05643C5.10399 8.07162 5.07162 8.10399 5.05643 8.14505L4.14068 10.6198C4.09235 10.7504 3.90765 10.7504 3.85932 10.6198L2.94357 8.14505C2.92838 8.10399 2.89601 8.07162 2.85495 8.05643L0.380176 7.14068C0.249583 7.09235 0.249583 6.90765 0.380176 6.85932L2.85495 5.94357C2.89601 5.92838 2.92838 5.89601 2.94357 5.85495L3.85932 3.38018Z'/%3E%3C/g%3E%3C/svg%3E"),
-      linear-gradient(165deg, var(--sl-sp-field) 0%, var(--sl-sp-field-deep) 100%);
-  }
+    sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel::after {
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='rgb(88,67,131)' fill-opacity='0.55' transform='rotate(-14 12 12)'%3E%3Cpath d='M18.9962 5.00357C18.5208 4.52802 17.9233 4.19298 17.2696 4.03541C16.6159 3.87784 15.9313 3.90387 15.2915 4.11061C14.6516 4.31735 14.0813 4.69678 13.6433 5.20705C13.2054 5.71733 12.9169 6.33862 12.8097 7.00242L16.9973 11.1897C17.6611 11.0825 18.2824 10.794 18.7927 10.3561C19.303 9.91824 19.6825 9.34793 19.8893 8.7081C20.096 8.06827 20.122 7.38377 19.9645 6.73009C19.8069 6.07641 19.4718 5.47894 18.9962 5.00357ZM15.2227 12.153L11.845 8.77431C10.4947 10.3119 9.14443 11.8495 7.79421 13.3871L4.34436 17.3139C4.06732 17.6308 3.92106 18.0412 3.93518 18.4618C3.94929 18.8825 4.12273 19.2821 4.42039 19.5798C4.71804 19.8774 5.11767 20.0508 5.53838 20.0649C5.9591 20.0791 6.36945 19.9328 6.68639 19.6558L10.6328 16.1894L15.224 12.1543L15.2227 12.153ZM10.8636 6.96374C10.9806 5.9186 11.3904 4.92775 12.0457 4.10518C12.701 3.28261 13.5752 2.66176 14.5678 2.31407C15.5604 1.96638 16.631 1.90598 17.6564 2.13981C18.6818 2.37365 19.6203 2.89222 20.364 3.63586C21.1077 4.3795 21.6263 5.31798 21.8602 6.34331C22.094 7.36865 22.0336 8.43917 21.6859 9.43169C21.3382 10.4242 20.7173 11.2984 19.8947 11.9537C19.0721 12.6089 18.0811 13.0187 17.0359 13.1357L11.9108 17.6402L7.96445 21.1079C7.27835 21.7096 6.38902 22.0279 5.47687 21.9981C4.56473 21.9683 3.69808 21.5926 3.05275 20.9473C2.40742 20.302 2.03174 19.4354 2.00192 18.5234C1.97211 17.6113 2.29039 16.722 2.8922 16.0359L6.34334 12.1092L10.8636 6.96374Z'/%3E%3Cpath d='M8.35932 0.380176C8.40765 0.249583 8.59235 0.249583 8.64068 0.380176L9.15129 1.76009C9.16648 1.80114 9.19886 1.83352 9.23991 1.84871L10.6198 2.35932C10.7504 2.40765 10.7504 2.59235 10.6198 2.64068L9.23991 3.15129C9.19886 3.16648 9.16648 3.19886 9.15129 3.23991L8.64068 4.61982C8.59235 4.75042 8.40765 4.75042 8.35932 4.61982L7.84871 3.23991C7.83352 3.19886 7.80114 3.16648 7.76009 3.15129L6.38018 2.64068C6.24958 2.59235 6.24958 2.40765 6.38018 2.35932L7.76009 1.84871C7.80114 1.83352 7.83352 1.80114 7.84871 1.76009L8.35932 0.380176Z'/%3E%3Cpath d='M19.8593 14.3802C19.9076 14.2496 20.0924 14.2496 20.1407 14.3802L21.0564 16.855C21.0716 16.896 21.104 16.9284 21.145 16.9436L23.6198 17.8593C23.7504 17.9076 23.7504 18.0924 23.6198 18.1407L21.145 19.0564C21.104 19.0716 21.0716 19.104 21.0564 19.145L20.1407 21.6198C20.0924 21.7504 19.9076 21.7504 19.8593 21.6198L18.9436 19.145C18.9284 19.104 18.896 19.0716 18.855 19.0564L16.3802 18.1407C16.2496 18.0924 16.2496 17.9076 16.3802 17.8593L18.855 16.9436C18.896 16.9284 18.9284 16.896 18.9436 16.855L19.8593 14.3802Z'/%3E%3Cpath d='M13.3593 18.3802C13.4076 18.2496 13.5924 18.2496 13.6407 18.3802L14.1513 19.7601C14.1665 19.8011 14.1989 19.8335 14.2399 19.8487L15.6198 20.3593C15.7504 20.4076 15.7504 20.5924 15.6198 20.6407L14.2399 21.1513C14.1989 21.1665 14.1665 21.1989 14.1513 21.2399L13.6407 22.6198C13.5924 22.7504 13.4076 22.7504 13.3593 22.6198L12.8487 21.2399C12.8335 21.1989 12.8011 21.1665 12.7601 21.1513L11.3802 20.6407C11.2496 20.5924 11.2496 20.4076 11.3802 20.3593L12.7601 19.8487C12.8011 19.8335 12.8335 19.8011 12.8487 19.7601L13.3593 18.3802Z'/%3E%3Cpath d='M3.85932 3.38018C3.90765 3.24958 4.09235 3.24958 4.14068 3.38018L5.05643 5.85495C5.07162 5.89601 5.10399 5.92838 5.14505 5.94357L7.61982 6.85932C7.75042 6.90765 7.75042 7.09235 7.61982 7.14068L5.14505 8.05643C5.10399 8.07162 5.07162 8.10399 5.05643 8.14505L4.14068 10.6198C4.09235 10.7504 3.90765 10.7504 3.85932 10.6198L2.94357 8.14505C2.92838 8.10399 2.89601 8.07162 2.85495 8.05643L0.380176 7.14068C0.249583 7.09235 0.249583 6.90765 0.380176 6.85932L2.85495 5.94357C2.89601 5.92838 2.92838 5.89601 2.94357 5.85495L3.85932 3.38018Z'/%3E%3C/g%3E%3C/svg%3E"),
+            linear-gradient(165deg, var(--sl-sp-field) 0%, var(--sl-sp-field-deep) 100%);
+    }
 }
 
 /* ── Peek ────────────────────────────────────────────────────────────────
@@ -2080,241 +2084,245 @@ sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-settingsPanel .sl-sp-brand {
    of its own. The glass keeps its own transitions (default.css), so the blur
    eases out rather than dropping; nothing above it changes opacity. */
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay.sl-modal-overlay-animated.Active[data-peek] {
-  background-color: rgba(0, 0, 0, 0);
+    background-color: rgb(0, 0, 0, 0);
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay.Active[data-peek] .sl-modal.slmodal-settingsPanel::before {
-  background-color: transparent;
-  /* none, not blur(0px) saturate(1): it looks the same, but drops the backdrop pass that would
+    background-color: transparent;
+
+    /* none, not blur(0px) saturate(1): it looks the same, but drops the backdrop pass that would
      otherwise run on every frame of the lyrics moving behind. */
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow:
-    inset 0 1px 0 transparent,
-    inset 0 0 0 1px transparent,
-    0 0 0 0 transparent,
-    0 0 0 0 transparent;
+    backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+        inset 0 1px 0 transparent,
+        inset 0 0 0 1px transparent,
+        0 0 0 0 transparent,
+        0 0 0 0 transparent;
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay[data-peek] .sl-modal.slmodal-settingsPanel::after {
-  opacity: 0;
+    opacity: 0;
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
-  .sl-sp-peek {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    margin-left: auto;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--accent-tint-bg);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    touch-action: none;
-    transition:
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease,
-      transform 0.12s var(--ease-out);
+    .sl-sp-peek {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        margin-left: auto;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--accent-tint-bg);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        touch-action: none;
+        transition:
+            background-color var(--dur-fast) ease,
+            color var(--dur-fast) ease,
+            transform 0.12s var(--ease-out);
 
-    &:hover,
-    &[aria-pressed="true"] {
-      background: var(--accent-tint-bg-hover);
-      color: var(--color-text-primary);
+        &:hover,
+        &[aria-pressed='true'] {
+            background: var(--accent-tint-bg-hover);
+            color: var(--color-text-primary);
+        }
+
+        &:active {
+            transform: scale(0.94);
+        }
+
+        & + .sl-sp-close {
+            margin-left: 0;
+        }
     }
 
-    &:active {
-      transform: scale(0.94);
-    }
-
-    & + .sl-sp-close {
-      margin-left: 0;
-    }
-  }
-
-  /* None of these has a transition of its own to clobber; .sl-sp-close adds
+    /* None of these has a transition of its own to clobber; .sl-sp-close adds
      opacity to its list instead. */
-  .sl-sp-sidebar,
-  .sl-sp-pane-title,
-  .sl-sp-pane-count,
-  .sl-sp-pane-scroll,
-  .sl-sp-intro,
-  .sl-sp-group-title,
-  .sl-sp-row,
-  .sl-sp-empty {
-    transition: opacity 0.18s var(--ease-out, ease);
-  }
-
-  &[data-peek="all"] :is(.sl-sp-sidebar, .sl-sp-pane-header > :not(.sl-sp-peek), .sl-sp-pane-scroll) {
-    opacity: 0;
-  }
-
-  /* The header itself stays visible for the peek button, so drop its hairline. */
-  &[data-peek="all"] .sl-sp-pane-header[data-scrolled] {
-    box-shadow: inset 0 -1px 0 transparent;
-  }
-
-  &[data-peek="row"] {
-    :is(.sl-sp-sidebar, .sl-sp-pane-header, .sl-sp-intro, .sl-sp-group-title, .sl-sp-empty) {
-      opacity: 0;
+    .sl-sp-sidebar,
+    .sl-sp-pane-title,
+    .sl-sp-pane-count,
+    .sl-sp-pane-scroll,
+    .sl-sp-intro,
+    .sl-sp-group-title,
+    .sl-sp-row,
+    .sl-sp-empty {
+        transition: opacity 0.18s var(--ease-out, ease);
     }
 
-    .sl-sp-row:not([data-peek-keep]) {
-      opacity: 0;
+    &[data-peek='all'] :is(.sl-sp-sidebar, .sl-sp-pane-header > :not(.sl-sp-peek), .sl-sp-pane-scroll) {
+        opacity: 0;
     }
 
-    .sl-sp-pane-scroll {
-      scrollbar-color: transparent transparent;
+    /* The header itself stays visible for the peek button, so drop its hairline. */
+    &[data-peek='all'] .sl-sp-pane-header[data-scrolled] {
+        box-shadow: inset 0 -1px 0 transparent;
     }
 
-    /* The card's tint would outline the rows that left. */
-    .sl-sp-card {
-      background: transparent;
-      box-shadow: none;
-    }
+    &[data-peek='row'] {
+        :is(.sl-sp-sidebar, .sl-sp-pane-header, .sl-sp-intro, .sl-sp-group-title, .sl-sp-empty) {
+            opacity: 0;
+        }
 
-    /* Solid rather than blurred: the pane is transformed, so a backdrop blur here
+        .sl-sp-row:not([data-peek-keep]) {
+            opacity: 0;
+        }
+
+        .sl-sp-pane-scroll {
+            scrollbar-color: transparent transparent;
+        }
+
+        /* The card's tint would outline the rows that left. */
+        .sl-sp-card {
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* Solid rather than blurred: the pane is transformed, so a backdrop blur here
        would have nothing to sample. */
-    .sl-sp-row[data-peek-keep] {
-      border-radius: var(--radius-md);
-      background: color-mix(in oklab, var(--sl-sp-field-deep, #141414) 88%, transparent);
-      box-shadow:
-        inset 0 0 0 1px var(--hairline),
-        0 12px 32px -8px rgba(0, 0, 0, 0.5);
+        .sl-sp-row[data-peek-keep] {
+            border-radius: var(--radius-md);
+            background: color-mix(in oklab, var(--sl-sp-field-deep, #141414) 88%, transparent);
+            box-shadow:
+                inset 0 0 0 1px var(--hairline),
+                0 12px 32px -8px rgb(0, 0, 0, 0.5);
 
-      &::before {
-        display: none;
-      }
+            &::before {
+                display: none;
+            }
+        }
     }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-peek:active {
-    transform: none;
-  }
-
-  /* The thumb moves to the new choice at once; the list only fades. */
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-segmented-thumb {
-    transition: none;
-  }
-
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-listbox,
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-listbox:popover-open {
-    transform: none;
-
-    @starting-style {
-      transform: none;
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-peek:active {
+        transform: none;
     }
-  }
 
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-select:active {
-    transform: none;
-  }
+    /* The thumb moves to the new choice at once; the list only fades. */
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-segmented-thumb {
+        transition: none;
+    }
 
-  /* The wind holds still; the streaks stay so the tab still reads as frosty. */
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay #sl-sp-tab-winter .sl-sp-tab-wind::before,
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay #sl-sp-tab-winter .sl-sp-tab-wind::after {
-    animation: none;
-  }
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-listbox,
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-listbox:popover-open {
+        transform: none;
+
+        @starting-style {
+            transform: none;
+        }
+    }
+
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-select:active {
+        transform: none;
+    }
+
+    /* The wind holds still; the streaks stay so the tab still reads as frosty. */
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay #sl-sp-tab-winter .sl-sp-tab-wind::before,
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay #sl-sp-tab-winter .sl-sp-tab-wind::after {
+        animation: none;
+    }
 }
 
 /* Slides one 120px tile, so the end frame matches the start. */
 @keyframes sl-sp-wind-drift {
-  from {
-    transform: translateX(-120px);
-  }
-  to {
-    transform: translateX(0);
-  }
+    from {
+        transform: translateX(-120px);
+    }
+
+    to {
+        transform: translateX(0);
+    }
 }
 
 /* Out of step with the drift, so the wind picks up and dies down at varying spots. */
 @keyframes sl-sp-wind-gust {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 1;
+    }
 }
 
 /* Opacity only: the pane changed, nothing travelled. */
 @keyframes sl-sp-pane-in {
-  from {
-    opacity: 0;
-  }
+    from {
+        opacity: 0;
+    }
 }
 
 @keyframes sl-sp-sync-spin {
-  to {
-    transform: rotate(360deg);
-  }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* A still ring would read as stuck; a slow breath says "working" without
+    /* A still ring would read as stuck; a slow breath says "working" without
      the spin. */
-  @keyframes sl-sp-sync-spin {
-    50% {
-      opacity: 0.35;
+    @keyframes sl-sp-sync-spin {
+        50% {
+            opacity: 0.35;
+        }
     }
-  }
 
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-sync-status {
-    transform: none;
-  }
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-sync-status {
+        transform: none;
+    }
 
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-sync-spinner {
-    border-top-color: currentColor;
-    animation-duration: 1.4s;
-    animation-timing-function: ease-in-out;
-  }
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay .sl-sp-sync-spinner {
+        border-top-color: currentcolor;
+        animation-duration: 1.4s;
+        animation-timing-function: ease-in-out;
+    }
 
-  /* Presses keep their colour change and drop the scale. */
-  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay :is(.sl-sp-tab, .sl-sp-close):active {
-    transform: none;
-  }
+    /* Presses keep their colour change and drop the scale. */
+    sl-generic-modal.SpicyLyricsModal .sl-modal-overlay :is(.sl-sp-tab, .sl-sp-close):active {
+        transform: none;
+    }
 }
 
 /* ── Monochrome adaptation ──────────────────────────────────────────────
    Spotify's client gave the modal its font and plain form controls; the host page
    forces one font on everything (styles.css) and styles every input, span and button. */
 sl-generic-modal.SpicyLyricsModal {
-  display: contents;
-  --encore-body-font-stack: var(--font-family, system-ui, sans-serif);
+    display: contents;
+
+    --encore-body-font-stack: var(--font-family, system-ui, sans-serif);
 }
 
 sl-generic-modal.SpicyLyricsModal[hidden] {
-  display: none;
+    display: none;
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
-  position: fixed;
+    position: fixed;
 
-  span {
-    display: revert;
-  }
+    span {
+        display: revert;
+    }
 }
 
 sl-generic-modal.SpicyLyricsModal .sl-modal-overlay {
-  [hidden] {
-    display: none !important;
-  }
+    [hidden] {
+        display: none !important;
+    }
 
-  /* The host's field styling (padding, border, focus ring) has no place inside these. */
-  .sl-sp-search,
-  .sl-sp-search:focus,
-  .sl-sp-slider-value-input,
-  .sl-sp-slider-value-input:focus {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    transition: none;
-  }
+    /* The host's field styling (padding, border, focus ring) has no place inside these. */
+    .sl-sp-search,
+    .sl-sp-search:focus,
+    .sl-sp-slider-value-input,
+    .sl-sp-slider-value-input:focus {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        transition: none;
+    }
 }

@@ -72,8 +72,11 @@ describe('fullscreen artwork placement', () => {
         const failed = renderer({ fullscreenStage: { failedKeys: new Set(['canvas:/canvas.mp4']) } });
         expect(decide(failed, { canvas: '/canvas.mp4', motion: null, cover: '/canvas.mp4' }).stage).toBeNull();
         expect(
-            decide(renderer({ fullscreenBackgroundMode: 'solid' }), { canvas: '/canvas.mp4', motion: null, cover: null })
-                .stage
+            decide(renderer({ fullscreenBackgroundMode: 'solid' }), {
+                canvas: '/canvas.mp4',
+                motion: null,
+                cover: null,
+            }).stage
         ).toBeNull();
         setFullscreenSetting('canvasStage', 'off');
         expect(decide(renderer(), { canvas: '/canvas.mp4', motion: null, cover: '/canvas.mp4' })).toEqual({

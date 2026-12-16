@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap');
 
 @font-face {
-    font-family: 'Switzer';
+    font-family: Switzer;
     src: url('/fonts/switzer/switzer-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
@@ -9,7 +9,7 @@
 }
 
 @font-face {
-    font-family: 'Switzer';
+    font-family: Switzer;
     src: url('/fonts/switzer/switzer-500.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
@@ -17,7 +17,7 @@
 }
 
 @font-face {
-    font-family: 'Switzer';
+    font-family: Switzer;
     src: url('/fonts/switzer/switzer-600.woff2') format('woff2');
     font-weight: 600;
     font-style: normal;
@@ -25,7 +25,7 @@
 }
 
 @font-face {
-    font-family: 'Switzer';
+    font-family: Switzer;
     src: url('/fonts/switzer/switzer-700.woff2') format('woff2');
     font-weight: 700;
     font-style: normal;
@@ -2408,7 +2408,7 @@ body.site-intro-active {
     align-items: center;
     width: 100%;
     height: 40px;
-    filter: url(#gooey-search);
+    filter: url('#gooey-search');
 }
 
 .gooey-pill,
@@ -2568,6 +2568,7 @@ body.has-page-background .track-item:hover {
 /* Suggestion panel: opaque surface that springs out from beneath the expanded search pill. */
 .search-history {
     --sh-spring: 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+
     position: absolute;
     top: 100%;
     left: var(--gooey-offset);
@@ -6608,6 +6609,7 @@ body.queue-panel-open .now-playing-bar #queue-btn {
 .morph-play-icon path {
     transform-box: fill-box;
     transform-origin: center;
+
     /* Rounds the glyph corners; the stroke only shapes the joins, so the morph is unchanged. */
     stroke: currentcolor;
     stroke-width: 1.6;
@@ -11493,6 +11495,7 @@ spicy-lyrics {
 }
 
 /* Micro-animations for Interactive Elements */
+
 /* ========================================
    16-Band Graphic Equalizer (Legacy EQ)
    ======================================== */
@@ -15936,7 +15939,7 @@ body.share-sheet-open {
 
 .admin-sim-track svg {
     position: absolute;
-    inset: 8px 0 8px;
+    inset: 8px 0;
     width: 100%;
     height: 20px;
 }
@@ -16257,12 +16260,15 @@ body.share-sheet-open {
     100% {
         transform: rotate(0);
     }
+
     30% {
         transform: rotate(-16deg);
     }
+
     55% {
         transform: rotate(11deg);
     }
+
     80% {
         transform: rotate(-5deg);
     }
@@ -16273,6 +16279,7 @@ body.share-sheet-open {
         opacity: 0.7;
         transform: scale(1);
     }
+
     to {
         opacity: 0;
         transform: scale(1.7);
@@ -16787,6 +16794,7 @@ html[data-can-download='false'] .us-selection [data-sel='download'] {
 #settings-tab-spicy-lyrics [data-spicy-offset] {
     width: auto;
 }
+
 .spicy-lyrics-attribution {
     display: flex;
     flex-wrap: wrap;
@@ -16808,22 +16816,109 @@ html[data-can-download='false'] .us-selection [data-sel='download'] {
     color: var(--foreground);
 }
 
+.admin-spicy-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+.admin-spicy-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+}
+.admin-spicy-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.admin-spicy-body {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem;
+}
+.admin-spicy-status {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 38px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--foreground) 4%, var(--background));
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+.admin-spicy-status-icon {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--muted-foreground);
+    transition:
+        background-color 180ms ease,
+        transform 180ms ease;
+}
+.admin-spicy-status[data-state='success'] .admin-spicy-status-icon {
+    background: #5acb85;
+}
+.admin-spicy-status[data-state='unsaved'] .admin-spicy-status-icon {
+    background: #e8b95d;
+}
+.admin-spicy-status[data-state='error'] .admin-spicy-status-icon {
+    background: #e77;
+}
+.admin-spicy-status[data-state='loading'] .admin-spicy-status-icon {
+    border: 2px solid var(--border);
+    border-top-color: var(--foreground);
+    background: transparent;
+    animation: admin-spicy-spin 0.7s linear infinite;
+}
 
-.admin-spicy-heading { display: flex; align-items: center; gap: .8rem; }
-.admin-spicy-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1px solid var(--border); border-radius: 10px; background: var(--background); }
-.admin-spicy-icon svg { width: 20px; height: 20px; }
-.admin-spicy-body { display: grid; gap: .9rem; padding: 1rem; }
-.admin-spicy-status { display: flex; align-items: center; gap: .6rem; min-height: 38px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 9px; background: color-mix(in srgb, var(--foreground) 4%, var(--background)); font-size: .7rem; line-height: 1.4; }
-.admin-spicy-status-icon { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--muted-foreground); transition: background-color 180ms ease, transform 180ms ease; }
-.admin-spicy-status[data-state='success'] .admin-spicy-status-icon { background: #5acb85; }
-.admin-spicy-status[data-state='unsaved'] .admin-spicy-status-icon { background: #e8b95d; }
-.admin-spicy-status[data-state='error'] .admin-spicy-status-icon { background: #ee7777; }
-.admin-spicy-status[data-state='loading'] .admin-spicy-status-icon { border: 2px solid var(--border); border-top-color: var(--foreground); background: transparent; animation: admin-spicy-spin .7s linear infinite; }
-@keyframes admin-spicy-spin { to { transform: rotate(360deg); } }
-.admin-spicy-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.admin-spicy-actions button { min-height: 36px; transition: transform 160ms ease, opacity 160ms ease; }
-.admin-spicy-actions button:not(:disabled):active { transform: scale(.97); }
-.admin-spicy-actions button:disabled { opacity: .55; cursor: wait; }
-.admin-spicy-help { margin: 0; color: var(--muted-foreground); font-size: .68rem; line-height: 1.5; }
-.admin-spicy input:focus-visible, .admin-spicy button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .admin-spicy-status-icon, .admin-spicy-actions button { transition: none; } .admin-spicy-status[data-state='loading'] .admin-spicy-status-icon { animation: none; } }
+@keyframes admin-spicy-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.admin-spicy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.admin-spicy-actions button {
+    min-height: 36px;
+    transition:
+        transform 160ms ease,
+        opacity 160ms ease;
+}
+.admin-spicy-actions button:not(:disabled):active {
+    transform: scale(0.97);
+}
+.admin-spicy-actions button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+.admin-spicy-help {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.68rem;
+    line-height: 1.5;
+}
+.admin-spicy input:focus-visible,
+.admin-spicy button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-spicy-status-icon,
+    .admin-spicy-actions button {
+        transition: none;
+    }
+    .admin-spicy-status[data-state='loading'] .admin-spicy-status-icon {
+        animation: none;
+    }
+}
